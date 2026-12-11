@@ -1995,8 +1995,10 @@ export function PortraitLibraryView({
       return buildPortraitLibraryFileUrl(relativePath);
     }
 
-    if (sourceUrl && missingImages.has(sourceUrl)) return '';
-    return sourceUrl || '';
+    const previewUrl = usesHostedStorage() && /^asset-[\w-]+\.png$/.test(relativePath)
+      ? `/portrait-previews/${relativePath.replace(/\.png$/, '.webp')}`
+      : sourceUrl || '';
+    return missingImages.has(previewUrl) ? '' : previewUrl;
   };
 
   const handleSelectPortrait = (
