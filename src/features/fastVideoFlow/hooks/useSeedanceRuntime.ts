@@ -4,9 +4,9 @@ import { appendModelInvocationLog, type ModelInvocationLogEntry } from '../../..
 import type { ApiSettings, Project } from '../../../types.ts';
 import type { SeedanceHealth } from '../types/fastTypes.ts';
 import { fetchSeedanceHealth } from '../services/seedanceBridgeClient.ts';
-import { SEEDANCE_MODEL_VERSIONS } from '../../seedance/modelVersions.ts';
+import { SEEDANCE_MODEL_VERSIONS, getSeedanceApiModelDefinition } from '../../seedance/modelVersions.ts';
 import { compileSeedanceRequest } from '../../seedance/services/seedanceDraft.ts';
-import type { SeedanceDraft } from '../../seedance/types.ts';
+import type { SeedanceApiModelKey, SeedanceDraft } from '../../seedance/types.ts';
 
 type SeedanceLogEntry = {
   operation: string;
@@ -14,7 +14,7 @@ type SeedanceLogEntry = {
   request: unknown;
   response?: unknown;
   error?: string;
-  executor?: 'ark' | 'cli' | 'aliyun';
+  executor?: 'ark' | 'cli' | 'aliyun' | 'minimax';
   sourceId?: ModelInvocationLogEntry['sourceId'];
   modelName?: string;
 };
@@ -33,17 +33,10 @@ export function useSeedanceRuntime({
   const [seedanceHealth, setSeedanceHealth] = useState<SeedanceHealth | null>(null);
   const [isRefreshingSeedanceHealth, setIsRefreshingSeedanceHealth] = useState(false);
 
-  const getSeedanceArkModelMeta = (modelKey: 'standard' | 'fast' = project.fastFlow.executionConfig.apiModelKey) => (
-    modelKey === 'fast'
-      ? {
-        sourceId: 'seedance.fastApiModel' as const,
-        modelName: apiSettings.seedance.fastApiModel.trim(),
-      }
-      : {
-        sourceId: 'seedance.apiModel' as const,
-        modelName: apiSettings.seedance.apiModel.trim(),
-      }
-  );
+  const getSeedanceArkModelMeta = (modelKey: SeedanceApiModelKey = project.fastFlow.executionConfig.apiModelKey) => {
+    const definition = getSeedanceApiModelDefinition(modelKey);
+    return { sourceId: definition.sourceId, modelName: (apiSettings.seedance[definition.settingKey] ?? definition.modelId).trim() };
+  };
 
   const buildSeedanceDraftLogSnapshot = (draft: SeedanceDraft) => ({
     templateId: draft.baseTemplateId,
@@ -69,7 +62,7 @@ export function useSeedanceRuntime({
 
   const buildCompiledSeedanceRequestLogSnapshot = (draft: SeedanceDraft) => {
     try {
-      return compileSeedanceRequest(draft);
+      return compileSeedanceRequest(draft, project.fastFlow.executionConfig.apiModelKey);
     } catch (error: any) {
       return {
         compileError: error?.message || '编译 Seedance 请求失败。',
@@ -77,7 +70,7 @@ export function useSeedanceRuntime({
     }
   };
 
-  const buildSeedanceSubmitLogRequest = (draft: SeedanceDraft, executor: 'ark' | 'cli', apiModelKey = project.fastFlow.executionConfig.apiModelKey) => {
+  const buildSeedanceSubmitLogRequest = (draft: SeedanceDraft, executor: 'ark' | 'cli' | 'aliyun' | 'minimax', apiModelKey = project.fastFlow.executionConfig.apiModelKey) => {
     const draftSnapshot = buildSeedanceDraftLogSnapshot(draft);
     if (executor === 'ark') {
       const arkModelMeta = getSeedanceArkModelMeta(apiModelKey);
@@ -90,6 +83,16 @@ export function useSeedanceRuntime({
         overlayTemplateIds: draft.overlayTemplateIds,
         draft: draftSnapshot,
         compiledRequest: buildCompiledSeedanceRequestLogSnapshot(draft),
+      };
+    }
+
+    if (executor === 'minimax') {
+      return {
+        projectId: project.id,
+        executor,
+        model: apiSettings.minimax.videoModel,
+        templateId: draft.baseTemplateId,
+        draft: draftSnapshot,
       };
     }
 
@@ -117,6 +120,12 @@ export function useSeedanceRuntime({
           sourceId: 'aliyun.fastVideoModel' as const,
           modelName: apiSettings.aliyun.fastVideoModel,
         }
+        : executor === 'minimax'
+          ? {
+            provider: 'minimax' as const,
+            sourceId: 'minimax.videoModel' as const,
+            modelName: apiSettings.minimax.videoModel,
+          }
         : {
           provider: 'seedance-cli' as const,
           sourceId: 'seedance.cliModelVersion' as const,

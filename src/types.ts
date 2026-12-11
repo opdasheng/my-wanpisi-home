@@ -1,9 +1,11 @@
 import type { FastVideoProject } from './features/fastVideoFlow/types/fastTypes.ts';
 import type { SeedanceExecutorId, SeedanceModelVersion } from './features/seedance/types.ts';
+import type { VideoEditProject } from './features/videoEditing/types.ts';
+import type { CanvasFlow } from './features/infiniteCanvas/types.ts';
 
 export type AspectRatio = '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
 export type VisualAspectRatio = AspectRatio;
-export type ProjectType = 'creative-video' | 'fast-video';
+export type ProjectType = 'creative-video' | 'fast-video' | 'video-edit' | 'infinite-canvas';
 
 export interface Brief {
   theme: string;
@@ -101,6 +103,7 @@ export interface GeminiApiConfig {
 }
 
 export interface VolcengineApiConfig {
+  seedream55ImageModel?: string;
   enabled: boolean;
   apiKey: string;
   baseUrl: string;
@@ -129,8 +132,20 @@ export interface AliyunApiConfig {
   customModels: CustomProviderModelConfig[];
 }
 
-export interface SeedanceApiConfig {
+export interface MinimaxApiConfig {
   enabled: boolean;
+  apiKey: string;
+  baseUrl: string;
+  promptLanguage: PromptLanguage;
+  videoModel: string;
+  customModels: CustomProviderModelConfig[];
+}
+
+export interface SeedanceApiConfig {
+  miniApiModel?: string;
+  flashApiModel?: string;
+  enabled: boolean;
+  seedance25ApiModel: string;
   apiModel: string;
   fastApiModel: string;
   defaultExecutor: SeedanceExecutorId;
@@ -139,7 +154,7 @@ export interface SeedanceApiConfig {
   bridgeUrl: string;
 }
 
-export type MockApiScenario = 'success' | 'slow_success' | 'concurrency_once' | 'concurrency_always' | 'submit_fail';
+export type MockApiScenario = 'success' | 'slow_success' | 'concurrency_once' | 'concurrency_always' | 'submit_fail' | 'task_type_constraint' | 'ark_flow_limit_once';
 
 export interface MockApiPreviousSettings {
   volcengineApiKey: string;
@@ -164,11 +179,16 @@ export type ModelSourceId =
   | 'gemini.proVideoModel'
   | 'volcengine.textModel'
   | 'volcengine.imageModel'
+  | 'volcengine.seedream55ImageModel'
   | 'volcengine.videoModel'
   | 'openai.imageModel'
   | 'aliyun.fastVideoModel'
+  | 'minimax.videoModel'
+  | 'seedance.seedance25ApiModel'
   | 'seedance.apiModel'
-  | 'seedance.fastApiModel';
+  | 'seedance.fastApiModel'
+  | 'seedance.miniApiModel'
+  | 'seedance.flashApiModel';
 
 export interface DefaultModelSettings {
   text: ModelSourceId;
@@ -191,6 +211,7 @@ export interface ApiSettings {
   volcengine: VolcengineApiConfig;
   openai: OpenAIApiConfig;
   aliyun: AliyunApiConfig;
+  minimax: MinimaxApiConfig;
   seedance: SeedanceApiConfig;
   mockApi: MockApiConfig;
   tos?: TosConfig;
@@ -266,4 +287,6 @@ export interface Project {
   assets: Asset[];
   shots: Shot[];
   fastFlow: FastVideoProject;
+  videoEditFlow: VideoEditProject;
+  canvasFlow: CanvasFlow;
 }

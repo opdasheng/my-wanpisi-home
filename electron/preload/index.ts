@@ -15,6 +15,7 @@ const api = {
   setMockApiScenario: (scenario: MockApiScenario) => ipcRenderer.invoke('mock-api:setScenario', scenario),
   setWindowAppearance: (themeMode: 'light' | 'dark') => ipcRenderer.invoke('window:setAppearance', themeMode),
   openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url),
+  openRealPortraitValidation: (options: { h5Link: string; callbackURL: string }) => ipcRenderer.invoke('real-portrait:openValidation', options),
   uploadVideoToTos: (payload: {
     config: TosConfig
     fileName: string
@@ -22,6 +23,13 @@ const api = {
     defaultPrefix?: string
     data: ArrayBuffer
   }) => ipcRenderer.invoke('tos:uploadVideo', payload),
+  requestJson: (payload: {
+    url: string
+    method?: string
+    headers?: Record<string, string>
+    body?: string
+  }) => ipcRenderer.invoke('http:requestJson', payload),
+  readBundledModel: (fileName: string) => ipcRenderer.invoke('asset:readBundledModel', fileName),
   selectDirectory: (options?: { title?: string; defaultPath?: string }) => ipcRenderer.invoke('dialog:selectDirectory', options),
 }
 

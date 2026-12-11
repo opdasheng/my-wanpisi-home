@@ -1,13 +1,13 @@
 import modelCatalogConfig from '../config/modelCatalog.json' with { type: 'json' };
 import type { ApiSettings, CustomProviderModelConfig, ModelSourceId, PromptLanguage } from '../types.ts';
-import { getSeedanceApiModelLabelForSourceId, normalizeSeedanceModelVersion } from '../features/seedance/modelVersions.ts';
+import { getSeedanceApiModelLabelForSourceId, normalizeSeedanceModelVersion, SEEDANCE_API_MODEL_SOURCE_IDS, SEEDANCE_API_MODELS, getSeedanceApiModelKeyForModelSourceId, isSeedanceApiModelSourceId } from '../features/seedance/modelVersions.ts';
 import { loadPersistedAppState, savePersistedAppState } from '../features/app/services/appStateStore.ts';
 
 export const API_SETTINGS_STATE_KEY = 'api_settings';
 
 export type ModelRole = 'text' | 'image' | 'video';
 export type FlowModelCategory = 'text' | 'image' | 'video';
-export type ModelProviderId = 'gemini' | 'volcengine' | 'openai' | 'aliyun';
+export type ModelProviderId = 'gemini' | 'volcengine' | 'openai' | 'aliyun' | 'minimax';
 export type BillingType = 'per_image' | 'per_million_tokens';
 export type BillingCurrency = 'CNY' | 'USD';
 export interface ModelPricingConfig {
@@ -62,6 +62,7 @@ export const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.co
 export const DEFAULT_VOLCENGINE_BASE_URL = 'https://ark.cn-beijing.volces.com/api/v3';
 export const DEFAULT_OPENAI_BASE_URL = 'https://api.openai.com/v1';
 export const DEFAULT_ALIYUN_BASE_URL = 'https://dashscope.aliyuncs.com/api/v1';
+export const DEFAULT_MINIMAX_BASE_URL = 'https://api.minimaxi.com';
 
 const MODEL_PROVIDER_CATALOG = modelCatalogConfig.providers as Record<ModelProviderId, ProviderCatalog>;
 const PRICING_CATALOG_CONFIG = (modelCatalogConfig.pricingConfig || {}) as PricingCatalogConfig;
@@ -70,6 +71,7 @@ const FALLBACK_PROVIDER_PROMPT_LANGUAGE: Record<ModelProviderId, PromptLanguage>
   volcengine: 'zh',
   openai: 'en',
   aliyun: 'zh',
+  minimax: 'zh',
 };
 const FALLBACK_USD_TO_CNY_RATE = 7.2;
 const LEGACY_VOLCENGINE_MODEL_ID_MAP: Record<string, string> = {
@@ -141,11 +143,16 @@ const ROLE_BY_SOURCE_ID: Record<Exclude<ModelSourceId, ''>, ModelRole> = {
   'gemini.proVideoModel': 'video',
   'volcengine.textModel': 'text',
   'volcengine.imageModel': 'image',
+  'volcengine.seedream55ImageModel': 'image',
   'volcengine.videoModel': 'video',
   'openai.imageModel': 'image',
   'aliyun.fastVideoModel': 'video',
+  'minimax.videoModel': 'video',
+  'seedance.seedance25ApiModel': 'video',
   'seedance.apiModel': 'video',
   'seedance.fastApiModel': 'video',
+  'seedance.miniApiModel': 'video',
+  'seedance.flashApiModel': 'video',
 };
 
 export const defaultApiSettings: ApiSettings = {
@@ -161,6 +168,7 @@ export const defaultApiSettings: ApiSettings = {
     customModels: [],
   },
   volcengine: {
+    seedream55ImageModel: 'doubao-seedream-5-5-261028',
     enabled: true,
     apiKey: '',
     baseUrl: DEFAULT_VOLCENGINE_BASE_URL,
@@ -186,8 +194,19 @@ export const defaultApiSettings: ApiSettings = {
     fastVideoModel: 'happyhorse-1.0',
     customModels: [],
   },
-  seedance: {
+  minimax: {
     enabled: true,
+    apiKey: '',
+    baseUrl: DEFAULT_MINIMAX_BASE_URL,
+    promptLanguage: getProviderPromptLanguageCatalog('minimax').default,
+    videoModel: 'MiniMax-H3',
+    customModels: [],
+  },
+  seedance: {
+    miniApiModel: SEEDANCE_API_MODELS.mini.modelId,
+    flashApiModel: SEEDANCE_API_MODELS.flash.modelId,
+    enabled: true,
+    seedance25ApiModel: 'doubao-seedance-2-5-260628',
     apiModel: 'doubao-seedance-2-0-260128',
     fastApiModel: 'doubao-seedance-2-0-fast-260128',
     defaultExecutor: 'ark',
@@ -225,17 +244,22 @@ const MODEL_SOURCE_META: Record<Exclude<ModelSourceId, ''>, { label: string; pro
   'gemini.proVideoModel': { label: '高质量视频模型', providerLabel: MODEL_PROVIDER_CATALOG.gemini.label },
   'volcengine.textModel': { label: '文本模型', providerLabel: MODEL_PROVIDER_CATALOG.volcengine.label },
   'volcengine.imageModel': { label: '图像模型', providerLabel: MODEL_PROVIDER_CATALOG.volcengine.label },
+  'volcengine.seedream55ImageModel': { label: 'Seedream 5.5', providerLabel: MODEL_PROVIDER_CATALOG.volcengine.label },
   'volcengine.videoModel': { label: '视频模型', providerLabel: MODEL_PROVIDER_CATALOG.volcengine.label },
   'openai.imageModel': { label: '图像模型', providerLabel: MODEL_PROVIDER_CATALOG.openai.label },
   'aliyun.fastVideoModel': { label: '快速视频模型', providerLabel: MODEL_PROVIDER_CATALOG.aliyun?.label || '阿里云' },
+  'minimax.videoModel': { label: '视频模型', providerLabel: MODEL_PROVIDER_CATALOG.minimax.label },
+  'seedance.seedance25ApiModel': { label: 'Seedance 2.5', providerLabel: '火山引擎 Ark' },
   'seedance.apiModel': { label: 'Seedance 2.0', providerLabel: '火山引擎 Ark' },
   'seedance.fastApiModel': { label: 'Seedance 2.0 Fast', providerLabel: '火山引擎 Ark' },
+  'seedance.miniApiModel': { label: 'Seedance 2.0 Mini', providerLabel: '火山引擎 Ark' },
+  'seedance.flashApiModel': { label: 'Seedance 2.5 Flash', providerLabel: '火山引擎 Ark' },
 };
 
 const ROLE_SOURCE_IDS: Record<ModelRole, ModelSourceId[]> = {
   text: ['gemini.textModel', 'volcengine.textModel'],
-  image: ['gemini.imageModel', 'gemini.proImageModel', 'volcengine.imageModel', 'openai.imageModel'],
-  video: ['gemini.fastVideoModel', 'gemini.proVideoModel', 'volcengine.videoModel', 'aliyun.fastVideoModel'],
+  image: ['gemini.imageModel', 'gemini.proImageModel', 'volcengine.imageModel', 'volcengine.seedream55ImageModel', 'openai.imageModel'],
+  video: ['gemini.fastVideoModel', 'gemini.proVideoModel', 'volcengine.videoModel', 'aliyun.fastVideoModel', 'minimax.videoModel', ...SEEDANCE_API_MODEL_SOURCE_IDS],
 };
 
 export const DEFAULT_MODEL_ROLE_META: Record<ModelRole, { title: string; description: string }> = {
@@ -359,15 +383,13 @@ function readModelSource(settings: ApiSettings, sourceId: ModelSourceId): string
     return '';
   }
 
-  if (sourceId === 'seedance.apiModel') {
-    return settings.seedance.apiModel.trim();
+  const seedanceKey = getSeedanceApiModelKeyForModelSourceId(sourceId);
+  if (seedanceKey) {
+    const definition = SEEDANCE_API_MODELS[seedanceKey];
+    return (settings.seedance[definition.settingKey] ?? definition.modelId).trim();
   }
 
-  if (sourceId === 'seedance.fastApiModel') {
-    return settings.seedance.fastApiModel.trim();
-  }
-
-  const [provider, field] = sourceId.split('.') as ['gemini' | 'volcengine' | 'openai' | 'aliyun', string];
+  const [provider, field] = sourceId.split('.') as ['gemini' | 'volcengine' | 'openai' | 'aliyun' | 'minimax', string];
   const config = settings[provider] as unknown as Record<string, string>;
   return (config[field] || '').trim();
 }
@@ -529,6 +551,11 @@ export function resolveAliyunBaseUrl(baseUrl?: string): string {
   return normalized || DEFAULT_ALIYUN_BASE_URL;
 }
 
+export function resolveMinimaxBaseUrl(baseUrl?: string): string {
+  const normalized = typeof baseUrl === 'string' ? baseUrl.trim().replace(/\/+$/u, '') : '';
+  return normalized || DEFAULT_MINIMAX_BASE_URL;
+}
+
 export function resolveGeminiBaseUrl(baseUrl?: string): string {
   const normalized = typeof baseUrl === 'string' ? baseUrl.trim().replace(/\/+$/u, '') : '';
   const withoutApiVersion = normalized.replace(/\/v1(?:alpha|beta)?$/iu, '');
@@ -540,6 +567,7 @@ function normalizeApiSettings(settings: ApiSettings): ApiSettings {
   const volcengineLanguageCatalog = getProviderPromptLanguageCatalog('volcengine');
   const openaiLanguageCatalog = getProviderPromptLanguageCatalog('openai');
   const aliyunLanguageCatalog = getProviderPromptLanguageCatalog('aliyun');
+  const minimaxLanguageCatalog = getProviderPromptLanguageCatalog('minimax');
   const normalizedGeminiPromptLanguage = geminiLanguageCatalog.supported.includes(settings.gemini.promptLanguage)
     ? settings.gemini.promptLanguage
     : geminiLanguageCatalog.default;
@@ -552,6 +580,9 @@ function normalizeApiSettings(settings: ApiSettings): ApiSettings {
   const normalizedAliyunPromptLanguage = aliyunLanguageCatalog.supported.includes(settings.aliyun?.promptLanguage)
     ? settings.aliyun.promptLanguage
     : aliyunLanguageCatalog.default;
+  const normalizedMinimaxPromptLanguage = minimaxLanguageCatalog.supported.includes(settings.minimax?.promptLanguage)
+    ? settings.minimax.promptLanguage
+    : minimaxLanguageCatalog.default;
 
   return {
     ...settings,
@@ -569,6 +600,7 @@ function normalizeApiSettings(settings: ApiSettings): ApiSettings {
       promptLanguage: normalizedVolcenginePromptLanguage,
       textModel: normalizeVolcengineModelValue('text', settings.volcengine.textModel, settings),
       imageModel: normalizeVolcengineModelValue('image', settings.volcengine.imageModel, settings),
+      seedream55ImageModel: typeof settings.volcengine.seedream55ImageModel === 'string' ? settings.volcengine.seedream55ImageModel.trim() : defaultApiSettings.volcengine.seedream55ImageModel,
       videoModel: normalizeVolcengineModelValue('video', settings.volcengine.videoModel, settings),
     },
     openai: {
@@ -591,8 +623,23 @@ function normalizeApiSettings(settings: ApiSettings): ApiSettings {
         ? settings.aliyun.fastVideoModel.trim()
         : defaultApiSettings.aliyun.fastVideoModel,
     },
+    minimax: {
+      enabled: settings.minimax?.enabled !== false,
+      apiKey: typeof settings.minimax?.apiKey === 'string' ? settings.minimax.apiKey : '',
+      baseUrl: resolveMinimaxBaseUrl(settings.minimax?.baseUrl),
+      customModels: normalizeCustomModels(settings.minimax?.customModels, 'minimax'),
+      promptLanguage: normalizedMinimaxPromptLanguage,
+      videoModel: typeof settings.minimax?.videoModel === 'string' && settings.minimax.videoModel.trim()
+        ? settings.minimax.videoModel.trim()
+        : defaultApiSettings.minimax.videoModel,
+    },
     seedance: {
+      miniApiModel: typeof settings.seedance?.miniApiModel === 'string' ? settings.seedance.miniApiModel.trim() : SEEDANCE_API_MODELS.mini.modelId,
+      flashApiModel: typeof settings.seedance?.flashApiModel === 'string' ? settings.seedance.flashApiModel.trim() : SEEDANCE_API_MODELS.flash.modelId,
       enabled: settings.seedance?.enabled !== false,
+      seedance25ApiModel: typeof settings.seedance?.seedance25ApiModel === 'string' && settings.seedance.seedance25ApiModel.trim()
+        ? settings.seedance.seedance25ApiModel.trim()
+        : defaultApiSettings.seedance.seedance25ApiModel,
       apiModel: typeof settings.seedance?.apiModel === 'string' ? settings.seedance.apiModel : defaultApiSettings.seedance.apiModel,
       fastApiModel: typeof settings.seedance?.fastApiModel === 'string' ? settings.seedance.fastApiModel : defaultApiSettings.seedance.fastApiModel,
       defaultExecutor: settings.seedance?.defaultExecutor === 'cli' ? 'cli' : 'ark',
@@ -613,6 +660,8 @@ function normalizeApiSettings(settings: ApiSettings): ApiSettings {
         || settings.mockApi?.scenario === 'concurrency_once'
         || settings.mockApi?.scenario === 'concurrency_always'
         || settings.mockApi?.scenario === 'submit_fail'
+        || settings.mockApi?.scenario === 'task_type_constraint'
+        || settings.mockApi?.scenario === 'ark_flow_limit_once'
         ? settings.mockApi.scenario
         : 'success',
       previousSettings: settings.mockApi?.previousSettings && typeof settings.mockApi.previousSettings === 'object'
@@ -656,6 +705,10 @@ function mergeApiSettings(parsed?: Partial<ApiSettings>): ApiSettings {
     aliyun: {
       ...defaultApiSettings.aliyun,
       ...(parsed?.aliyun || {}),
+    },
+    minimax: {
+      ...defaultApiSettings.minimax,
+      ...(parsed?.minimax || {}),
     },
     seedance: {
       ...defaultApiSettings.seedance,
@@ -703,11 +756,19 @@ export function getModelSourceDisplayValue(settings: ApiSettings, sourceId: Mode
     return '';
   }
 
-  if (sourceId === 'seedance.apiModel' || sourceId === 'seedance.fastApiModel') {
+  if (isSeedanceApiModelSourceId(sourceId)) {
     return `${getSeedanceApiModelLabelForSourceId(sourceId)} (${value})`;
   }
 
-  const providerId = sourceId.startsWith('volcengine.') ? 'volcengine' : (sourceId.startsWith('aliyun.') ? 'aliyun' : 'gemini');
+  const providerId = sourceId.startsWith('volcengine.')
+    ? 'volcengine'
+    : sourceId.startsWith('aliyun.')
+      ? 'aliyun'
+      : sourceId.startsWith('minimax.')
+        ? 'minimax'
+        : sourceId.startsWith('openai.')
+          ? 'openai'
+          : 'gemini';
   return formatConfiguredModelDisplay(providerId, ROLE_BY_SOURCE_ID[sourceId], value);
 }
 
@@ -718,6 +779,7 @@ export function getModelSourceOptions(settings: ApiSettings, role: ModelRole): M
 export function getModelSourceOptionsForSelection(settings: ApiSettings, role: ModelRole, includeDisabledProviders: boolean): ModelSourceOption[] {
   return ROLE_SOURCE_IDS[role]
     .map((sourceId) => {
+      if (sourceId.startsWith('seedance.') && !includeDisabledProviders && (!settings.volcengine.enabled || settings.seedance.enabled === false)) return null;
       if (sourceId.startsWith('volcengine.') && !includeDisabledProviders && !settings.volcengine.enabled) {
         return null;
       }
@@ -725,6 +787,9 @@ export function getModelSourceOptionsForSelection(settings: ApiSettings, role: M
         return null;
       }
       if (sourceId.startsWith('aliyun.') && !includeDisabledProviders && !settings.aliyun.enabled) {
+        return null;
+      }
+      if (sourceId.startsWith('minimax.') && !includeDisabledProviders && !settings.minimax.enabled) {
         return null;
       }
 

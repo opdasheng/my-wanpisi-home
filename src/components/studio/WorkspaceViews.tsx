@@ -3,6 +3,8 @@ import {
   Activity,
   Archive,
   ArrowLeft,
+  ArrowUpRight,
+  BookOpen,
   CircleDollarSign,
   Clapperboard,
   Database,
@@ -17,6 +19,8 @@ import {
   PlaySquare,
   Plus,
   Settings2,
+  ScanLine,
+  Scissors,
   Sun,
   Table2,
   TimerReset,
@@ -46,7 +50,10 @@ export type WorkspaceView =
   | 'apiConfig'
   | 'fastInput'
   | 'fastStoryboard'
-  | 'fastVideo';
+  | 'fastDirector'
+  | 'fastVideo'
+  | 'videoEdit'
+  | 'infiniteCanvas';
 
 export type WorkspaceThemeMode = 'light' | 'dark';
 export type WorkspaceHomeViewMode = 'projects' | 'groups';
@@ -65,11 +72,13 @@ type NavItem = {
   icon: LucideIcon;
 };
 
-type SupportedWorkspaceProjectType = 'creative-video' | 'fast-video';
+type SupportedWorkspaceProjectType = 'creative-video' | 'fast-video' | 'video-edit' | 'infinite-canvas';
 
 const PROJECT_UI_TYPE_BY_PROJECT_TYPE: Record<ProjectType, SupportedWorkspaceProjectType> = {
   'creative-video': 'creative-video',
   'fast-video': 'fast-video',
+  'video-edit': 'video-edit',
+  'infinite-canvas': 'infinite-canvas',
 };
 
 function getWorkspaceProjectType(projectType: ProjectType): SupportedWorkspaceProjectType {
@@ -128,6 +137,28 @@ const PROJECT_META: Record<SupportedWorkspaceProjectType, {
     inactiveNavClassName: 'border-transparent text-[var(--studio-muted)] hover:border-white/8 hover:bg-white/5 hover:text-[var(--studio-text)]',
     completedLineClassName: 'studio-accent-line-sky',
   },
+  'video-edit': {
+    label: '编辑视频',
+    subtitle: '局部新增、移除与替换',
+    eyebrow: 'Edit Workflow',
+    icon: Scissors,
+    chipClassName: 'studio-accent-chip-indigo',
+    accentTextClassName: 'studio-accent-text-indigo',
+    activeNavClassName: 'studio-accent-chip-indigo shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
+    inactiveNavClassName: 'border-transparent text-[var(--studio-muted)] hover:border-white/8 hover:bg-white/5 hover:text-[var(--studio-text)]',
+    completedLineClassName: 'studio-accent-line-indigo',
+  },
+  'infinite-canvas': {
+    label: '无限画布',
+    subtitle: '自由编排文字、图片、音频与视频',
+    eyebrow: 'Infinite Canvas',
+    icon: PanelsTopLeft,
+    chipClassName: 'studio-accent-chip-emerald',
+    accentTextClassName: 'studio-accent-text-emerald',
+    activeNavClassName: 'studio-accent-chip-emerald shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
+    inactiveNavClassName: 'border-transparent text-[var(--studio-muted)] hover:border-white/8 hover:bg-white/5 hover:text-[var(--studio-text)]',
+    completedLineClassName: 'studio-accent-line-emerald',
+  },
 };
 
 const NAV_ITEMS_BY_PROJECT: Record<SupportedWorkspaceProjectType, NavItem[]> = {
@@ -141,7 +172,14 @@ const NAV_ITEMS_BY_PROJECT: Record<SupportedWorkspaceProjectType, NavItem[]> = {
   'fast-video': [
     { view: 'fastInput', label: '极速输入', icon: LayoutDashboard },
     { view: 'fastStoryboard', label: '分镜确认', icon: PanelsTopLeft },
+    { view: 'fastDirector', label: '3D 预演', icon: ScanLine },
     { view: 'fastVideo', label: '视频生成', icon: Video },
+  ],
+  'video-edit': [
+    { view: 'videoEdit', label: '编辑视频', icon: Scissors },
+  ],
+  'infinite-canvas': [
+    { view: 'infiniteCanvas', label: '无限画布', icon: PanelsTopLeft },
   ],
 };
 
@@ -154,6 +192,16 @@ const HOME_ENTRY_COPY: Record<SupportedWorkspaceProjectType, { title: string; de
   'fast-video': {
     title: '一句提示词全能参考视频生成',
     description: '全新 Seedance 2.0 API 和 CLI支持, 真人素材库, 视频参考等功能均已支持。',
+    cornerBadge: 'New',
+  },
+  'video-edit': {
+    title: '对现有视频新增、移除或替换',
+    description: '上传一段视频，精确描述编辑对象与目标，使用 Seedance 2.5 保持原有镜头、主体与背景的一致性。',
+    cornerBadge: '2.5',
+  },
+  'infinite-canvas': {
+    title: '自由编排文字、图片、音频与视频',
+    description: '在一张无限画布上搭建创作流程，连接节点并让 AI 逐步生成内容。',
     cornerBadge: 'New',
   },
 };
@@ -173,7 +221,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
       return {
         eyebrow: 'Workspace',
         title: '视频制作',
-        description: '项目、分组与双工作流调度',
+        description: '项目、分组与多工作流调度',
         icon: Clapperboard,
         chipClassName: 'studio-accent-chip-sky',
         badgeLabel: 'Workspace',
@@ -259,6 +307,9 @@ function isNavItemDisabled(project: Project, view: WorkspaceView) {
   if (view === 'fastStoryboard') {
     return project.fastFlow.scenes.length === 0;
   }
+  if (view === 'fastDirector') {
+    return project.fastFlow.scenes.length === 0;
+  }
   if (view === 'fastVideo') {
     return !project.fastFlow.videoPrompt?.prompt?.trim();
   }
@@ -277,6 +328,19 @@ type StudioSidebarProps = {
   onOpenApiConfig: () => void;
 };
 
+const FRAMEPRICE_WEBSITE_URL = 'https://model-prices.darkstring.com';
+
+async function openExternalUrl(url: string) {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  if (window.electronAPI?.isElectron) {
+    await window.electronAPI.openExternal(url);
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 export function StudioSidebar({
   view,
   projectCount,
@@ -288,6 +352,14 @@ export function StudioSidebar({
   onThemeModeChange,
   onOpenApiConfig,
 }: StudioSidebarProps) {
+  const handleOpenTutorial = async () => {
+    await openExternalUrl('https://tapdance.cc/docs');
+  };
+
+  const handleOpenFramePrice = async () => {
+    await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
+  };
+
   const activePrimaryView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue' =
     view === 'imageCreation'
       ? 'imageCreation'
@@ -456,6 +528,27 @@ export function StudioSidebar({
             </span>
             <Settings2 className="h-4 w-4 text-[var(--studio-dim)]" />
           </button>
+
+          <button
+            type="button"
+            onClick={handleOpenFramePrice}
+            className="studio-button studio-button-secondary w-full justify-between"
+            title="前往帧算 FramePrice 对比主流视频模型价格与实拍效果"
+          >
+            <span className="flex items-center gap-2">
+              <img src="./assets/frameprice_logo.svg" alt="" className="h-4 w-4 rounded-[4px]" />
+              帧算 · 模型比价
+            </span>
+            <ArrowUpRight className="h-4 w-4 text-[var(--studio-dim)]" />
+          </button>
+
+          <button type="button" onClick={handleOpenTutorial} className="studio-button studio-button-secondary w-full justify-between">
+            <span className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-[var(--studio-dim)]" />
+              使用教程
+            </span>
+            <ArrowUpRight className="h-4 w-4 text-[var(--studio-dim)]" />
+          </button>
         </StudioPanel>
       </div>
     </aside>
@@ -508,7 +601,7 @@ export function ProjectDetailHeader({
   const navItems = NAV_ITEMS_BY_PROJECT[workspaceProjectType];
   const activeIndex = navItems.findIndex((item) => item.view === activeView);
 
-  if (workspaceProjectType === 'fast-video') {
+  if (workspaceProjectType === 'fast-video' || workspaceProjectType === 'video-edit') {
     return (
       <StudioPanel className="p-3" tone="soft">
         <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap">
@@ -699,7 +792,7 @@ type HomeWorkspaceProps = {
   renderProjectCard: (project: Project) => ReactNode;
 };
 
-const HOME_ENTRY_TYPES: SupportedWorkspaceProjectType[] = ['fast-video', 'creative-video'];
+const HOME_ENTRY_TYPES: SupportedWorkspaceProjectType[] = ['infinite-canvas', 'fast-video', 'video-edit', 'creative-video'];
 
 type HomeTelemetryTone = 'sky' | 'violet' | 'emerald' | 'amber';
 
@@ -885,7 +978,7 @@ export function HomeWorkspace({
         actions={<HomeTelemetryDashboard stats={telemetryStats} />}
       />
 
-      <div className="mt-8 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(20rem,0.7fr)]">
+      <div className="mt-8">
         <StudioPanel className="space-y-5 p-6">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
@@ -913,7 +1006,7 @@ export function HomeWorkspace({
             </div>
           </div>
 
-          <div className="grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {HOME_ENTRY_TYPES.map((projectType) => {
               const meta = PROJECT_META[projectType];
               const Icon = meta.icon;
@@ -932,6 +1025,8 @@ export function HomeWorkspace({
                       'absolute right-[-2.35rem] top-4 z-20 w-32 rotate-45 border py-1 text-center text-[11px] font-bold shadow-[0_10px_24px_rgba(2,6,23,0.28)]',
                       projectType === 'fast-video'
                         ? 'border-sky-100/40 bg-sky-300 text-slate-950'
+                        : projectType === 'video-edit'
+                          ? 'border-violet-100/40 bg-violet-300 text-slate-950'
                         : 'border-white/30 bg-zinc-100 text-zinc-950',
                     )}>
                       {copy.cornerBadge}
@@ -959,6 +1054,32 @@ export function HomeWorkspace({
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              onClick={() => void openExternalUrl(FRAMEPRICE_WEBSITE_URL)}
+              className="group relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.1),rgba(255,255,255,0.02))] p-6 text-left shadow-[0_24px_48px_rgba(2,6,23,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:border-white/16"
+            >
+              <div className="absolute right-[-2.35rem] top-4 z-20 w-32 rotate-45 border border-amber-100/40 bg-amber-300 py-1 text-center text-[11px] font-bold text-slate-950 shadow-[0_10px_24px_rgba(2,6,23,0.28)]">
+                比价
+              </div>
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,140,66,0.16),transparent_40%)] opacity-80" />
+              <div className="relative flex items-start justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium studio-accent-chip-amber">
+                    <img src="./assets/frameprice_logo.svg" alt="" className="h-3.5 w-3.5 rounded-[3px]" />
+                    帧算 FramePrice
+                  </div>
+                  <h3 className="mt-5 text-2xl font-semibold text-[var(--studio-text)]">视频模型价格与实拍对比</h3>
+                  <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--studio-muted)]">
+                    实时对比 Seedance、可灵、万相、MiniMax、Veo 等主流视频与生图模型官方单价、三方折扣与同 Prompt 实拍效果。
+                  </p>
+                </div>
+                <div className="mt-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/8 text-white">
+                  <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+              </div>
+            </button>
           </div>
         </StudioPanel>
       </div>

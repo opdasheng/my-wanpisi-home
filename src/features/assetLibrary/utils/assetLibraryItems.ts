@@ -98,12 +98,13 @@ function collectProjectLibraryItems(project: Project): LibraryAssetItem[] {
   }
 
   project.fastFlow.input.referenceImages.forEach((reference, index) => {
+    const isDirectorCapture = reference.origin?.kind === 'director-capture';
     pushItem({
       id: `${project.id}:fast-reference:${reference.id || index}`,
       kind: 'image',
       url: reference.imageUrl,
       title: reference.description || `参考图 ${index + 1}`,
-      sourceLabel: '极速参考图',
+      sourceLabel: isDirectorCapture ? '3D 白模机位预演' : '极速参考图',
     });
   });
 
@@ -142,6 +143,49 @@ function collectProjectLibraryItems(project: Project): LibraryAssetItem[] {
     title: '极速视频成片',
     sourceLabel: '极速视频结果',
     createdAt: fastTaskCreatedAt,
+  });
+
+  project.videoEditFlow.referenceImages.forEach((reference, index) => {
+    pushItem({
+      id: `${project.id}:video-edit-reference:${reference.id || index}`,
+      kind: 'image',
+      url: reference.url,
+      title: reference.fileName || `编辑参考图 ${index + 1}`,
+      sourceLabel: '视频编辑参考图',
+    });
+  });
+  project.canvasFlow?.nodes.forEach((node) => {
+    if (!node.mediaUrl || (node.type !== 'image' && node.type !== 'video')) return;
+    pushItem({
+      id: `${project.id}:canvas:${node.id}`,
+      kind: node.type === 'image' ? 'image' : 'video',
+      url: node.mediaUrl,
+      title: node.title || `画布${node.type}`,
+      sourceLabel: `无限画布 / ${node.type}`,
+    });
+  });
+  pushItem({
+    id: `${project.id}:video-edit:source`,
+    kind: 'video',
+    url: project.videoEditFlow.sourceVideo?.url || '',
+    title: project.videoEditFlow.sourceVideo?.fileName || '待编辑视频',
+    sourceLabel: '视频编辑源片',
+  });
+  pushItem({
+    id: `${project.id}:video-edit:last-frame`,
+    kind: 'image',
+    url: project.videoEditFlow.task.lastFrameUrl,
+    title: '视频编辑结果尾帧',
+    sourceLabel: '视频编辑结果',
+    createdAt: project.videoEditFlow.task.finishedAt,
+  });
+  pushItem({
+    id: `${project.id}:video-edit:result`,
+    kind: 'video',
+    url: project.videoEditFlow.task.videoUrl,
+    title: '视频编辑结果',
+    sourceLabel: 'Seedance 2.5 视频编辑',
+    createdAt: project.videoEditFlow.task.finishedAt,
   });
 
   return items;
@@ -192,6 +236,14 @@ export function countProjectMediaItems(projects: Project[], imageCreationRecords
     project.fastFlow.scenes.forEach((scene) => countImage(scene.imageUrl));
     countImage(project.fastFlow.task.lastFrameUrl);
     countVideo(project.fastFlow.task.videoUrl);
+    project.videoEditFlow.referenceImages.forEach((reference) => countImage(reference.url));
+    countVideo(project.videoEditFlow.sourceVideo?.url);
+    countImage(project.videoEditFlow.task.lastFrameUrl);
+    countVideo(project.videoEditFlow.task.videoUrl);
+    project.canvasFlow?.nodes.forEach((node) => {
+      if (node.type === 'image') countImage(node.mediaUrl);
+      if (node.type === 'video') countVideo(node.mediaUrl);
+    });
   }
 
   for (const record of imageCreationRecords) {
@@ -220,6 +272,59 @@ export function buildAssetLibraryStatusItems(projects: Project[], imageCreationR
 }
 
 export function applyLibraryItemUrlToProject(project: Project, itemId: string, nextUrl: string): Project {
+  if (itemId.startsWith(`${project.id}:canvas:`) && project.canvasFlow) {
+    const nodeId = itemId.slice(`${project.id}:canvas:`.length);
+    return { ...project, canvasFlow: { ...project.canvasFlow, nodes: project.canvasFlow.nodes.map((node) => node.id === nodeId ? { ...node, mediaUrl: nextUrl } : node) } };
+  }
+  if (itemId === `${project.id}:video-edit:source`) {
+    return {
+      ...project,
+      videoEditFlow: {
+        ...project.videoEditFlow,
+        sourceVideo: project.videoEditFlow.sourceVideo ? {
+          ...project.videoEditFlow.sourceVideo,
+          url: nextUrl,
+          storageKey: '',
+        } : null,
+      },
+    };
+  }
+
+  if (itemId === `${project.id}:video-edit:result`) {
+    return {
+      ...project,
+      videoEditFlow: {
+        ...project.videoEditFlow,
+        task: { ...project.videoEditFlow.task, videoUrl: nextUrl },
+      },
+    };
+  }
+
+  if (itemId === `${project.id}:video-edit:last-frame`) {
+    return {
+      ...project,
+      videoEditFlow: {
+        ...project.videoEditFlow,
+        task: { ...project.videoEditFlow.task, lastFrameUrl: nextUrl },
+      },
+    };
+  }
+
+  if (itemId.startsWith(`${project.id}:video-edit-reference:`)) {
+    const referenceId = itemId.slice(`${project.id}:video-edit-reference:`.length);
+    return {
+      ...project,
+      videoEditFlow: {
+        ...project.videoEditFlow,
+        referenceImages: project.videoEditFlow.referenceImages.map((reference, index) => (
+          reference.id === referenceId || String(index) === referenceId
+            ? { ...reference, url: nextUrl, storageKey: '' }
+            : reference
+        )),
+      },
+    };
+  }
+
   if (itemId === `${project.id}:fast-task:last-frame`) {
     return {
       ...project,

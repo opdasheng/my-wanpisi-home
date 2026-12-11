@@ -66,7 +66,7 @@ export function useProjectActions({
         ...createEmptyFastVideoProject(),
         executionConfig: {
           executor: apiSettings.seedance.defaultExecutor,
-          apiModelKey: 'standard',
+          apiModelKey: 'seedance25',
           cliModelVersion: apiSettings.seedance.cliModelVersion,
           pollIntervalSec: apiSettings.seedance.pollIntervalSec,
           videoResolution: '720p',
@@ -77,7 +77,13 @@ export function useProjectActions({
     setProject(newProject);
     setIdea('');
     setCreateProjectDraft(null);
-    setView(createProjectDraft.projectType === 'fast-video' ? 'fastInput' : 'input');
+    setView(createProjectDraft.projectType === 'fast-video'
+      ? 'fastInput'
+      : createProjectDraft.projectType === 'video-edit'
+        ? 'videoEdit'
+        : createProjectDraft.projectType === 'infinite-canvas'
+          ? 'infiniteCanvas'
+        : 'input');
   };
 
   const openProject = (target: Project) => {

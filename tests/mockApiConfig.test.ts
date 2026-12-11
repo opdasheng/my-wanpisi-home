@@ -37,6 +37,7 @@ test('applyMockApiSettings switches API settings to local mock endpoints and kee
     },
     seedance: {
       enabled: true,
+      seedance25ApiModel: 'doubao-seedance-2-5-260628',
       apiModel: 'seedance-standard',
       fastApiModel: 'seedance-fast',
       defaultExecutor: 'ark',
@@ -56,6 +57,14 @@ test('applyMockApiSettings switches API settings to local mock endpoints and kee
       baseUrl: 'https://dashscope.aliyuncs.com/api/v1',
       promptLanguage: 'zh',
       fastVideoModel: 'happyhorse-1.0',
+      customModels: [],
+    },
+    minimax: {
+      enabled: true,
+      apiKey: '',
+      baseUrl: 'https://api.minimaxi.com',
+      promptLanguage: 'zh',
+      videoModel: 'MiniMax-H3',
       customModels: [],
     },
     defaultModels: {

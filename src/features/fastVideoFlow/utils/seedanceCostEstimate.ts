@@ -1,6 +1,6 @@
 import seedanceCostDimensions from '../../../config/seedanceCostDimensions.json' with { type: 'json' };
 import type { FastReferenceVideo, FastVideoInput } from '../types/fastTypes.ts';
-import type { SeedanceDraft, SeedanceModelVersion } from '../../seedance/types.ts';
+import type { SeedanceApiModelKey, SeedanceDraft, SeedanceModelVersion } from '../../seedance/types.ts';
 import { getSeedanceApiModelKeyForCliModel } from '../../seedance/modelVersions.ts';
 
 type SeedanceEstimateResolution = SeedanceDraft['options']['resolution'];
@@ -18,13 +18,14 @@ type SeedanceEstimateDimensionConfig = {
 };
 
 type SeedanceCostExecutionConfig = {
-  executor: 'ark' | 'cli' | 'aliyun';
-  apiModelKey: 'standard' | 'fast';
+  executor: 'ark' | 'cli' | 'aliyun' | 'minimax';
+  apiModelKey: SeedanceApiModelKey;
   cliModelVersion: SeedanceModelVersion;
 };
 
 export type SeedanceCostEstimate = {
   modelLabel: string;
+  pricingAvailable: boolean;
   billingLabel: string;
   unitPrice: number;
   pricingUnit: 'tokens' | 'second';
@@ -47,6 +48,13 @@ export type SeedanceCostEstimate = {
 const SEEDANCE_COST_DIMENSIONS = seedanceCostDimensions as SeedanceEstimateDimensionConfig;
 
 const SEEDANCE_PRICING = {
+  mini: { modelLabel: 'Doubao-Seedance-2.0-Mini', withVideoInputUnitPrice: 0, withoutVideoInputUnitPrice: 0 },
+  flash: { modelLabel: 'Doubao-Seedance-2.5-Flash', withVideoInputUnitPrice: 0, withoutVideoInputUnitPrice: 0 },
+  seedance25: {
+    modelLabel: 'Doubao-Seedance-2.5',
+    withVideoInputUnitPrice: 42,
+    withoutVideoInputUnitPrice: 70,
+  },
   standard: {
     modelLabel: 'Doubao-Seedance-2.0',
     withVideoInputUnitPrice: 28,
@@ -59,6 +67,11 @@ const SEEDANCE_PRICING = {
   },
   aliyun: {
     modelLabel: 'HappyHorse 1.0',
+    withVideoInputUnitPrice: 0,
+    withoutVideoInputUnitPrice: 0,
+  },
+  minimax: {
+    modelLabel: 'MiniMax H3',
     withVideoInputUnitPrice: 0,
     withoutVideoInputUnitPrice: 0,
   },
@@ -80,6 +93,9 @@ export function hasSelectedReferenceVideoInput(referenceVideos: FastReferenceVid
 export function getSeedancePricingKey(executionConfig: SeedanceCostExecutionConfig) {
   if (executionConfig.executor === 'aliyun') {
     return 'aliyun';
+  }
+  if (executionConfig.executor === 'minimax') {
+    return 'minimax';
   }
   if (executionConfig.executor === 'ark') {
     return executionConfig.apiModelKey;
@@ -170,6 +186,7 @@ export function getSeedanceCostEstimate(
 ): SeedanceCostEstimate {
   const pricingKey = getSeedancePricingKey(executionConfig);
   const pricing = SEEDANCE_PRICING[pricingKey];
+  const pricingAvailable = pricingKey !== 'mini' && pricingKey !== 'flash';
   const selectedReferenceVideos = (input.referenceVideos || []).filter((reference) => (
     reference.videoUrl.trim() && reference.selectedForVideo !== false
   ));
@@ -204,7 +221,19 @@ export function getSeedanceCostEstimate(
     pricingUnit = 'second';
   }
 
+  if (pricingKey === 'minimax') {
+    const is2K = seedanceDraft.options.resolution === '1080p';
+    const selectedImageCount = seedanceDraft.assets.filter((asset) => asset.kind === 'image').length;
+    const extraImageCost = Math.max(0, selectedImageCount - 5) * 0.2;
+    finalUnitPrice = is2K ? 0.8 : 0.5;
+    estimatedCost = billableDurationSec * finalUnitPrice + extraImageCost;
+    billingLabel = `按时长计费：${is2K ? '2K' : '768P'} ¥${finalUnitPrice}/秒；输入视频与输出共 ${billableDurationSec.toFixed(1).replace(/\.0$/u, '')} 秒${extraImageCost > 0 ? `，另含超出 5 张的参考图费用 ¥${extraImageCost.toFixed(2)}` : ''}。`;
+    pricingUnit = 'second';
+  }
+
+  if (!pricingAvailable) billingLabel = '当前型号尚未配置单价，费用以服务商账单为准。';
   return {
+    pricingAvailable,
     modelLabel: pricing.modelLabel,
     billingLabel,
     unitPrice: finalUnitPrice,

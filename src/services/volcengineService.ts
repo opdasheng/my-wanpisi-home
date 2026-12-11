@@ -45,15 +45,33 @@ function getBriefStyleContext(brief: Brief) {
 }
 
 async function requestJson(path: string, init: RequestInit) {
-  const response = await fetch(`${getBaseUrl()}${path}`, {
+  const url = `${getBaseUrl()}${path}`;
+  const headers = {
+    ...getHeaders(),
+    ...(init.headers || {}),
+  } as Record<string, string>;
+  const electronResponse = typeof window !== 'undefined'
+    && window.electronAPI?.isElectron
+    && typeof window.electronAPI.requestJson === 'function'
+    ? await window.electronAPI.requestJson({
+      url,
+      method: init.method,
+      headers,
+      body: typeof init.body === 'string' ? init.body : undefined,
+    })
+    : null;
+  const browserResponse = electronResponse ? null : await fetch(url, {
     ...init,
-    headers: {
-      ...getHeaders(),
-      ...(init.headers || {}),
-    },
+    headers,
   });
+  const response = electronResponse || {
+    ok: browserResponse!.ok,
+    status: browserResponse!.status,
+    statusText: browserResponse!.statusText,
+    text: await browserResponse!.text(),
+  };
 
-  const text = await response.text();
+  const text = response.text;
   let data: Record<string, any> = {};
   if (text) {
     try {
@@ -277,6 +295,13 @@ IMPORTANT: All output values MUST be in Simplified Chinese (简体中文).
 Return ONLY a JSON object with keys: theme, style, characters, scenes, events, mood, duration, aspectRatio, platform. aspectRatio must be one of 16:9, 9:16, 1:1, 4:3.`);
 }
 
+export async function generateTextWithModel(prompt: string, modelName: string, useMockMode: boolean = false): Promise<string> {
+  if (useMockMode) {
+    return `Mock response: ${prompt.slice(0, 180)}`;
+  }
+  return chatText(modelName || getVolcengineConfig().textModel, prompt);
+}
+
 export async function generateFastVideoPlanWithModel(input: FastVideoInput, modelName: string, useMockMode: boolean = false): Promise<FastVideoPlan> {
   if (useMockMode) {
     return createFallbackFastVideoPlan(input);
@@ -284,12 +309,21 @@ export async function generateFastVideoPlanWithModel(input: FastVideoInput, mode
 
   const result = await chatJson<FastVideoPlan>(modelName, buildFastVideoPlanPrompt(input));
   const scenes = input.quickCutEnabled ? [] : (result.scenes || []);
+  const characters = Array.isArray(result.characters)
+    ? result.characters.map((character, index) => ({
+      id: character.id?.trim() || `角色${index + 1}`,
+      name: character.name?.trim() || character.id?.trim() || `角色 ${index + 1}`,
+      description: character.description?.trim() || '',
+    }))
+    : [];
   return {
+    characters,
     scenes: scenes.map((scene, index) => ({
       ...scene,
       id: `fast-scene-${index + 1}`,
       summary: typeof scene.summary === 'string' ? scene.summary : '',
       continuityAnchors: Array.isArray(scene.continuityAnchors) ? scene.continuityAnchors : [],
+      characterIds: Array.isArray(scene.characterIds) ? scene.characterIds : [],
       locked: false,
       selectedForVideo: true,
       status: 'idle',
@@ -504,7 +538,10 @@ export async function generateStoryboardImage(prompt: string, aspectRatio: Visua
   ]);
   const referenceImages = collectReferenceImages(normalizedReferenceAssets, normalizedBaseImage);
   const canUseReferenceImage = supportsSeedreamReferenceImage(modelName);
-  const finalPrompt = appendReferencePrompt(prompt, normalizedReferenceAssets, normalizedBaseImage);
+  const referencePrompt = appendReferencePrompt(prompt, normalizedReferenceAssets, normalizedBaseImage);
+  const finalPrompt = /seedream[-.]5[-.]5/i.test(modelName)
+    ? `${referencePrompt}，画面比例${aspectRatio}`
+    : referencePrompt;
   const imageField = canUseReferenceImage && referenceImages.length > 0
     ? (referenceImages.length === 1 ? referenceImages[0] : referenceImages)
     : undefined;

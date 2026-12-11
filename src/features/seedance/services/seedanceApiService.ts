@@ -1,3 +1,5 @@
+import { isSeedance25 } from '../capabilities.ts';
+import { getSeedanceApiModelDefinition } from '../modelVersions.ts';
 import { loadApiSettings, resolveVolcengineBaseUrl } from '../../../services/apiConfig.ts';
 import { ensureInlineImageDataUrl } from '../../../services/requestBuilders.ts';
 import { compileSeedanceRequest } from './seedanceDraft.ts';
@@ -57,10 +59,9 @@ async function requestJson(path: string, init: RequestInit) {
 
 function resolveModelId(modelKey: SeedanceApiModelKey) {
   const config = getSeedanceConfig();
-  const modelId = (modelKey === 'fast' ? config.fastApiModel : config.apiModel).trim();
-  if (!modelId) {
-    throw new Error(modelKey === 'fast' ? '未配置 Seedance 2.0 Fast API 模型 / 接入点。' : '未配置 Seedance 2.0 API 模型 / 接入点。');
-  }
+  const definition = getSeedanceApiModelDefinition(modelKey);
+  const modelId = (config[definition.settingKey] ?? definition.modelId).trim();
+  if (!modelId) throw new Error(`未配置 ${definition.label} API 模型 / 接入点。`);
   return modelId;
 }
 
@@ -130,7 +131,7 @@ async function normalizeDraftForApi(draft: SeedanceDraft): Promise<SeedanceDraft
 
 export async function createSeedanceTask(draft: SeedanceDraft, modelKey: SeedanceApiModelKey = 'standard'): Promise<SeedanceApiTask> {
   const normalizedDraft = await normalizeDraftForApi(draft);
-  const compiled = compileSeedanceRequest(normalizedDraft);
+  const compiled = compileSeedanceRequest(normalizedDraft, modelKey);
   const payload = await requestJson('/contents/generations/tasks', {
     method: 'POST',
     body: JSON.stringify({
@@ -139,6 +140,7 @@ export async function createSeedanceTask(draft: SeedanceDraft, modelKey: Seedanc
       resolution: compiled.resolution,
       ratio: compiled.ratio,
       duration: compiled.duration,
+      ...(isSeedance25(modelKey) ? { output_format: compiled.outputFormat } : {}),
       generate_audio: compiled.generateAudio,
       return_last_frame: compiled.returnLastFrame,
       watermark: compiled.watermark,

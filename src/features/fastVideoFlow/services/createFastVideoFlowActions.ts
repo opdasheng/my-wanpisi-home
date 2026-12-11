@@ -10,6 +10,8 @@ import type { ProjectGroupImageAsset, ProjectGroupMediaAsset } from '../../../se
 import type { ApiSettings, Asset, ModelSourceId, Project } from '../../../types.ts';
 import type {
   FastReferenceAudio,
+  FastDirectorCamera,
+  FastDirectorState,
   FastReferenceImage,
   FastReferenceVideo,
   FastSceneDraft,
@@ -25,12 +27,16 @@ import {
   syncFastFlowSeedanceDraft,
 } from './fastFlowMappers.ts';
 import { syncHumanFaceMosaicPrompt } from './fastScenePrompt.ts';
+import { createPromptBasedDirectorPlacements, inferPromptCharacterLayout, normalizeFastDirectorState } from './fastDirectorState.ts';
 import { fetchSeedanceTask, submitSeedanceTask } from './seedanceBridgeClient.ts';
 import { fetchHappyHorseTask, submitHappyHorseTask } from './aliyunHappyHorseService.ts';
+import { deleteOrCancelVideoTask, queryVideoTask, startFastVideoGeneration } from '../../../services/minimaxVideoService.ts';
 import { createSeedanceTask, deleteSeedanceTask, getSeedanceTask } from '../../seedance/services/seedanceApiService.ts';
+import { isTosConfigComplete, uploadFileToTos } from '../../../services/tosUploadService.ts';
 import { validateSeedanceDraft } from '../../seedance/services/seedanceDraft.ts';
-import type { SeedanceBaseTemplateId, SeedanceDraft, SeedanceExecutorId } from '../../seedance/types.ts';
+import type { SeedanceApiModelKey, SeedanceBaseTemplateId, SeedanceDraft, SeedanceExecutorId } from '../../seedance/types.ts';
 import { SEEDANCE_TEMPLATE_REGISTRY } from '../../seedance/config/seedanceTemplateRegistry.ts';
+import { getSeedanceCapabilities } from '../../seedance/capabilities.ts';
 import { FAST_VIDEO_PROMPT_CONFIG } from '../../../config/fastVideoPrompts.ts';
 import {
   buildSeedanceCliFailure,
@@ -66,7 +72,7 @@ type SeedanceLogEntry = {
   request: unknown;
   response?: unknown;
   error?: string;
-  executor?: 'ark' | 'cli' | 'aliyun';
+  executor?: 'ark' | 'cli' | 'aliyun' | 'minimax';
   sourceId?: ModelInvocationLogEntry['sourceId'];
   modelName?: string;
 };
@@ -80,7 +86,7 @@ type FastVideoFlowActionDeps = {
   setFastFlow: (updater: (current: Project['fastFlow']) => Project['fastFlow']) => void;
   updateProjectRecord: (projectId: string, updater: (current: Project) => Project) => void;
   updateFastFlowByProjectId: (projectId: string, updater: (current: Project['fastFlow']) => Project['fastFlow']) => void;
-  setView: (view: 'fastStoryboard' | 'fastVideo') => void;
+  setView: (view: 'fastStoryboard' | 'fastDirector' | 'fastVideo') => void;
   setHasKey: Dispatch<SetStateAction<boolean>>;
   setApiSettings: Dispatch<SetStateAction<ApiSettings>>;
   setIsGeneratingFastPlan: Dispatch<SetStateAction<boolean>>;
@@ -105,11 +111,11 @@ type FastVideoFlowActionDeps = {
   getTextModelSourceId: () => ModelSourceId;
   getOperationSourceId: (operationKey: string, category: 'text' | 'image' | 'video') => ModelSourceId;
   getOperationModelName: (operationKey: string, category: 'text' | 'image' | 'video') => string;
-  getSeedanceArkModelMeta: (modelKey?: 'standard' | 'fast') => {
+  getSeedanceArkModelMeta: (modelKey?: SeedanceApiModelKey) => {
     sourceId: ModelInvocationLogEntry['sourceId'];
     modelName: string;
   };
-  buildSeedanceSubmitLogRequest: (draft: SeedanceDraft, executor: SeedanceExecutorId, apiModelKey?: 'standard' | 'fast') => Record<string, unknown>;
+  buildSeedanceSubmitLogRequest: (draft: SeedanceDraft, executor: SeedanceExecutorId, apiModelKey?: SeedanceApiModelKey) => Record<string, unknown>;
   appendSeedanceLog: (entry: SeedanceLogEntry) => void;
   onCliConcurrencyLimit?: (input: SeedanceCliQueueEnqueueInput) => void;
 };
@@ -126,7 +132,7 @@ function inferFastReferenceImageTypeFromMaterial(material: ProjectGroupImageAsse
   if (sourceText.includes('style')) {
     return 'style';
   }
-  if (sourceText.includes('scene') || sourceText.includes('shot') || sourceText.includes('分镜') || sourceText.includes('首帧') || sourceText.includes('尾帧')) {
+  if (sourceText.includes('scene') || sourceText.includes('shot') || sourceText.includes('director') || sourceText.includes('分镜') || sourceText.includes('机位预演') || sourceText.includes('首帧') || sourceText.includes('尾帧')) {
     return 'scene';
   }
 
@@ -169,7 +175,11 @@ function getFastReferenceAssetType(referenceType?: FastReferenceImage['reference
   return 'prop';
 }
 
-function resolveFastSceneReferenceAssets(input: FastVideoInput, prompt: string): Asset[] {
+function resolveFastSceneReferenceAssets(
+  input: FastVideoInput,
+  prompt: string,
+  selectedReferenceImageIds: string[] = [],
+): Asset[] {
   const readyReferenceImages = input.referenceImages.filter((reference) => reference.imageUrl.trim());
   const referencedIndexes = new Set<number>();
 
@@ -180,13 +190,13 @@ function resolveFastSceneReferenceAssets(input: FastVideoInput, prompt: string):
     }
   }
 
-  if (referencedIndexes.size === 0) {
+  if (referencedIndexes.size === 0 && selectedReferenceImageIds.length === 0) {
     return [];
   }
 
   return readyReferenceImages
     .map((reference, index): Asset | null => {
-      if (!referencedIndexes.has(index)) {
+      if (!referencedIndexes.has(index) && !selectedReferenceImageIds.includes(reference.id)) {
         return null;
       }
 
@@ -300,6 +310,18 @@ function isPermissionError(error: any) {
   );
 }
 
+function isCloudAccessibleImageUrl(imageUrl: string) {
+  try {
+    const url = new URL(imageUrl);
+    return (url.protocol === 'https:' || url.protocol === 'http:')
+      && url.hostname !== '127.0.0.1'
+      && url.hostname !== 'localhost'
+      && url.hostname !== '::1';
+  } catch {
+    return false;
+  }
+}
+
 export function createFastVideoFlowActions({
   apiSettings,
   project,
@@ -339,6 +361,327 @@ export function createFastVideoFlowActions({
         ...patch,
       },
     }));
+  };
+
+  const handleSyncFastDirector = () => {
+    setFastFlow((current) => ({
+      ...current,
+      director: normalizeFastDirectorState(
+        current.director,
+        current.input.referenceImages,
+        current.scenes,
+        current.characters,
+      ),
+    }));
+  };
+
+  const handleUpdateFastDirector = (
+    updater: (current: FastDirectorState) => FastDirectorState,
+  ) => {
+    setFastFlow((current) => ({
+      ...current,
+      director: updater(current.director),
+    }));
+  };
+
+  const handlePreviewFastScene3d = (sceneId: string) => {
+    setFastFlow((current) => {
+      const syncedDirector = normalizeFastDirectorState(
+        current.director,
+        current.input.referenceImages,
+        current.scenes,
+        current.characters,
+      );
+      const storyboardScene = current.scenes.find((scene) => scene.id === sceneId);
+      if (!storyboardScene) {
+        return current;
+      }
+      const layout = inferPromptCharacterLayout(storyboardScene);
+      const nextCharacters = [...syncedDirector.characters];
+      const palette = ['#4f8cff', '#ef5b5b', '#14b8a6', '#f59e0b', '#a855f7', '#ec4899', '#84cc16', '#06b6d4'];
+      while (nextCharacters.length < layout.count) {
+        const index = nextCharacters.length;
+        const isMain = index === 0 && Boolean(layout.mainName);
+        nextCharacters.push({
+          id: `director-character-preview-${sceneId}-${index + 1}`,
+          roleId: `角色${index + 1}`,
+          bodyType: 'mannequin',
+          name: isMain
+            ? layout.mainName
+            : layout.groupName
+              ? `${layout.groupName} ${isMain ? '' : index}`.trim()
+              : `角色 ${index + 1}`,
+          description: '根据分镜提示词自动创建',
+          color: palette[index % palette.length],
+        });
+      }
+      if (layout.mainName) {
+        let mainIndex = nextCharacters.findIndex((character) => (
+          `${character.name} ${character.description || ''}`.includes(layout.mainName)
+        ));
+        if (mainIndex < 0) {
+          mainIndex = nextCharacters.findIndex((character) => /^角色\s*\d+$/u.test(character.name));
+          if (mainIndex >= 0) {
+            nextCharacters[mainIndex] = { ...nextCharacters[mainIndex], name: layout.mainName };
+          }
+        }
+        if (layout.groupCount > 0) {
+          const groupCharacters = nextCharacters
+            .map((character, index) => ({ character, index }))
+            .filter(({ index }) => index !== mainIndex)
+            .slice(0, layout.groupCount);
+          groupCharacters.forEach(({ character, index }, groupIndex) => {
+            if (/^角色\s*\d+$/u.test(character.name)) {
+              nextCharacters[index] = {
+                ...character,
+                name: `${layout.groupName || '群体角色'} ${groupIndex + 1}`,
+              };
+            }
+          });
+        }
+      }
+      const placements = createPromptBasedDirectorPlacements(storyboardScene, nextCharacters);
+      return {
+        ...current,
+        director: {
+          ...syncedDirector,
+          characters: nextCharacters,
+          activeSceneId: sceneId,
+          scenes: syncedDirector.scenes.map((scene) => scene.sceneId === sceneId ? {
+            ...scene,
+            placements,
+            camera: storyboardScene.directorLayout?.camera
+              ? {
+                ...scene.camera,
+                position: [...storyboardScene.directorLayout.camera.position],
+                target: [...storyboardScene.directorLayout.camera.target],
+                fov: storyboardScene.directorLayout.camera.fov,
+              }
+              : layout.mainName
+                ? {
+                  ...scene.camera,
+                  position: [0, 1.6, 4.2],
+                  target: [0, 1.05, 0],
+                  fov: 38,
+                }
+                : scene.camera,
+            updatedAt: new Date().toISOString(),
+          } : scene),
+        },
+      };
+    });
+    setView('fastDirector');
+  };
+
+  const handleRegenerateFastScene3d = async (sceneId: string) => {
+    const sourceScene = project.fastFlow.scenes.find((scene) => scene.id === sceneId);
+    if (!sourceScene) return;
+    const generatedPlan = await generateFastVideoPlanWithModel(
+      {
+        ...project.fastFlow.input,
+        prompt: sourceScene.imagePromptZh?.trim() || sourceScene.imagePrompt,
+        preferredSceneCount: 1,
+        quickCutEnabled: false,
+      },
+      getTextModelName(),
+      useMockMode,
+      getTextModelSourceId(),
+    );
+    const generatedScene = generatedPlan.scenes[0];
+    if (!generatedScene) {
+      throw new Error('文本模型未返回 3D 场景布局。');
+    }
+    setFastFlow((current) => {
+      const nextCharacters = [...current.characters];
+      const roleMap = new Map<string, string>();
+      let nextRoleNumber = nextCharacters.reduce((maximum, character) => {
+        const match = character.id.match(/(\d+)$/u);
+        return match ? Math.max(maximum, Number(match[1])) : maximum;
+      }, 0) + 1;
+      (generatedPlan.characters || []).forEach((generatedCharacter) => {
+        const existing = nextCharacters.find((character) => (
+          character.name === generatedCharacter.name
+          || character.description.includes(generatedCharacter.name)
+        ));
+        if (existing) {
+          roleMap.set(generatedCharacter.id, existing.id);
+          return;
+        }
+        const roleId = `角色${nextRoleNumber++}`;
+        roleMap.set(generatedCharacter.id, roleId);
+        nextCharacters.push({ ...generatedCharacter, id: roleId });
+      });
+      const remapRoleId = (roleId: string) => roleMap.get(roleId) || roleId;
+      const nextScenes = current.scenes.map((scene) => scene.id === sceneId ? {
+        ...scene,
+        characterIds: (generatedScene.characterIds || []).map(remapRoleId),
+        directorLayout: generatedScene.directorLayout ? {
+          ...generatedScene.directorLayout,
+          characters: generatedScene.directorLayout.characters.map((entry) => ({
+            ...entry,
+            roleId: remapRoleId(entry.roleId),
+          })),
+        } : undefined,
+      } : scene);
+      const syncedDirector = normalizeFastDirectorState(
+        current.director,
+        current.input.referenceImages,
+        nextScenes,
+        nextCharacters,
+      );
+      const nextScene = nextScenes.find((scene) => scene.id === sceneId)!;
+      return {
+        ...current,
+        characters: nextCharacters,
+        scenes: nextScenes,
+        director: {
+          ...syncedDirector,
+          activeSceneId: sceneId,
+          scenes: syncedDirector.scenes.map((scene) => scene.sceneId === sceneId ? {
+            ...scene,
+            placements: createPromptBasedDirectorPlacements(nextScene, syncedDirector.characters),
+            camera: nextScene.directorLayout?.camera ? {
+              ...scene.camera,
+              position: [...nextScene.directorLayout.camera.position],
+              target: [...nextScene.directorLayout.camera.target],
+              fov: nextScene.directorLayout.camera.fov,
+            } : scene.camera,
+            updatedAt: new Date().toISOString(),
+          } : scene),
+        },
+      };
+    });
+  };
+
+  const handleCaptureFastDirector = async ({
+    sceneId,
+    dataUrl,
+    camera,
+    aspectRatio,
+  }: {
+    sceneId: string;
+    dataUrl: string;
+    camera: FastDirectorCamera;
+    aspectRatio: FastVideoInput['aspectRatio'];
+  }) => {
+    const captureId = crypto.randomUUID?.() || `director-capture-${Date.now()}`;
+    const referenceImageId = `fast-director-reference-${captureId}`;
+    const storyboardScene = project.fastFlow.scenes.find((scene) => scene.id === sceneId);
+    const tosConfig = apiSettings.tos;
+    if (!isTosConfigComplete(tosConfig)) {
+      throw new Error('导出机位截图前，请先在 API 配置中启用并完整填写 TOS 配置。分镜图生成必须使用云端可访问的截图 URL。');
+    }
+    const captureBlob = await fetch(dataUrl).then((response) => response.blob());
+    const captureFile = new File(
+      [captureBlob],
+      `director-${sceneId}-${captureId}.png`,
+      { type: captureBlob.type || 'image/png' },
+    );
+    const tosImage = await uploadFileToTos(captureFile, tosConfig!, {
+      mediaLabel: '3D 机位截图',
+      defaultPrefix: 'director-captures',
+    });
+    await persistGeneratedMediaUrl(dataUrl, {
+      kind: 'image',
+      assetId: `${project.id}:fast-director:${sceneId}:${captureId}`,
+      title: `${storyboardScene?.title || '分镜'} 3D 机位预演`,
+      fileNameHint: `director-${sceneId}-${captureId}.png`,
+    });
+    const description = '3D 白模机位预演图，仅用于约束人物数量、位置、动作姿态、朝向、景别、构图和摄影机角度。人物身份、面部、服装和视觉风格以人物参考图为准，不得继承白模外观。';
+
+    setFastFlow((current) => {
+      const syncedDirector = normalizeFastDirectorState(
+        current.director,
+        current.input.referenceImages,
+        current.scenes,
+        current.characters,
+      );
+      const now = new Date().toISOString();
+
+      return {
+        ...current,
+        input: {
+          ...current.input,
+          referenceImages: [
+            ...current.input.referenceImages,
+            {
+              id: referenceImageId,
+              imageUrl: tosImage.url,
+              assetId: '',
+              referenceType: 'scene',
+              description,
+              selectedForVideo: true,
+              submitMode: 'reference_image',
+              origin: {
+                kind: 'director-capture',
+                sceneId,
+                captureId,
+              },
+            },
+          ],
+        },
+        director: {
+          ...syncedDirector,
+          scenes: syncedDirector.scenes.map((scene) => (
+            scene.sceneId === sceneId
+              ? {
+                ...scene,
+                captures: [
+                  ...scene.captures,
+                  {
+                    id: captureId,
+                    imageUrl: tosImage.url,
+                    referenceImageId,
+                    camera,
+                    aspectRatio,
+                    createdAt: now,
+                  },
+                ],
+                updatedAt: now,
+              }
+              : scene
+          )),
+        },
+        seedanceDraft: {
+          ...(current.seedanceDraft || createDefaultFastSeedanceDraft(current.input, current.videoPrompt?.prompt)),
+          baseTemplateId: 'multi_image_reference',
+        },
+      };
+    });
+  };
+
+  const handleDeleteFastDirectorCapture = (sceneId: string, captureId: string) => {
+    setFastFlow((current) => {
+      const capture = current.director.scenes
+        .find((scene) => scene.sceneId === sceneId)
+        ?.captures.find((item) => item.id === captureId);
+      if (!capture) {
+        return current;
+      }
+      return {
+        ...current,
+        input: {
+          ...current.input,
+          referenceImages: current.input.referenceImages.filter((reference) => (
+            reference.id !== capture.referenceImageId
+          )),
+        },
+        scenes: current.scenes.map((scene) => ({
+          ...scene,
+          selectedReferenceImageIds: scene.selectedReferenceImageIds?.filter((id) => (
+            id !== capture.referenceImageId
+          )),
+        })),
+        director: {
+          ...current.director,
+          scenes: current.director.scenes.map((scene) => scene.sceneId === sceneId ? {
+            ...scene,
+            captures: scene.captures.filter((item) => item.id !== captureId),
+            updatedAt: new Date().toISOString(),
+          } : scene),
+        },
+      };
+    });
   };
 
   const handleAddFastReferenceImage = () => {
@@ -555,6 +898,101 @@ export function createFastVideoFlowActions({
     });
   };
 
+  const handleAddFastReferenceFiles = async (kind: 'image' | 'video' | 'audio', files: File[]) => {
+    const capability = getSeedanceCapabilities(project.fastFlow.executionConfig.apiModelKey);
+    const existingCount = kind === 'image'
+      ? project.fastFlow.input.referenceImages.length
+      : kind === 'video'
+        ? (project.fastFlow.input.referenceVideos || []).length
+        : (project.fastFlow.input.referenceAudios || []).length;
+    const maxCount = kind === 'image' ? capability.maxImages : kind === 'video' ? capability.maxVideos : capability.maxAudios;
+    const filesToAdd = files.slice(0, Math.max(0, maxCount - existingCount));
+    if (filesToAdd.length === 0) return [];
+
+    try {
+      if (kind === 'image') {
+        const references = await Promise.all(filesToAdd.map(async (file, index) => {
+          const id = crypto.randomUUID?.() || `fast-reference-image-${Date.now()}-${index}`;
+          const dataUrl = await readFileAsDataUrl(file);
+          const persisted = await persistGeneratedMediaUrl(dataUrl, {
+            kind: 'image',
+            assetId: `${project.id}:fast-reference:${id}`,
+            title: file.name,
+            fileNameHint: file.name,
+          });
+          return {
+            id,
+            imageUrl: persisted.url,
+            referenceType: 'other' as const,
+            description: file.name,
+            selectedForVideo: true,
+            submitMode: 'auto' as const,
+          };
+        }));
+        setFastFlow((current) => ({
+          ...current,
+          input: { ...current.input, referenceImages: [...current.input.referenceImages, ...references] },
+        }));
+        return references.map((reference) => reference.id);
+      }
+
+      const tosConfig = apiSettings.tos;
+      if (!isTosConfigComplete(tosConfig)) {
+        throw new Error('上传本地视频或音频前，请先在 API 配置中完整填写 TOS 配置。');
+      }
+      const uploaded = await Promise.all(filesToAdd.map(async (file, index) => {
+        const id = crypto.randomUUID?.() || `fast-reference-${kind}-${Date.now()}-${index}`;
+        const result = await uploadFileToTos(file, tosConfig, {
+          mediaLabel: kind === 'video' ? '参考视频' : '参考音频',
+          defaultPrefix: kind === 'video' ? 'reference-videos' : 'reference-audios',
+        });
+        return { id, url: result.url, name: file.name };
+      }));
+
+      setFastFlow((current) => kind === 'video' ? ({
+        ...current,
+        input: {
+          ...current.input,
+          referenceVideos: [
+            ...(current.input.referenceVideos || []),
+            ...uploaded.map((item) => ({
+              id: item.id,
+              videoUrl: item.url,
+              referenceType: 'other' as const,
+              description: item.name,
+              selectedForVideo: true,
+              videoMeta: null,
+            })),
+          ],
+        },
+      }) : ({
+        ...current,
+        input: {
+          ...current.input,
+          referenceAudios: [
+            ...(current.input.referenceAudios || []),
+            ...uploaded.map((item) => ({
+              id: item.id,
+              audioUrl: item.url,
+              referenceType: 'other' as const,
+              description: item.name,
+              selectedForVideo: true,
+              audioMeta: null,
+            })),
+          ],
+        },
+      }));
+      return uploaded.map((item) => item.id);
+    } catch (error) {
+      openSeedanceErrorModal({
+        eyebrow: 'Fast Video',
+        title: '添加本地素材失败',
+        message: error instanceof Error ? error.message : '本地素材上传失败，请重试。',
+      });
+      throw error;
+    }
+  };
+
   const handleUploadFastReferenceImage = async (event: ChangeEvent<HTMLInputElement>, referenceId: string) => {
     const file = event.target.files?.[0];
     if (!file) {
@@ -761,6 +1199,7 @@ export function createFastVideoFlowActions({
         name: current.nameCustomized ? current.name : buildFastProjectName(current.fastFlow.input),
         fastFlow: normalizeFastVideoProject({
           ...current.fastFlow,
+          characters: plan.characters || [],
           scenes: plan.scenes,
           videoPrompt: {
             prompt: plan.videoPrompt.promptZh || plan.videoPrompt.prompt,
@@ -848,6 +1287,7 @@ export function createFastVideoFlowActions({
           negativePrompt: current.input.negativePrompt || FAST_VIDEO_PROMPT_CONFIG.fallback.defaultNegativePrompt,
           negativePromptZh: current.input.negativePrompt || FAST_VIDEO_PROMPT_CONFIG.fallback.defaultNegativePromptZh,
           continuityAnchors: [],
+          characterIds: current.characters.map((character) => character.id),
           imageUrl: '',
           imageStorageKey: '',
           locked: false,
@@ -922,7 +1362,54 @@ export function createFastVideoFlowActions({
     }));
     try {
       const imageSourceId = getOperationSourceId(`fast-scene-image-${sceneId}`, 'image');
-      const referenceAssets = resolveFastSceneReferenceAssets(project.fastFlow.input, prompt);
+      const resolvedReferenceAssets = resolveFastSceneReferenceAssets(
+        project.fastFlow.input,
+        prompt,
+        scene.selectedReferenceImageIds,
+      );
+      const referenceAssets = await Promise.all(resolvedReferenceAssets.map(async (asset) => {
+        if (isCloudAccessibleImageUrl(asset.imageUrl || '')) {
+          return asset;
+        }
+        const tosConfig = apiSettings.tos;
+        if (!isTosConfigComplete(tosConfig)) {
+          throw new Error('选中的参考图仍是本地地址。请先在 API 配置中启用并完整填写 TOS 配置。');
+        }
+        const sourceUrl = asset.imageUrl || '';
+        const response = await fetch(sourceUrl);
+        if (!response.ok) {
+          throw new Error(`读取本地参考图失败：HTTP ${response.status}`);
+        }
+        const blob = await response.blob();
+        const file = new File(
+          [blob],
+          `storyboard-reference-${sceneId}-${Date.now()}.png`,
+          { type: blob.type || 'image/png' },
+        );
+        const uploaded = await uploadFileToTos(file, tosConfig!, {
+          mediaLabel: '分镜参考图',
+          defaultPrefix: 'storyboard-references',
+        });
+        setFastFlow((current) => ({
+          ...current,
+          input: {
+            ...current.input,
+            referenceImages: current.input.referenceImages.map((reference) => (
+              reference.imageUrl === sourceUrl ? { ...reference, imageUrl: uploaded.url } : reference
+            )),
+          },
+          director: {
+            ...current.director,
+            scenes: current.director.scenes.map((directorScene) => ({
+              ...directorScene,
+              captures: directorScene.captures.map((capture) => (
+                capture.imageUrl === sourceUrl ? { ...capture, imageUrl: uploaded.url } : capture
+              )),
+            })),
+          },
+        }));
+        return { ...asset, imageUrl: uploaded.url };
+      }));
       const promptWithReferenceHint = appendFastSceneReferenceHint(prompt, referenceAssets);
       const imageUrl = await generateStoryboardImage(
         promptWithReferenceHint,
@@ -1120,7 +1607,7 @@ export function createFastVideoFlowActions({
       ...prev,
       seedance: {
         ...prev.seedance,
-        ...(patch.executor ? { defaultExecutor: patch.executor } : {}),
+        ...(patch.executor === 'ark' || patch.executor === 'cli' ? { defaultExecutor: patch.executor } : {}),
         ...(patch.cliModelVersion ? { cliModelVersion: patch.cliModelVersion } : {}),
         ...(typeof patch.pollIntervalSec === 'number' ? { pollIntervalSec: patch.pollIntervalSec } : {}),
       },
@@ -1196,7 +1683,7 @@ export function createFastVideoFlowActions({
     setIsRefreshingFastVideoTask(true);
 
     try {
-      if (useMockMode) {
+      if (useMockMode && (taskExecutor === 'aliyun' || taskExecutor === 'minimax')) {
         const nowIso = new Date().toISOString();
         updateFastFlowByProjectId(targetProjectId, (current) => ({
           ...current,
@@ -1204,7 +1691,7 @@ export function createFastVideoFlowActions({
             ...current.task,
             provider: taskExecutor,
             taskId,
-            submitId: taskExecutor === 'cli' ? taskId : '',
+            submitId: '',
             status: 'completed',
             remoteStatus: 'success',
             queueStatus: 'MockDone',
@@ -1258,6 +1745,47 @@ export function createFastVideoFlowActions({
         return;
       }
 
+      if (taskExecutor === 'minimax') {
+        const result = await queryVideoTask(taskId);
+        appendSeedanceLog({
+          operation: 'minimaxVideoQuery',
+          status: 'success',
+          executor: 'minimax',
+          sourceId: 'minimax.videoModel',
+          modelName: result.model || apiSettings.minimax.videoModel,
+          request: { taskId, executor: 'minimax' },
+          response: result,
+        });
+        const normalizedStatus = mapRemoteSeedanceStatus(result.status);
+        const persistedVideo = normalizedStatus === 'completed' && result.content?.url
+          ? await persistGeneratedMediaUrl(result.content.url, {
+            kind: 'video',
+            assetId: `${targetProjectId}:fast-task:video`,
+            title: '极速视频成片',
+          })
+          : undefined;
+        const nowIso = new Date().toISOString();
+        updateFastFlowByProjectId(targetProjectId, (current) => ({
+          ...current,
+          task: {
+            ...current.task,
+            provider: 'minimax',
+            taskId,
+            submitId: '',
+            status: normalizedStatus,
+            remoteStatus: result.status,
+            queueStatus: result.status,
+            raw: result,
+            error: normalizedStatus === 'failed' ? (result.error?.message || 'MiniMax H3 任务失败。') : '',
+            videoUrl: persistedVideo?.url || current.task.videoUrl,
+            videoStorageKey: '',
+            lastCheckedAt: nowIso,
+            finishedAt: resolveSeedanceFinishedAt(normalizedStatus, current.task.finishedAt, nowIso),
+          },
+        }));
+        return;
+      }
+
       if (taskExecutor === 'ark') {
         const result = await getSeedanceTask(taskId);
         appendSeedanceLog({
@@ -1298,7 +1826,11 @@ export function createFastVideoFlowActions({
             remoteStatus: result.status || current.task.remoteStatus,
             queueStatus: result.status || current.task.queueStatus,
             raw: result.raw,
-            error: normalizedStatus === 'failed' ? (result.error?.message || 'Seedance 任务失败，请查看日志。') : '',
+            error: normalizedStatus === 'failed'
+              ? result.error?.code === 'InvalidParameter.TaskTypeConstraint'
+                ? '任务类型参数不匹配：视频编辑请使用 adaptive 画幅和自动时长；首尾帧或视频延长请使用 adaptive 画幅。'
+                : (result.error?.message || 'Seedance 任务失败，请查看日志。')
+              : '',
             videoUrl: persistedVideo?.url || current.task.videoUrl,
             lastFrameUrl: persistedLastFrame?.url || current.task.lastFrameUrl,
             videoStorageKey: '',
@@ -1399,16 +1931,20 @@ export function createFastVideoFlowActions({
         return;
       }
 
-      if (task.provider !== 'ark') {
+      if (task.provider !== 'ark' && task.provider !== 'minimax') {
         throw new Error('当前本地 CLI 执行器暂不支持取消已提交任务。');
       }
 
-      await deleteSeedanceTask(taskId);
+      if (task.provider === 'minimax') {
+        await deleteOrCancelVideoTask(taskId);
+      } else {
+        await deleteSeedanceTask(taskId);
+      }
       appendSeedanceLog({
-        operation: 'seedanceCancel',
+        operation: task.provider === 'minimax' ? 'minimaxVideoCancel' : 'seedanceCancel',
         status: 'success',
-        executor: 'ark',
-        request: { taskId, executor: 'ark' },
+        executor: task.provider,
+        request: { taskId, executor: task.provider },
       });
 
       const nowIso = new Date().toISOString();
@@ -1427,7 +1963,7 @@ export function createFastVideoFlowActions({
     } catch (error: any) {
       const errorMessage = error?.message || '取消生成任务失败。';
       console.error('Failed to cancel fast video task:', error);
-      const taskExecutor = task.provider === 'ark' ? 'ark' : 'cli';
+      const taskExecutor = task.provider === 'ark' || task.provider === 'minimax' ? task.provider : 'cli';
       appendSeedanceLog({
         operation: 'seedanceCancel',
         status: 'error',
@@ -1438,8 +1974,8 @@ export function createFastVideoFlowActions({
       openSeedanceErrorModal({
         eyebrow: 'Seedance',
         title: '取消生成任务失败',
-        message: task.provider === 'ark' && String(task.remoteStatus || '').trim().toLowerCase() === 'running'
-          ? 'Ark 当前只支持取消排队中的任务，running 状态暂不能取消。'
+        message: (task.provider === 'ark' || task.provider === 'minimax') && String(task.remoteStatus || '').trim().toLowerCase() === 'running'
+          ? `${task.provider === 'minimax' ? 'MiniMax H3' : 'Ark'} 当前只支持取消排队中的任务，running 状态暂不能取消。`
           : '取消生成任务失败，请稍后重试。',
         detail: errorMessage,
       });
@@ -1452,7 +1988,10 @@ export function createFastVideoFlowActions({
     const targetProjectId = project.id;
     const draft = syncFastFlowSeedanceDraft(project.fastFlow);
     const submitExecutor = project.fastFlow.executionConfig.executor;
-    const validation = validateSeedanceDraft(draft);
+    const validation = validateSeedanceDraft(
+      draft,
+      submitExecutor === 'ark' ? project.fastFlow.executionConfig.apiModelKey : 'standard',
+    );
     const cliVisualAssetCount = draft.assets.filter((asset) => asset.kind === 'image' || asset.kind === 'video').length;
     const cliOptions: SeedanceCliQueueEnqueueInput['cliOptions'] = {
       modelVersion: project.fastFlow.executionConfig.cliModelVersion,
@@ -1489,11 +2028,11 @@ export function createFastVideoFlowActions({
       },
     }));
     try {
-      if (!useMockMode) {
+      if (!useMockMode && (submitExecutor === 'ark' || submitExecutor === 'cli')) {
         await refreshSeedanceHealth();
       }
 
-      if (useMockMode) {
+      if (useMockMode && (submitExecutor === 'aliyun' || submitExecutor === 'minimax')) {
         const mockTaskId = `mock-${Date.now()}`;
         const finishedAt = new Date().toISOString();
         updateFastFlowByProjectId(targetProjectId, (current) => ({
@@ -1502,7 +2041,7 @@ export function createFastVideoFlowActions({
             ...current.task,
             provider: submitExecutor,
             taskId: mockTaskId,
-            submitId: submitExecutor === 'cli' ? mockTaskId : '',
+            submitId: '',
             status: 'completed',
             remoteStatus: 'success',
             queueStatus: 'MockDone',
@@ -1517,7 +2056,42 @@ export function createFastVideoFlowActions({
         return;
       }
 
-      if (submitExecutor === 'aliyun') {
+      if (submitExecutor === 'minimax') {
+        const result = await startFastVideoGeneration(
+          draft,
+          project.fastFlow.input.aspectRatio,
+          false,
+          apiSettings.minimax.videoModel,
+        );
+        appendSeedanceLog({
+          operation: 'minimaxVideoSubmit',
+          status: 'success',
+          executor: 'minimax',
+          sourceId: 'minimax.videoModel',
+          modelName: apiSettings.minimax.videoModel,
+          request: buildSeedanceSubmitLogRequest(draft, 'minimax'),
+          response: result,
+        });
+        updateFastFlowByProjectId(targetProjectId, (current) => ({
+          ...current,
+          task: {
+            ...current.task,
+            provider: 'minimax',
+            taskId: result.taskId,
+            submitId: '',
+            status: 'queued',
+            remoteStatus: 'queued',
+            queueStatus: 'queued',
+            raw: result,
+            error: '',
+            lastCheckedAt: new Date().toISOString(),
+            startedAt: current.task.startedAt || submitStartedAt,
+            finishedAt: '',
+          },
+        }));
+        setView('fastVideo');
+        await handleRefreshFastVideoTask(result.taskId, 'minimax');
+      } else if (submitExecutor === 'aliyun') {
         const imageSources = draft.assets
           .filter((asset) => asset.kind === 'image')
           .map((asset) => asset.urlOrData)
@@ -1741,6 +2315,12 @@ export function createFastVideoFlowActions({
 
   return {
     handleFastInputChange,
+    handleSyncFastDirector,
+    handleUpdateFastDirector,
+    handlePreviewFastScene3d,
+    handleRegenerateFastScene3d,
+    handleCaptureFastDirector,
+    handleDeleteFastDirectorCapture,
     handleAddFastReferenceImage,
     handleAddFastReferenceImagesFromHistory,
     handleReplaceFastReferenceImageFromHistory,
@@ -1748,6 +2328,7 @@ export function createFastVideoFlowActions({
     handleReplaceFastReferenceVideoFromHistory,
     handleAddFastReferenceAudiosFromHistory,
     handleReplaceFastReferenceAudioFromHistory,
+    handleAddFastReferenceFiles,
     handleUploadFastReferenceImage,
     handlePasteFastReferenceImage,
     handleUpdateFastReferenceImage,

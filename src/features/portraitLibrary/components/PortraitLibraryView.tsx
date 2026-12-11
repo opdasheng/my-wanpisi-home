@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, BookOpenText, ExternalLink, FolderOpen, FolderPlus, Plus, RefreshCw, Sparkles, Trash2, Upload, Users, X } from 'lucide-react';
+import { ArrowLeft, BookOpenText, Check, ExternalLink, Eye, FolderOpen, FolderPlus, Pencil, Plus, RefreshCw, Sparkles, Trash2, Upload, Users, X } from 'lucide-react';
 import {
   cx,
   StudioModal,
@@ -19,6 +19,7 @@ import {
   fetchSeedreamGeneratedPortraitAssets,
   fetchVirtualPortraitLibraryAssets,
   getPortraitLibraryRelativePath,
+  parseRealPortraitValidationCallback,
   saveSeedreamGeneratedPortraitAssets,
   saveRealPortraitLibraryAssets,
   saveVirtualPortraitLibraryAssets,
@@ -30,21 +31,28 @@ import {
   type VirtualPortraitLibraryAsset,
 } from '../../../services/portraitLibrary.ts';
 import {
+  ARK_REAL_PORTRAIT_GROUP_TYPE,
   DEFAULT_VIRTUAL_PORTRAIT_ASSET_GROUP_NAME,
   DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME,
   createArkAssetGroup,
+  createRealPortraitValidationSession,
   deleteArkAsset,
   deleteArkAssetGroup,
+  getRealPortraitValidationResult,
+  getArkAssetStatusLabel,
   isArkAssetActiveStatus,
   isArkAssetFailedStatus,
   listArkAssetGroups,
   listArkAssets,
   normalizeArkAssetStatus,
+  updateArkAssetGroup,
+  uploadRealPortraitAsset,
   uploadVirtualPortraitAsset,
   type ArkAsset,
   type ArkAssetGroup,
 } from '../../../services/volcengineAssetService.ts';
 import { generateStoryboardImage } from '../../../services/volcengineService.ts';
+import { getVirtualPortraitDescriptionFromFileName } from '../utils/virtualPortraitUpload.ts';
 
 type PortraitLibraryViewProps = {
   themeMode?: WorkspaceThemeMode;
@@ -55,6 +63,16 @@ type PortraitLibraryViewProps = {
     assetId: string,
     meta?: { description?: string; submitMode?: 'auto' | 'reference_image' },
   ) => void;
+  onSelectMany?: (assets: PortraitLibrarySelection[]) => void;
+  selectedAssetIds?: string[];
+  maxSelectable?: number;
+};
+
+export type PortraitLibrarySelection = {
+  imageUrl: string;
+  assetId: string;
+  description?: string;
+  submitMode: 'auto' | 'reference_image';
 };
 
 export type PortraitItem = {
@@ -96,8 +114,13 @@ type PortraitLibraryTab = 'public' | 'real' | 'virtualUpload' | 'seedream';
 type RealPortraitDraftState = {
   description: string;
   assetId: string;
+  projectName: string;
+  bytedToken: string;
+  h5Link: string;
+  groupId: string;
   imageDataUrl: string;
   fileNameHint: string;
+  file: File | null;
 };
 
 type SeedreamPortraitDraftState = {
@@ -106,10 +129,14 @@ type SeedreamPortraitDraftState = {
 };
 
 type VirtualPortraitDraftState = {
-  description: string;
+  items: VirtualPortraitDraftItem[];
+};
+
+type VirtualPortraitDraftItem = {
+  id: string;
   imageDataUrl: string;
   fileNameHint: string;
-  file: File | null;
+  file: File;
 };
 
 type VirtualPortraitGroupDraftState = {
@@ -125,6 +152,23 @@ type VirtualPortraitAssetGroupView = {
   coverImageUrl: string;
 };
 
+type RealPortraitAssetGroupView = {
+  group: ArkAssetGroup;
+  assets: ArkAsset[];
+  assetCount: number;
+  coverImageUrl: string;
+};
+
+type AssetGroupEditTarget = 'real' | 'virtual';
+
+type AssetGroupEditDraft = {
+  target: AssetGroupEditTarget;
+  groupId: string;
+  name: string;
+  description: string;
+  projectName: string;
+};
+
 const ITEMS_PER_PAGE = 30;
 const PORTRAIT_DOWNLOAD_URL = 'https://pan.quark.cn/s/48caf9810a81';
 const BROWSER_DIRECTORY_INPUT_PROPS = {
@@ -138,18 +182,21 @@ const SEEDREAM_PORTRAIT_LIBRARY_PROJECT_NAME = 'Seedream 生成';
 const EMPTY_REAL_PORTRAIT_DRAFT: RealPortraitDraftState = {
   description: '',
   assetId: '',
+  projectName: DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME,
+  bytedToken: '',
+  h5Link: '',
+  groupId: '',
   imageDataUrl: '',
   fileNameHint: '',
+  file: null,
 };
 const EMPTY_SEEDREAM_PORTRAIT_DRAFT: SeedreamPortraitDraftState = {
   model: SEEDREAM_GENERATED_PORTRAIT_MODEL,
   prompt: '',
 };
+const REAL_PORTRAIT_VALIDATION_CALLBACK_URL = 'https://tapdance.local/real-portrait-validation-callback';
 const EMPTY_VIRTUAL_PORTRAIT_DRAFT: VirtualPortraitDraftState = {
-  description: '',
-  imageDataUrl: '',
-  fileNameHint: '',
-  file: null,
+  items: [],
 };
 const EMPTY_VIRTUAL_GROUP_DRAFT: VirtualPortraitGroupDraftState = {
   name: DEFAULT_VIRTUAL_PORTRAIT_ASSET_GROUP_NAME,
@@ -188,6 +235,34 @@ function buildArkAssetFromVirtualPortraitLibraryAsset(asset: VirtualPortraitLibr
   };
 }
 
+function buildArkAssetFromRealPortraitLibraryAsset(asset: RealPortraitLibraryAsset): ArkAsset {
+  return {
+    id: asset.assetId,
+    groupId: asset.groupId || '',
+    name: asset.description,
+    assetType: 'Image',
+    projectName: asset.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME,
+    url: asset.sourceUrl || asset.imageUrl,
+    status: normalizeArkAssetStatus(asset.status),
+    createTime: asset.createdAt,
+    updateTime: asset.updatedAt || asset.createdAt,
+  };
+}
+
+function buildRealPortraitPlaceholderGroup(asset: RealPortraitLibraryAsset): ArkAssetGroup {
+  const groupId = asset.groupId || `local-real-group:${asset.assetId}`;
+  return {
+    id: groupId,
+    name: groupId,
+    title: groupId,
+    description: '',
+    groupType: ARK_REAL_PORTRAIT_GROUP_TYPE,
+    projectName: asset.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME,
+    createTime: asset.createdAt,
+    updateTime: asset.updatedAt || asset.createdAt,
+  };
+}
+
 function buildVirtualPortraitPlaceholderGroup(asset: VirtualPortraitLibraryAsset): ArkAssetGroup {
   const groupName = asset.groupName || '素材资产组合';
   return {
@@ -206,6 +281,16 @@ function compareArkAssetsByNewest(left: ArkAsset, right: ArkAsset) {
   const leftTime = left.createTime || left.updateTime || '';
   const rightTime = right.createTime || right.updateTime || '';
   return rightTime.localeCompare(leftTime);
+}
+
+function getArkAssetStatusBadgeClass(status: string) {
+  if (isArkAssetActiveStatus(status)) {
+    return 'border-emerald-700 bg-emerald-600 text-white shadow-sm';
+  }
+  if (isArkAssetFailedStatus(status)) {
+    return 'border-red-700 bg-red-600 text-white shadow-sm';
+  }
+  return 'border-amber-600 bg-amber-400 text-amber-950 shadow-sm';
 }
 
 function mergeVirtualPortraitGroupsWithLocalAssets(
@@ -310,6 +395,108 @@ function mergeVirtualPortraitGroupsWithLocalAssets(
     });
 }
 
+function mergeRealPortraitGroupsWithLocalAssets(
+  groups: RealPortraitAssetGroupView[],
+  localAssets: RealPortraitLibraryAsset[],
+) {
+  const localAssetByAssetId = new Map<string, RealPortraitLibraryAsset>();
+  localAssets.forEach((item) => {
+    if (item.assetId) {
+      localAssetByAssetId.set(item.assetId, item);
+    }
+  });
+
+  const groupMap = new Map<string, RealPortraitAssetGroupView>();
+  const ensureGroupView = (group: ArkAssetGroup) => {
+    const groupId = String(group.id || '').trim();
+    const existing = groupMap.get(groupId);
+    if (existing) {
+      return existing;
+    }
+
+    const nextGroupView: RealPortraitAssetGroupView = {
+      group: { ...group },
+      assets: [],
+      assetCount: 0,
+      coverImageUrl: '',
+    };
+    groupMap.set(groupId, nextGroupView);
+    return nextGroupView;
+  };
+
+  groups.forEach((groupView) => {
+    const nextGroupView = ensureGroupView(groupView.group);
+    nextGroupView.group = { ...nextGroupView.group, ...groupView.group };
+    nextGroupView.coverImageUrl = groupView.coverImageUrl || nextGroupView.coverImageUrl;
+
+    const assetMap = new Map(nextGroupView.assets.map((asset) => [asset.id, asset]));
+    groupView.assets.forEach((asset) => {
+      const localAsset = localAssetByAssetId.get(asset.id);
+      assetMap.set(asset.id, {
+        ...asset,
+        name: asset.name || localAsset?.description || asset.id,
+        groupId: asset.groupId || localAsset?.groupId || '',
+        projectName: asset.projectName || localAsset?.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME,
+        url: asset.url || localAsset?.sourceUrl || localAsset?.imageUrl || '',
+        status: normalizeArkAssetStatus(asset.status || localAsset?.status),
+        createTime: asset.createTime || localAsset?.createdAt || '',
+        updateTime: asset.updateTime || localAsset?.updatedAt || localAsset?.createdAt || '',
+      });
+    });
+    nextGroupView.assets = Array.from(assetMap.values());
+  });
+
+  localAssets.forEach((localAsset) => {
+    const placeholderGroup = buildRealPortraitPlaceholderGroup(localAsset);
+    const nextGroupView = ensureGroupView(placeholderGroup);
+    nextGroupView.group = {
+      ...placeholderGroup,
+      ...nextGroupView.group,
+      name: nextGroupView.group.name || placeholderGroup.name,
+      title: nextGroupView.group.title || nextGroupView.group.name || placeholderGroup.title,
+      projectName: nextGroupView.group.projectName || placeholderGroup.projectName,
+    };
+
+    const assetMap = new Map(nextGroupView.assets.map((asset) => [asset.id, asset]));
+    const existingAsset = assetMap.get(localAsset.assetId);
+    const localOnlyAsset = buildArkAssetFromRealPortraitLibraryAsset(localAsset);
+    assetMap.set(localAsset.assetId, existingAsset
+      ? {
+          ...localOnlyAsset,
+          ...existingAsset,
+          name: existingAsset.name || localOnlyAsset.name,
+          groupId: existingAsset.groupId || localOnlyAsset.groupId,
+          projectName: existingAsset.projectName || localOnlyAsset.projectName,
+          url: existingAsset.url || localOnlyAsset.url,
+          status: normalizeArkAssetStatus(existingAsset.status || localOnlyAsset.status),
+          createTime: existingAsset.createTime || localOnlyAsset.createTime,
+          updateTime: existingAsset.updateTime || localOnlyAsset.updateTime,
+        }
+      : localOnlyAsset);
+    nextGroupView.assets = Array.from(assetMap.values());
+  });
+
+  return Array.from(groupMap.values())
+    .map((groupView) => {
+      const assets = Array.from(new Map(groupView.assets.map((asset) => [asset.id, asset])).values())
+        .sort(compareArkAssetsByNewest);
+      const coverAsset = assets[0] || null;
+      const localCoverAsset = coverAsset ? localAssetByAssetId.get(coverAsset.id) : null;
+
+      return {
+        ...groupView,
+        assets,
+        assetCount: assets.length,
+        coverImageUrl: localCoverAsset?.imageUrl || groupView.coverImageUrl || coverAsset?.url || '',
+      };
+    })
+    .sort((left, right) => {
+      const leftTime = left.group.updateTime || left.group.createTime || '';
+      const rightTime = right.group.updateTime || right.group.createTime || '';
+      return rightTime.localeCompare(leftTime);
+    });
+}
+
 function removeVirtualPortraitAssetFromGroupViews(groups: VirtualPortraitAssetGroupView[], assetId: string) {
   return groups.map((groupView) => {
     const assets = groupView.assets.filter((item) => item.id !== assetId);
@@ -322,7 +509,27 @@ function removeVirtualPortraitAssetFromGroupViews(groups: VirtualPortraitAssetGr
   });
 }
 
-export function PortraitLibraryView({ themeMode, isModal = false, selectionMode = 'seedance', onSelect }: PortraitLibraryViewProps) {
+function removeRealPortraitAssetFromGroupViews(groups: RealPortraitAssetGroupView[], assetId: string) {
+  return groups.map((groupView) => {
+    const assets = groupView.assets.filter((item) => item.id !== assetId);
+    return {
+      ...groupView,
+      assets,
+      assetCount: assets.length,
+      coverImageUrl: assets[0]?.url || '',
+    };
+  });
+}
+
+export function PortraitLibraryView({
+  themeMode,
+  isModal = false,
+  selectionMode = 'seedance',
+  onSelect,
+  onSelectMany,
+  selectedAssetIds = [],
+  maxSelectable,
+}: PortraitLibraryViewProps) {
   const resolvedThemeMode: WorkspaceThemeMode = themeMode
     ?? (typeof document !== 'undefined' && (document.body.classList.contains('theme-light') || document.documentElement.classList.contains('theme-light'))
       ? 'light'
@@ -355,7 +562,18 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
   const [realPortraitError, setRealPortraitError] = useState('');
   const [realPortraitFeedback, setRealPortraitFeedback] = useState('');
   const [isAddRealPortraitModalOpen, setIsAddRealPortraitModalOpen] = useState(false);
+  const [isRealGroupModalOpen, setIsRealGroupModalOpen] = useState(false);
+  const [realPortraitGroups, setRealPortraitGroups] = useState<RealPortraitAssetGroupView[]>([]);
+  const [selectedRealPortraitGroupId, setSelectedRealPortraitGroupId] = useState('');
+  const [isLoadingRealPortraitGroups, setIsLoadingRealPortraitGroups] = useState(false);
   const [isSavingRealPortraitAsset, setIsSavingRealPortraitAsset] = useState(false);
+  const [isCreatingRealPortraitSession, setIsCreatingRealPortraitSession] = useState(false);
+  const [isOpeningRealPortraitValidation, setIsOpeningRealPortraitValidation] = useState(false);
+  const [isQueryingRealPortraitGroup, setIsQueryingRealPortraitGroup] = useState(false);
+  const [realPortraitUploadStep, setRealPortraitUploadStep] = useState('');
+  const [realAssetDetail, setRealAssetDetail] = useState<{ asset: ArkAsset; localAsset?: RealPortraitLibraryAsset | null } | null>(null);
+  const [isConfirmingRealAssetDelete, setIsConfirmingRealAssetDelete] = useState(false);
+  const [deletingRealAssetId, setDeletingRealAssetId] = useState('');
   const [realPortraitDraft, setRealPortraitDraft] = useState<RealPortraitDraftState>(EMPTY_REAL_PORTRAIT_DRAFT);
   const [realPortraitDraftError, setRealPortraitDraftError] = useState('');
   const [virtualPortraitAssets, setVirtualPortraitAssets] = useState<VirtualPortraitLibraryAsset[]>([]);
@@ -373,11 +591,17 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
   const [isConfirmingVirtualAssetDelete, setIsConfirmingVirtualAssetDelete] = useState(false);
   const [deletingVirtualAssetId, setDeletingVirtualAssetId] = useState('');
   const [deletingVirtualGroupId, setDeletingVirtualGroupId] = useState('');
+  const [deletingRealGroupId, setDeletingRealGroupId] = useState('');
+  const [editingAssetGroup, setEditingAssetGroup] = useState<AssetGroupEditDraft | null>(null);
+  const [assetGroupEditError, setAssetGroupEditError] = useState('');
+  const [isUpdatingAssetGroup, setIsUpdatingAssetGroup] = useState(false);
   const [virtualPortraitUploadStep, setVirtualPortraitUploadStep] = useState('');
   const [virtualPortraitDraft, setVirtualPortraitDraft] = useState<VirtualPortraitDraftState>(EMPTY_VIRTUAL_PORTRAIT_DRAFT);
   const [virtualGroupDraft, setVirtualGroupDraft] = useState<VirtualPortraitGroupDraftState>(EMPTY_VIRTUAL_GROUP_DRAFT);
   const [virtualPortraitDraftError, setVirtualPortraitDraftError] = useState('');
   const [virtualGroupDraftError, setVirtualGroupDraftError] = useState('');
+  const [virtualPortraitPollingGroupId, setVirtualPortraitPollingGroupId] = useState('');
+  const [selectedVirtualAssetIds, setSelectedVirtualAssetIds] = useState<string[]>([]);
   const [seedreamPortraitAssets, setSeedreamPortraitAssets] = useState<SeedreamGeneratedPortraitAsset[]>([]);
   const [isLoadingSeedreamPortraitAssets, setIsLoadingSeedreamPortraitAssets] = useState(false);
   const [seedreamPortraitError, setSeedreamPortraitError] = useState('');
@@ -389,6 +613,7 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
   const browserDirectoryInputRef = useRef<HTMLInputElement | null>(null);
   const realPortraitUploadInputRef = useRef<HTMLInputElement | null>(null);
   const virtualPortraitUploadInputRef = useRef<HTMLInputElement | null>(null);
+  const realPortraitValidationFlowRef = useRef(0);
 
   const refreshPortraitConfig = async () => {
     setIsRefreshingConfig(true);
@@ -408,11 +633,92 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
     try {
       const nextAssets = await fetchRealPortraitLibraryAssets();
       setRealPortraitAssets(nextAssets);
+      setRealPortraitGroups((currentGroups) => mergeRealPortraitGroupsWithLocalAssets(currentGroups, nextAssets));
     } catch (loadError: any) {
       console.error('Failed to load real portrait library assets:', loadError);
       setRealPortraitError(loadError?.message || '加载真人人像资产失败');
     } finally {
       setIsLoadingRealPortraitAssets(false);
+    }
+  };
+
+  const refreshRealPortraitGroups = async () => {
+    setIsLoadingRealPortraitGroups(true);
+    setRealPortraitError('');
+    try {
+      const groups = await listArkAssetGroups({ groupType: ARK_REAL_PORTRAIT_GROUP_TYPE });
+      const assets = groups.length > 0
+        ? await listArkAssets({
+          groupIds: groups.map((group) => group.id),
+          groupType: ARK_REAL_PORTRAIT_GROUP_TYPE,
+        })
+        : [];
+      const nextGroups = groups.map((group) => {
+        const groupAssets = assets.filter((asset) => asset.groupId === group.id);
+        return {
+          group,
+          assets: groupAssets,
+          assetCount: groupAssets.length,
+          coverImageUrl: groupAssets[0]?.url || '',
+        };
+      });
+      const latestAssetByAssetId = new Map<string, ArkAsset>();
+      nextGroups.forEach((groupView) => {
+        groupView.assets.forEach((asset) => {
+          latestAssetByAssetId.set(asset.id, asset);
+        });
+      });
+
+      let didUpdateLocalAssets = false;
+      const nextLocalAssetsDraft = realPortraitAssets.map((item) => {
+        const latest = latestAssetByAssetId.get(item.assetId);
+        if (!latest) {
+          return item;
+        }
+
+        const nextStatus = normalizeArkAssetStatus(latest.status || item.status);
+        const nextSourceUrl = latest.url || item.sourceUrl;
+        const nextGroupId = latest.groupId || item.groupId;
+        const nextProjectName = latest.projectName || item.projectName;
+        const hasChanged = nextStatus !== item.status
+          || nextSourceUrl !== item.sourceUrl
+          || nextGroupId !== item.groupId
+          || nextProjectName !== item.projectName;
+
+        if (!hasChanged) {
+          return item;
+        }
+
+        didUpdateLocalAssets = true;
+        return {
+          ...item,
+          status: nextStatus,
+          sourceUrl: nextSourceUrl,
+          groupId: nextGroupId,
+          projectName: nextProjectName,
+          updatedAt: new Date().toISOString(),
+        };
+      });
+
+      const nextLocalAssets = didUpdateLocalAssets
+        ? await saveRealPortraitLibraryAssets(nextLocalAssetsDraft)
+        : realPortraitAssets;
+
+      if (didUpdateLocalAssets) {
+        setRealPortraitAssets(nextLocalAssets);
+      }
+
+      const mergedGroups = mergeRealPortraitGroupsWithLocalAssets(nextGroups, nextLocalAssets);
+      setRealPortraitGroups(mergedGroups);
+      if (selectedRealPortraitGroupId && !mergedGroups.some((item) => item.group.id === selectedRealPortraitGroupId)) {
+        setSelectedRealPortraitGroupId('');
+      }
+      setRealPortraitFeedback('已手动刷新真人人像分组和素材列表。');
+    } catch (loadError: any) {
+      console.error('Failed to load real portrait asset groups:', loadError);
+      setRealPortraitError(loadError?.message || '加载真人人像分组失败');
+    } finally {
+      setIsLoadingRealPortraitGroups(false);
     }
   };
 
@@ -431,24 +737,26 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
     }
   };
 
-  const refreshVirtualPortraitGroups = async () => {
-    setIsLoadingVirtualPortraitGroups(true);
-    setVirtualPortraitError('');
+  const refreshVirtualPortraitGroups = async (options?: { silent?: boolean }) => {
+    const silent = Boolean(options?.silent);
+    if (!silent) {
+      setIsLoadingVirtualPortraitGroups(true);
+      setVirtualPortraitError('');
+    }
     try {
       const groups = await listArkAssetGroups();
-      const nextGroups = await Promise.all(groups.map(async (group) => {
-        const assets = await listArkAssets({
-          groupId: group.id,
-          projectName: group.projectName,
-        });
-
+      const assets = groups.length > 0
+        ? await listArkAssets({ groupIds: groups.map((group) => group.id) })
+        : [];
+      const nextGroups = groups.map((group) => {
+        const groupAssets = assets.filter((asset) => asset.groupId === group.id);
         return {
           group,
-          assets,
-          assetCount: assets.length,
-          coverImageUrl: assets[0]?.url || '',
+          assets: groupAssets,
+          assetCount: groupAssets.length,
+          coverImageUrl: groupAssets[0]?.url || '',
         };
-      }));
+      });
       const latestAssetByAssetId = new Map<string, ArkAsset>();
       nextGroups.forEach((groupView) => {
         groupView.assets.forEach((asset) => {
@@ -501,12 +809,20 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
       if (selectedVirtualPortraitGroupId && !mergedGroups.some((item) => item.group.id === selectedVirtualPortraitGroupId)) {
         setSelectedVirtualPortraitGroupId('');
       }
-      setVirtualPortraitFeedback('已手动刷新虚拟人像列表。');
+      if (!silent) {
+        setVirtualPortraitFeedback('已手动刷新虚拟人像列表。');
+      }
+      return mergedGroups;
     } catch (loadError: any) {
       console.error('Failed to load virtual portrait asset groups:', loadError);
-      setVirtualPortraitError(loadError?.message || '加载虚拟人像资产组合失败');
+      if (!silent) {
+        setVirtualPortraitError(loadError?.message || '加载虚拟人像资产组合失败');
+      }
+      return null;
     } finally {
-      setIsLoadingVirtualPortraitGroups(false);
+      if (!silent) {
+        setIsLoadingVirtualPortraitGroups(false);
+      }
     }
   };
 
@@ -577,6 +893,57 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
     void refreshSeedreamPortraitAssets();
   }, []);
 
+  useEffect(() => {
+    setSelectedVirtualAssetIds([]);
+  }, [selectedVirtualPortraitGroupId]);
+
+  useEffect(() => {
+    if (
+      !virtualPortraitPollingGroupId
+      || activeTab !== 'virtualUpload'
+      || selectedVirtualPortraitGroupId !== virtualPortraitPollingGroupId
+    ) {
+      return undefined;
+    }
+
+    let disposed = false;
+    let isPolling = false;
+    const pollVirtualPortraitGroup = async () => {
+      if (disposed || isPolling) {
+        return;
+      }
+      isPolling = true;
+      try {
+        const nextGroups = await refreshVirtualPortraitGroups({ silent: true });
+        const pollingGroup = nextGroups?.find((item) => item.group.id === virtualPortraitPollingGroupId);
+        if (!disposed && pollingGroup && pollingGroup.assets.length > 0) {
+          const hasProcessingAsset = pollingGroup.assets.some((asset) => (
+            !isArkAssetActiveStatus(asset.status) && !isArkAssetFailedStatus(asset.status)
+          ));
+          if (!hasProcessingAsset) {
+            const failedCount = pollingGroup.assets.filter((asset) => isArkAssetFailedStatus(asset.status)).length;
+            setVirtualPortraitPollingGroupId('');
+            setVirtualPortraitFeedback(
+              failedCount > 0
+                ? `当前组合处理完成，其中 ${failedCount} 张处理失败。`
+                : '当前组合中的素材已全部就绪。',
+            );
+          }
+        }
+      } finally {
+        isPolling = false;
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      void pollVirtualPortraitGroup();
+    }, 5000);
+    return () => {
+      disposed = true;
+      window.clearInterval(intervalId);
+    };
+  }, [activeTab, selectedVirtualPortraitGroupId, virtualPortraitAssets, virtualPortraitPollingGroupId]);
+
   useEffect(() => () => {
     Object.values(browserFolderState.fileUrls).forEach((url: string) => {
       if (url.startsWith('blob:')) {
@@ -641,7 +1008,9 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
   }, [data, filters]);
 
   const publicPortraitCount = filteredData.length;
-  const realPortraitCount = realPortraitAssets.length;
+  const realPortraitCount = realPortraitGroups.reduce((total, group) => total + group.assetCount, 0);
+  const realPortraitGroupCount = realPortraitGroups.length;
+  const isLoadingRealPortraitLibrary = isLoadingRealPortraitAssets || isLoadingRealPortraitGroups;
   const virtualPortraitCount = virtualPortraitGroups.reduce((total, group) => total + group.assetCount, 0);
   const virtualPortraitGroupCount = virtualPortraitGroups.length;
   const isLoadingVirtualPortraitLibrary = isLoadingVirtualPortraitAssets || isLoadingVirtualPortraitGroups;
@@ -657,9 +1026,26 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
     });
     return result;
   }, [virtualPortraitAssets]);
+  const realPortraitAssetByAssetId = useMemo(() => {
+    const result = new Map<string, RealPortraitLibraryAsset>();
+    realPortraitAssets.forEach((item) => {
+      if (item.assetId) {
+        result.set(item.assetId, item);
+      }
+    });
+    return result;
+  }, [realPortraitAssets]);
+  const selectedRealPortraitGroup = useMemo(() => (
+    realPortraitGroups.find((item) => item.group.id === selectedRealPortraitGroupId) || null
+  ), [selectedRealPortraitGroupId, realPortraitGroups]);
   const selectedVirtualPortraitGroup = useMemo(() => (
     virtualPortraitGroups.find((item) => item.group.id === selectedVirtualPortraitGroupId) || null
   ), [selectedVirtualPortraitGroupId, virtualPortraitGroups]);
+  const externallySelectedAssetIdSet = useMemo(() => new Set(selectedAssetIds.filter(Boolean)), [selectedAssetIds]);
+  const virtualPortraitSelectionEnabled = Boolean(onSelect || onSelectMany);
+  const virtualPortraitSelectionLimit = Number.isFinite(maxSelectable)
+    ? Math.max(0, Math.floor(Number(maxSelectable)))
+    : Number.POSITIVE_INFINITY;
   const seedreamExpandedPromptPreview = useMemo(() => (
     seedreamPortraitDraft.prompt.trim()
       ? buildSeedreamGeneratedPortraitPrompt(seedreamPortraitDraft.prompt)
@@ -672,8 +1058,12 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
   };
 
   const resetRealPortraitDraft = () => {
+    realPortraitValidationFlowRef.current += 1;
+    setIsOpeningRealPortraitValidation(false);
+    setIsQueryingRealPortraitGroup(false);
     setRealPortraitDraft(EMPTY_REAL_PORTRAIT_DRAFT);
     setRealPortraitDraftError('');
+    setRealPortraitUploadStep('');
   };
 
   const handleRealPortraitFile = async (file: File) => {
@@ -686,6 +1076,7 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
       ...prev,
       imageDataUrl,
       fileNameHint: file.name || prev.fileNameHint,
+      file,
     }));
     setRealPortraitDraftError('');
   };
@@ -726,9 +1117,164 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
   };
 
   const handleOpenAddRealPortraitModal = () => {
+    if (!selectedRealPortraitGroup?.group.id) {
+      setRealPortraitError('请先进入一个真人人像分组，再上传素材资产。');
+      return;
+    }
+    const group = selectedRealPortraitGroup.group;
     setRealPortraitFeedback('');
     resetRealPortraitDraft();
+    setRealPortraitDraft((prev) => ({
+      ...prev,
+      projectName: group.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME,
+      groupId: group.id,
+    }));
     setIsAddRealPortraitModalOpen(true);
+  };
+
+  const handleOpenRealGroupModal = () => {
+    setRealPortraitFeedback('');
+    resetRealPortraitDraft();
+    setIsRealGroupModalOpen(true);
+  };
+
+  const handleStartRealPortraitValidation = async () => {
+    const projectName = realPortraitDraft.projectName.trim() || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME;
+
+    setIsCreatingRealPortraitSession(true);
+    realPortraitValidationFlowRef.current += 1;
+    const flowId = realPortraitValidationFlowRef.current;
+    const isCurrentValidationFlow = () => realPortraitValidationFlowRef.current === flowId;
+    setIsOpeningRealPortraitValidation(false);
+    setIsQueryingRealPortraitGroup(false);
+    setRealPortraitDraftError('');
+    setRealPortraitUploadStep('正在生成 App 内真人认证链接...');
+
+    try {
+      const session = await createRealPortraitValidationSession({
+        callbackURL: REAL_PORTRAIT_VALIDATION_CALLBACK_URL,
+        projectName,
+      });
+      if (!isCurrentValidationFlow()) {
+        return;
+      }
+
+      setRealPortraitDraft((prev) => ({
+        ...prev,
+        projectName,
+        bytedToken: session.bytedToken,
+        h5Link: session.h5Link,
+        groupId: '',
+      }));
+
+      if (typeof window.electronAPI?.openRealPortraitValidation !== 'function') {
+        throw new Error('当前环境缺少 Electron App 内认证能力。');
+      }
+
+      setIsCreatingRealPortraitSession(false);
+      setIsOpeningRealPortraitValidation(true);
+      setRealPortraitUploadStep('已打开 App 内真人认证窗口，请在 120 秒内完成认证。');
+
+      const result = await window.electronAPI.openRealPortraitValidation({
+        h5Link: session.h5Link,
+        callbackURL: session.callbackURL || REAL_PORTRAIT_VALIDATION_CALLBACK_URL,
+      });
+      if (!isCurrentValidationFlow()) {
+        return;
+      }
+
+      const returnedCallbackURL = String(result?.callbackURL || '').trim();
+      if (!returnedCallbackURL) {
+        setRealPortraitUploadStep('');
+        return;
+      }
+
+      const parsed = parseRealPortraitValidationCallback(returnedCallbackURL);
+      if (parsed.resultCode && parsed.resultCode !== '10000') {
+        setRealPortraitDraft((prev) => ({
+          ...prev,
+          bytedToken: parsed.bytedToken || prev.bytedToken,
+        }));
+        setRealPortraitDraftError(`真人认证未通过，resultCode：${parsed.resultCode}`);
+        setRealPortraitUploadStep('');
+        return;
+      }
+
+      const bytedToken = parsed.bytedToken || session.bytedToken;
+      if (!bytedToken) {
+        setRealPortraitDraftError('认证回跳地址中缺少 BytedToken。');
+        setRealPortraitUploadStep('');
+        return;
+      }
+
+      setIsOpeningRealPortraitValidation(false);
+      setIsQueryingRealPortraitGroup(true);
+      setRealPortraitUploadStep('真人认证已通过，正在查询 GroupId...');
+      const validationResult = await getRealPortraitValidationResult({
+        bytedToken,
+        projectName,
+      });
+      if (!isCurrentValidationFlow()) {
+        return;
+      }
+
+      setRealPortraitDraft((prev) => ({
+        ...prev,
+        projectName: validationResult.projectName,
+        bytedToken,
+        groupId: validationResult.groupId,
+      }));
+      setRealPortraitUploadStep(`已获取素材组 GroupId：${validationResult.groupId}`);
+    } catch (validationError: any) {
+      if (!isCurrentValidationFlow()) {
+        return;
+      }
+      console.error('Failed to complete real portrait validation:', validationError);
+      setRealPortraitDraftError(validationError?.message || '真人认证失败。');
+      setRealPortraitUploadStep('');
+    } finally {
+      if (isCurrentValidationFlow()) {
+        setIsCreatingRealPortraitSession(false);
+        setIsOpeningRealPortraitValidation(false);
+        setIsQueryingRealPortraitGroup(false);
+      }
+    }
+  };
+
+  const handleSaveRealPortraitGroup = async () => {
+    const groupId = realPortraitDraft.groupId.trim();
+    const projectName = realPortraitDraft.projectName.trim() || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME;
+
+    if (!groupId) {
+      setRealPortraitDraftError('请先完成真人认证并查询 GroupId。');
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const group: ArkAssetGroup = {
+      id: groupId,
+      name: groupId,
+      title: groupId,
+      description: '',
+      groupType: ARK_REAL_PORTRAIT_GROUP_TYPE,
+      projectName,
+      createTime: now,
+      updateTime: now,
+    };
+
+    setRealPortraitGroups((currentGroups) => mergeRealPortraitGroupsWithLocalAssets([
+      {
+        group,
+        assets: [],
+        assetCount: 0,
+        coverImageUrl: '',
+      },
+      ...currentGroups.filter((item) => item.group.id !== group.id),
+    ], realPortraitAssets));
+    setSelectedRealPortraitGroupId(group.id);
+    setRealPortraitFeedback(`已创建真人人像分组：${group.id}`);
+    setIsRealGroupModalOpen(false);
+    resetRealPortraitDraft();
   };
 
   const resetVirtualPortraitDraft = () => {
@@ -742,32 +1288,49 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
     setVirtualGroupDraftError('');
   };
 
-  const handleVirtualPortraitFile = async (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      throw new Error('仅支持图片文件。');
-    }
-    if (file.size > 30 * 1024 * 1024) {
-      throw new Error('单张图片需小于 30 MB。');
+  const handleVirtualPortraitFiles = async (files: File[]) => {
+    const acceptedFiles = files.filter((file) => file.type.startsWith('image/') && file.size <= 30 * 1024 * 1024);
+    const rejectedTypeCount = files.filter((file) => !file.type.startsWith('image/')).length;
+    const rejectedSizeCount = files.filter((file) => file.type.startsWith('image/') && file.size > 30 * 1024 * 1024).length;
+
+    if (acceptedFiles.length === 0) {
+      throw new Error(rejectedSizeCount > 0 ? '单张图片需小于 30 MB。' : '仅支持图片文件。');
     }
 
-    const imageDataUrl = await readFileAsDataUrl(file);
-    setVirtualPortraitDraft((prev) => ({
-      ...prev,
-      imageDataUrl,
-      fileNameHint: file.name || prev.fileNameHint,
+    const preparedItems = await Promise.all(acceptedFiles.map(async (file) => ({
+      id: crypto.randomUUID?.() || `virtual-portrait-draft-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      imageDataUrl: await readFileAsDataUrl(file),
+      fileNameHint: file.name || '粘贴图片',
       file,
-    }));
-    setVirtualPortraitDraftError('');
+    })));
+    setVirtualPortraitDraft((prev) => {
+      const existingKeys = new Set(prev.items.map((item) => `${item.file.name}:${item.file.size}:${item.file.lastModified}`));
+      const nextItems = preparedItems.filter((item) => {
+        const key = `${item.file.name}:${item.file.size}:${item.file.lastModified}`;
+        if (existingKeys.has(key)) {
+          return false;
+        }
+        existingKeys.add(key);
+        return true;
+      });
+      return { ...prev, items: [...prev.items, ...nextItems] };
+    });
+
+    const rejectedMessages = [
+      rejectedTypeCount > 0 ? `${rejectedTypeCount} 个非图片文件` : '',
+      rejectedSizeCount > 0 ? `${rejectedSizeCount} 张超过 30 MB 的图片` : '',
+    ].filter(Boolean);
+    setVirtualPortraitDraftError(rejectedMessages.length > 0 ? `已忽略${rejectedMessages.join('和')}。` : '');
   };
 
   const handleVirtualPortraitUpload = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) {
+    const files = Array.from(event.target.files || []) as File[];
+    if (files.length === 0) {
       return;
     }
 
     try {
-      await handleVirtualPortraitFile(file);
+      await handleVirtualPortraitFiles(files);
     } catch (uploadError: any) {
       console.error('Failed to upload virtual portrait image:', uploadError);
       setVirtualPortraitDraftError(uploadError?.message || '上传图片失败，请重试。');
@@ -778,17 +1341,18 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
 
   const handleVirtualPortraitPaste = async (event: ClipboardEvent<HTMLDivElement>) => {
     const clipboardItems = Array.from(event.clipboardData.items as ArrayLike<DataTransferItem>);
-    const file = clipboardItems
-      .find((item) => item.type.startsWith('image/'))
-      ?.getAsFile();
+    const files = clipboardItems
+      .filter((item) => item.type.startsWith('image/'))
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => Boolean(file));
 
-    if (!file) {
+    if (files.length === 0) {
       return;
     }
 
     event.preventDefault();
     try {
-      await handleVirtualPortraitFile(file);
+      await handleVirtualPortraitFiles(files);
     } catch (pasteError: any) {
       console.error('Failed to paste virtual portrait image:', pasteError);
       setVirtualPortraitDraftError(pasteError?.message || '粘贴图片失败，请重试。');
@@ -856,84 +1420,136 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
   };
 
   const handleUploadVirtualPortraitAsset = async () => {
-    const description = virtualPortraitDraft.description.trim();
     const activeGroup = selectedVirtualPortraitGroup?.group;
     const groupName = activeGroup?.name || activeGroup?.title || '';
     const projectName = activeGroup?.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME;
-    const imageDataUrl = virtualPortraitDraft.imageDataUrl.trim();
-    const file = virtualPortraitDraft.file;
+    const draftItems = virtualPortraitDraft.items;
 
     if (!activeGroup?.id) {
       setVirtualPortraitDraftError('请先进入一个素材资产组合。');
       return;
     }
-    if (!description) {
-      setVirtualPortraitDraftError('请填写描述。');
-      return;
-    }
-    if (!file || !imageDataUrl) {
-      setVirtualPortraitDraftError('请先粘贴或上传图片。');
+    if (draftItems.length === 0) {
+      setVirtualPortraitDraftError('请先粘贴或选择一张或多张图片。');
       return;
     }
 
     setIsUploadingVirtualPortraitAsset(true);
     setVirtualPortraitDraftError('');
+    setVirtualPortraitError('');
+
+    const uploadedAssets: VirtualPortraitLibraryAsset[] = [];
+    const failedItems: Array<{ item: VirtualPortraitDraftItem; message: string }> = [];
 
     try {
-      setVirtualPortraitUploadStep('上传图片并写入 Ark 素材库...');
-      const uploadResult = await uploadVirtualPortraitAsset({
-        file,
-        description,
-        groupId: activeGroup.id,
-        groupName,
-        projectName,
-        initialStatusWaitMs: 0,
-      });
-      setVirtualPortraitUploadStep('保存本地预览...');
+      for (let index = 0; index < draftItems.length; index += 1) {
+        const item = draftItems[index];
+        const description = getVirtualPortraitDescriptionFromFileName(item.fileNameHint || item.file.name);
+        try {
+          setVirtualPortraitUploadStep(`${index + 1}/${draftItems.length} 正在上传 ${item.fileNameHint}...`);
+          const uploadResult = await uploadVirtualPortraitAsset({
+            file: item.file,
+            description,
+            groupId: activeGroup.id,
+            groupName,
+            projectName,
+            initialStatusWaitMs: 0,
+          });
+          setVirtualPortraitUploadStep(`${index + 1}/${draftItems.length} 正在保存本地预览...`);
 
-      const recordId = crypto.randomUUID?.() || `virtual-portrait-${Date.now()}`;
-      const savedFile = await saveMediaToAssetLibrary({
-        sourceUrl: imageDataUrl,
-        kind: 'image',
-        assetId: `portrait-library:virtual:${recordId}`,
-        title: description,
-        groupName: REAL_PORTRAIT_LIBRARY_GROUP_NAME,
-        projectName: VIRTUAL_PORTRAIT_LIBRARY_PROJECT_NAME,
-        fileNameHint: virtualPortraitDraft.fileNameHint || file.name || '',
-      });
-      const nextAsset: VirtualPortraitLibraryAsset = {
-        id: recordId,
-        description,
-        assetId: uploadResult.asset.id,
-        imageUrl: savedFile.url,
-        groupId: uploadResult.group.id,
-        groupName: uploadResult.group.name || groupName,
-        projectName: uploadResult.asset.projectName || projectName,
-        status: normalizeArkAssetStatus(uploadResult.asset.status),
-        sourceUrl: uploadResult.uploadedUrl,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      const nextAssets = await saveVirtualPortraitLibraryAssets([nextAsset, ...virtualPortraitAssets]);
+          const recordId = crypto.randomUUID?.() || `virtual-portrait-${Date.now()}-${index}`;
+          const savedFile = await saveMediaToAssetLibrary({
+            sourceUrl: item.imageDataUrl,
+            kind: 'image',
+            assetId: `portrait-library:virtual:${recordId}`,
+            title: description,
+            groupName: REAL_PORTRAIT_LIBRARY_GROUP_NAME,
+            projectName: VIRTUAL_PORTRAIT_LIBRARY_PROJECT_NAME,
+            fileNameHint: item.fileNameHint || item.file.name || '',
+          });
+          uploadedAssets.push({
+            id: recordId,
+            description,
+            assetId: uploadResult.asset.id,
+            imageUrl: savedFile.url,
+            groupId: uploadResult.group.id,
+            groupName: uploadResult.group.name || groupName,
+            projectName: uploadResult.asset.projectName || projectName,
+            status: normalizeArkAssetStatus(uploadResult.asset.status),
+            sourceUrl: uploadResult.uploadedUrl,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          });
+        } catch (uploadError: any) {
+          console.error(`Failed to upload virtual portrait asset ${item.fileNameHint}:`, uploadError);
+          failedItems.push({ item, message: uploadError?.message || '上传失败' });
+        }
+      }
 
-      setVirtualPortraitAssets(nextAssets);
-      setVirtualPortraitGroups((currentGroups) => mergeVirtualPortraitGroupsWithLocalAssets(currentGroups, nextAssets));
-      setVirtualPortraitError('');
-      setVirtualPortraitFeedback(
-        isArkAssetActiveStatus(nextAsset.status)
-          ? `已上传虚拟人像资产「${description}」，assetId：${nextAsset.assetId}`
-          : `已上传虚拟人像资产「${description}」，assetId：${nextAsset.assetId}。后续状态请手动刷新。`,
-      );
+      if (uploadedAssets.length > 0) {
+        const nextAssets = await saveVirtualPortraitLibraryAssets([...uploadedAssets, ...virtualPortraitAssets]);
+        setVirtualPortraitAssets(nextAssets);
+        setVirtualPortraitGroups((currentGroups) => mergeVirtualPortraitGroupsWithLocalAssets(currentGroups, nextAssets));
+        setVirtualPortraitError('');
+        setVirtualPortraitFeedback(
+          failedItems.length > 0
+            ? `已成功上传 ${uploadedAssets.length} 张，${failedItems.length} 张失败。正在每 5 秒获取处理结果。`
+            : `已成功上传 ${uploadedAssets.length} 张虚拟人像资产，正在每 5 秒获取处理结果。`,
+        );
+        setActiveTab('virtualUpload');
+        setSelectedVirtualPortraitGroupId(activeGroup.id);
+        setVirtualPortraitPollingGroupId(activeGroup.id);
+      }
+
+      if (failedItems.length > 0) {
+        setVirtualPortraitError(
+          `以下文件上传失败：\n${failedItems.map(({ item, message }) => `${item.fileNameHint}：${message}`).join('\n')}`,
+        );
+      }
       setActiveTab('virtualUpload');
-      setIsVirtualPortraitModalOpen(false);
       setSelectedVirtualPortraitGroupId(activeGroup.id);
+      setIsVirtualPortraitModalOpen(false);
       resetVirtualPortraitDraft();
-    } catch (uploadError: any) {
-      console.error('Failed to upload virtual portrait asset:', uploadError);
-      setVirtualPortraitDraftError(uploadError?.message || '上传虚拟人像资产失败。');
     } finally {
       setIsUploadingVirtualPortraitAsset(false);
       setVirtualPortraitUploadStep('');
+    }
+  };
+
+  const handleDeleteRealPortraitAsset = async (asset: ArkAsset) => {
+    const assetId = asset.id.trim();
+    if (!assetId) {
+      return;
+    }
+    if (!isConfirmingRealAssetDelete) {
+      setIsConfirmingRealAssetDelete(true);
+      return;
+    }
+
+    setDeletingRealAssetId(assetId);
+    setRealPortraitError('');
+
+    try {
+      await deleteArkAsset({
+        assetId,
+        projectName: asset.projectName || selectedRealPortraitGroup?.group.projectName,
+      });
+      const nextLocalAssets = await saveRealPortraitLibraryAssets(
+        realPortraitAssets.filter((item) => item.assetId !== assetId),
+      );
+      setRealPortraitAssets(nextLocalAssets);
+      setRealPortraitGroups((currentGroups) => mergeRealPortraitGroupsWithLocalAssets(
+        removeRealPortraitAssetFromGroupViews(currentGroups, assetId),
+        nextLocalAssets,
+      ));
+      setRealPortraitFeedback('已删除真人人像素材资产。');
+      setRealAssetDetail(null);
+      setIsConfirmingRealAssetDelete(false);
+    } catch (deleteError: any) {
+      console.error('Failed to delete real portrait asset:', deleteError);
+      setRealPortraitError(deleteError?.message || '删除真人人像素材资产失败。');
+    } finally {
+      setDeletingRealAssetId('');
     }
   };
 
@@ -974,6 +1590,89 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
     }
   };
 
+  const handleOpenAssetGroupEditor = (target: AssetGroupEditTarget, group: ArkAssetGroup) => {
+    setAssetGroupEditError('');
+    setEditingAssetGroup({
+      target,
+      groupId: group.id,
+      name: group.name || group.title || '',
+      description: group.description || '',
+      projectName: group.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME,
+    });
+  };
+
+  const handleSaveAssetGroupInfo = async () => {
+    if (!editingAssetGroup) {
+      return;
+    }
+
+    const name = editingAssetGroup.name.replace(/\s+/gu, ' ').trim();
+    const description = editingAssetGroup.description.trim();
+    const projectName = editingAssetGroup.projectName.trim() || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME;
+
+    if (!name) {
+      setAssetGroupEditError('请填写 Asset Group 名称。');
+      return;
+    }
+    if (name.length > 64) {
+      setAssetGroupEditError('Asset Group 名称不能超过 64 个字符。');
+      return;
+    }
+    if (description.length > 300) {
+      setAssetGroupEditError('Asset Group 描述不能超过 300 个字符。');
+      return;
+    }
+
+    setIsUpdatingAssetGroup(true);
+    setAssetGroupEditError('');
+    if (editingAssetGroup.target === 'real') {
+      setRealPortraitError('');
+    } else {
+      setVirtualPortraitError('');
+    }
+
+    try {
+      await updateArkAssetGroup({
+        groupId: editingAssetGroup.groupId,
+        name,
+        description,
+        projectName,
+      });
+
+      const updateGroup = (group: ArkAssetGroup): ArkAssetGroup => ({
+        ...group,
+        name,
+        title: name,
+        description,
+        projectName,
+        updateTime: new Date().toISOString(),
+      });
+
+      if (editingAssetGroup.target === 'real') {
+        setRealPortraitGroups((currentGroups) => currentGroups.map((groupView) => (
+          groupView.group.id === editingAssetGroup.groupId
+            ? { ...groupView, group: updateGroup(groupView.group) }
+            : groupView
+        )));
+        setRealPortraitFeedback(`已更新真人人像分组「${name}」。`);
+      } else {
+        setVirtualPortraitGroups((currentGroups) => currentGroups.map((groupView) => (
+          groupView.group.id === editingAssetGroup.groupId
+            ? { ...groupView, group: updateGroup(groupView.group) }
+            : groupView
+        )));
+        setVirtualPortraitFeedback(`已更新素材资产组合「${name}」。`);
+      }
+
+      setEditingAssetGroup(null);
+    } catch (updateError: any) {
+      console.error('Failed to update portrait asset group:', updateError);
+      setAssetGroupEditError(updateError?.message || '更新 Asset Group 信息失败。');
+    } finally {
+      setIsUpdatingAssetGroup(false);
+    }
+  };
+
   const handleDeleteVirtualPortraitGroup = async (groupView: VirtualPortraitAssetGroupView) => {
     const group = groupView.group;
     if (groupView.assetCount > 0) {
@@ -1008,6 +1707,40 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
     }
   };
 
+  const handleDeleteRealPortraitGroup = async (groupView: RealPortraitAssetGroupView) => {
+    const group = groupView.group;
+    if (groupView.assetCount > 0) {
+      setRealPortraitError('请先删除该分组下的全部素材资产，再删除真人人像分组。');
+      return;
+    }
+
+    const groupName = group.name || group.title || group.id;
+    const confirmed = window.confirm(`确定删除真人人像分组「${groupName}」吗？`);
+    if (!confirmed) {
+      return;
+    }
+
+    setDeletingRealGroupId(group.id);
+    setRealPortraitError('');
+
+    try {
+      await deleteArkAssetGroup({
+        groupId: group.id,
+        projectName: group.projectName,
+      });
+      setRealPortraitFeedback(`已删除真人人像分组「${groupName}」`);
+      if (selectedRealPortraitGroupId === group.id) {
+        setSelectedRealPortraitGroupId('');
+      }
+      setRealPortraitGroups((currentGroups) => currentGroups.filter((item) => item.group.id !== group.id));
+    } catch (deleteError: any) {
+      console.error('Failed to delete real portrait asset group:', deleteError);
+      setRealPortraitError(deleteError?.message || '删除真人人像分组失败。');
+    } finally {
+      setDeletingRealGroupId('');
+    }
+  };
+
   const resetSeedreamPortraitDraft = () => {
     setSeedreamPortraitDraft(EMPTY_SEEDREAM_PORTRAIT_DRAFT);
     setSeedreamPortraitDraftError('');
@@ -1021,8 +1754,11 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
 
   const handleSaveRealPortraitAsset = async () => {
     const description = realPortraitDraft.description.trim();
-    const assetId = realPortraitDraft.assetId.trim();
+    let assetId = realPortraitDraft.assetId.trim();
+    const projectName = realPortraitDraft.projectName.trim() || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME;
+    const groupId = realPortraitDraft.groupId.trim();
     const imageDataUrl = realPortraitDraft.imageDataUrl.trim();
+    const file = realPortraitDraft.file;
 
     if (!description) {
       setRealPortraitDraftError('请填写描述。');
@@ -1032,8 +1768,12 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
       setRealPortraitDraftError('请先粘贴或上传图片。');
       return;
     }
-    if (!assetId) {
-      setRealPortraitDraftError('请填写 assetId。');
+    if (!assetId && !groupId) {
+      setRealPortraitDraftError('请先完成真人认证并查询 GroupId，或手动填写已有 assetId。');
+      return;
+    }
+    if (!assetId && !file) {
+      setRealPortraitDraftError('自动创建 Ark 素材资产需要上传原始图片文件，请重新选择或粘贴图片。');
       return;
     }
 
@@ -1041,6 +1781,20 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
     setRealPortraitDraftError('');
 
     try {
+      let uploadedRealPortrait: Awaited<ReturnType<typeof uploadRealPortraitAsset>> | null = null;
+      if (!assetId) {
+        setRealPortraitUploadStep('上传图片到 TOS 并调用 Ark CreateAsset...');
+        uploadedRealPortrait = await uploadRealPortraitAsset({
+          file: file!,
+          description,
+          groupId,
+          projectName,
+          initialStatusWaitMs: 0,
+        });
+        assetId = uploadedRealPortrait.asset.id;
+      }
+
+      setRealPortraitUploadStep('保存本地预览...');
       const recordId = crypto.randomUUID?.() || `real-portrait-${Date.now()}`;
       const savedFile = await saveMediaToAssetLibrary({
         sourceUrl: imageDataUrl,
@@ -1056,21 +1810,35 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
         description,
         assetId,
         imageUrl: savedFile.url,
+        groupId: uploadedRealPortrait?.groupId || groupId,
+        projectName,
+        status: uploadedRealPortrait ? normalizeArkAssetStatus(uploadedRealPortrait.asset.status) : '',
+        sourceUrl: uploadedRealPortrait?.uploadedUrl || '',
         createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       };
       const nextAssets = await saveRealPortraitLibraryAssets([nextAsset, ...realPortraitAssets]);
 
       setRealPortraitAssets(nextAssets);
+      setRealPortraitGroups((currentGroups) => mergeRealPortraitGroupsWithLocalAssets(currentGroups, nextAssets));
       setRealPortraitError('');
-      setRealPortraitFeedback(`已新增真人人像资产「${description}」`);
+      setRealPortraitFeedback(
+        uploadedRealPortrait
+          ? `已创建并新增真人人像资产「${description}」，assetId：${assetId}`
+          : `已新增真人人像资产「${description}」`,
+      );
       setActiveTab('real');
       setIsAddRealPortraitModalOpen(false);
+      if (groupId) {
+        setSelectedRealPortraitGroupId(groupId);
+      }
       resetRealPortraitDraft();
     } catch (saveError: any) {
       console.error('Failed to save real portrait asset:', saveError);
       setRealPortraitDraftError(saveError?.message || '保存真人人像资产失败。');
     } finally {
       setIsSavingRealPortraitAsset(false);
+      setRealPortraitUploadStep('');
     }
   };
 
@@ -1244,6 +2012,69 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
     onSelect(imageUrl, assetId, meta);
   };
 
+  const getVirtualAssetSelection = (asset: ArkAsset): PortraitLibrarySelection | null => {
+    const localAsset = virtualPortraitAssetByAssetId.get(asset.id);
+    const imageUrl = localAsset?.imageUrl || asset.url;
+    if (!imageUrl || !isArkAssetActiveStatus(asset.status)) {
+      return null;
+    }
+    return {
+      imageUrl,
+      assetId: selectionMode === 'image' ? '' : asset.id,
+      description: localAsset?.description || asset.name || asset.id,
+      submitMode: selectionMode === 'image' ? 'reference_image' : 'auto',
+    };
+  };
+
+  const toggleVirtualAssetSelection = (asset: ArkAsset) => {
+    if (!getVirtualAssetSelection(asset) || externallySelectedAssetIdSet.has(asset.id)) {
+      return;
+    }
+    setSelectedVirtualAssetIds((current) => {
+      if (current.includes(asset.id)) {
+        return current.filter((assetId) => assetId !== asset.id);
+      }
+      if (current.length >= virtualPortraitSelectionLimit) {
+        setVirtualPortraitError(`本次最多可选择 ${virtualPortraitSelectionLimit} 个素材。`);
+        return current;
+      }
+      setVirtualPortraitError('');
+      return [...current, asset.id];
+    });
+  };
+
+  const selectAllAvailableVirtualAssets = () => {
+    const selectableIds = (selectedVirtualPortraitGroup?.assets || [])
+      .filter((asset) => getVirtualAssetSelection(asset) && !externallySelectedAssetIdSet.has(asset.id))
+      .map((asset) => asset.id)
+      .slice(0, virtualPortraitSelectionLimit);
+    setSelectedVirtualAssetIds(selectableIds);
+    setVirtualPortraitError('');
+  };
+
+  const confirmVirtualAssetSelection = () => {
+    const assetById = new Map((selectedVirtualPortraitGroup?.assets || []).map((asset) => [asset.id, asset]));
+    const selections = selectedVirtualAssetIds
+      .map((assetId) => assetById.get(assetId))
+      .filter((asset): asset is ArkAsset => Boolean(asset))
+      .map((asset) => getVirtualAssetSelection(asset))
+      .filter((selection): selection is PortraitLibrarySelection => Boolean(selection));
+    if (selections.length === 0) {
+      return;
+    }
+    if (onSelectMany) {
+      onSelectMany(selections);
+    } else {
+      selections.forEach((selection) => {
+        onSelect?.(selection.imageUrl, selection.assetId, {
+          description: selection.description,
+          submitMode: selection.submitMode,
+        });
+      });
+    }
+    setSelectedVirtualAssetIds([]);
+  };
+
   const skeletonClass = resolvedThemeMode === 'light' ? 'bg-stone-200 animate-pulse border-stone-300' : 'bg-zinc-800 animate-pulse border-zinc-700';
   const softPanelClass = resolvedThemeMode === 'light'
     ? 'border-stone-200/80 bg-white/95 text-stone-700'
@@ -1285,7 +2116,7 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                 {activeTab === 'public'
                   ? loading ? '加载中...' : `平台公开 ${publicPortraitCount} 人`
                   : activeTab === 'real'
-                    ? isLoadingRealPortraitAssets ? '加载中...' : `真人人像 ${realPortraitCount} 人`
+                    ? isLoadingRealPortraitLibrary ? '加载中...' : `真人分组 ${realPortraitGroupCount} 组 / ${realPortraitCount} 张`
                     : activeTab === 'virtualUpload'
                       ? isLoadingVirtualPortraitLibrary ? '加载中...' : `虚拟组合 ${virtualPortraitGroupCount} 组 / ${virtualPortraitCount} 张`
                       : isLoadingSeedreamPortraitAssets ? '加载中...' : `Seedream ${seedreamPortraitCount} 张`}
@@ -1299,7 +2130,7 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
         <div className="flex flex-wrap items-center gap-3">
           <div className={`inline-flex gap-1.5 rounded-[1.35rem] border p-1 ${secondaryButtonClass}`}>
             {([
-              { key: 'real', label: '真人人像', count: realPortraitCount },
+              { key: 'real', label: '真人人像', count: realPortraitGroupCount },
               { key: 'virtualUpload', label: '虚拟人像上传', count: virtualPortraitGroupCount },
               { key: 'seedream', label: 'Seedream 生成', count: seedreamPortraitCount },
               { key: 'public', label: '平台公开', count: publicPortraitCount },
@@ -1465,20 +2296,67 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
           <div className="space-y-5">
             <StudioPanel className="flex flex-wrap items-start justify-between gap-4 p-5" tone="soft">
               <div>
-                <div className="studio-eyebrow">Real Portraits</div>
-                <h2 className="mt-2 text-xl font-semibold text-[var(--studio-text)]">真人人像资产</h2>
-                <p className={`mt-2 max-w-3xl text-sm leading-6 ${dimTextClass}`}>
-                  手动维护可复用的真人参考图，获取网址:https://console.volcengine.com/ark/region:ark+cn-beijing/openManagement。
+                <div className="studio-eyebrow">{selectedRealPortraitGroup ? 'Real Portrait Group' : 'Real Portrait Groups'}</div>
+                <h2 className="mt-2 text-xl font-semibold text-[var(--studio-text)]">
+                  {selectedRealPortraitGroup
+                    ? (selectedRealPortraitGroup.group.name || selectedRealPortraitGroup.group.title || selectedRealPortraitGroup.group.id)
+                    : '真人人像素材分组'}
+                </h2>
+                <p className={`mt-2 text-sm leading-6 ${dimTextClass}`}>
+                  真人分组由 H5 真人认证创建；进入分组后可向该真人继续上传同人资产。
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleOpenAddRealPortraitModal}
-                className="studio-button studio-button-primary px-4"
-              >
-                <Plus className="h-4 w-4" />
-                添加真人人像资产
-              </button>
+              <div className="flex flex-wrap gap-3">
+                {selectedRealPortraitGroup ? (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRealPortraitGroupId('')}
+                    className="studio-button studio-button-secondary px-4"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    返回分组列表
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => void refreshRealPortraitGroups()}
+                  disabled={isLoadingRealPortraitGroups}
+                  className="studio-button studio-button-secondary px-4"
+                >
+                  <RefreshCw className={`h-4 w-4 ${isLoadingRealPortraitGroups ? 'animate-spin' : ''}`} />
+                  手动刷新
+                </button>
+                {selectedRealPortraitGroup ? (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAssetGroupEditor('real', selectedRealPortraitGroup.group)}
+                    disabled={isUpdatingAssetGroup}
+                    className="studio-button studio-button-secondary px-4"
+                  >
+                    <Pencil className="h-4 w-4" />
+                    更新分组信息
+                  </button>
+                ) : null}
+                {selectedRealPortraitGroup ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteRealPortraitGroup(selectedRealPortraitGroup)}
+                    disabled={selectedRealPortraitGroup.assetCount > 0 || deletingRealGroupId === selectedRealPortraitGroup.group.id}
+                    className="studio-button studio-button-secondary px-4"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    删除分组
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={selectedRealPortraitGroup ? handleOpenAddRealPortraitModal : handleOpenRealGroupModal}
+                  className="studio-button studio-button-primary px-4"
+                >
+                  {selectedRealPortraitGroup ? <Upload className="h-4 w-4" /> : <FolderPlus className="h-4 w-4" />}
+                  {selectedRealPortraitGroup ? '上传素材资产' : '创建真人分组'}
+                </button>
+              </div>
             </StudioPanel>
 
             {realPortraitFeedback ? (
@@ -1493,7 +2371,24 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
               </div>
             ) : null}
 
-            {isLoadingRealPortraitAssets ? (
+            {selectedRealPortraitGroup ? (
+              <StudioPanel className="grid gap-3 p-4 md:grid-cols-3" tone="soft">
+                <div>
+                  <div className={`text-xs font-semibold uppercase tracking-[0.24em] ${dimTextClass}`}>Group ID</div>
+                  <div className="mt-2 break-all font-mono text-xs text-[var(--studio-text)]">{selectedRealPortraitGroup.group.id}</div>
+                </div>
+                <div>
+                  <div className={`text-xs font-semibold uppercase tracking-[0.24em] ${dimTextClass}`}>ProjectName</div>
+                  <div className="mt-2 text-sm text-[var(--studio-text)]">{selectedRealPortraitGroup.group.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME}</div>
+                </div>
+                <div>
+                  <div className={`text-xs font-semibold uppercase tracking-[0.24em] ${dimTextClass}`}>Assets</div>
+                  <div className="mt-2 text-sm text-[var(--studio-text)]">{selectedRealPortraitGroup.assetCount} 个素材</div>
+                </div>
+              </StudioPanel>
+            ) : null}
+
+            {isLoadingRealPortraitLibrary ? (
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {Array.from({ length: 10 }).map((_, index) => (
                   <div key={index} className={`relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-2xl border ${skeletonClass}`}>
@@ -1501,53 +2396,161 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                   </div>
                 ))}
               </div>
-            ) : realPortraitAssets.length === 0 ? (
+            ) : !selectedRealPortraitGroup && realPortraitGroups.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] py-20">
                 <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/5">
-                  <Users className="h-6 w-6 text-[var(--studio-muted)]" />
+                  <FolderOpen className="h-6 w-6 text-[var(--studio-muted)]" />
                 </span>
-                <p className="text-lg font-medium text-[var(--studio-text)]">真人人像库还是空的</p>
-                <p className="mt-2 text-sm text-[var(--studio-muted)]">先添加一张带 `assetId` 的真人参考图，后续就能在任务里直接选用。</p>
+                <p className="text-lg font-medium text-[var(--studio-text)]">还没有真人人像分组</p>
+                <p className="mt-2 text-sm text-[var(--studio-muted)]">先完成真人认证创建分组，再进入分组上传该真人的素材。</p>
               </div>
+            ) : selectedRealPortraitGroup ? (
+              selectedRealPortraitGroup.assets.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] py-20">
+                  <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/5">
+                    <Upload className="h-6 w-6 text-[var(--studio-muted)]" />
+                  </span>
+                  <p className="text-lg font-medium text-[var(--studio-text)]">该真人分组还没有素材</p>
+                  <p className="mt-2 text-sm text-[var(--studio-muted)]">上传通过人脸一致性校验的图片后，状态变为“已就绪”即可选择使用。</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+                  {selectedRealPortraitGroup.assets.map((asset) => {
+                    const localAsset = realPortraitAssetByAssetId.get(asset.id);
+                    const imageUrl = localAsset?.imageUrl || asset.url;
+                    const description = localAsset?.description || asset.name || asset.id;
+                    const status = normalizeArkAssetStatus(asset.status);
+                    const isActive = isArkAssetActiveStatus(status);
+                    const statusClass = getArkAssetStatusBadgeClass(status);
+
+                    return (
+                      <motion.div
+                        layout
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        key={asset.id}
+                        className={cx(
+                          'group overflow-hidden rounded-xl border bg-[var(--studio-surface-soft)] md:rounded-2xl',
+                          'cursor-pointer border-transparent shadow-lg hover:border-sky-500',
+                        )}
+                        onClick={() => {
+                          setRealAssetDetail({ asset, localAsset });
+                          setIsConfirmingRealAssetDelete(false);
+                        }}
+                      >
+                        <div className="relative aspect-[3/4] overflow-hidden">
+                          {imageUrl ? (
+                            <img
+                              src={imageUrl}
+                              alt={description}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-black/10 text-sm text-[var(--studio-muted)]">无预览</div>
+                          )}
+                          <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-col gap-2">
+                            <span className={`w-fit rounded-full border px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>
+                              {getArkAssetStatusLabel(status)}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5 border-t border-[var(--studio-border)] px-3 py-3">
+                          <h4 className="line-clamp-2 text-sm font-semibold text-[var(--studio-text)] md:text-base">
+                            {description}
+                          </h4>
+                          <p className={`line-clamp-1 font-mono text-[10px] md:text-xs ${dimTextClass}`}>
+                            {asset.id}
+                          </p>
+                          <p className={`text-[10px] md:text-xs ${dimTextClass}`}>
+                            {asset.createTime ? new Date(asset.createTime).toLocaleString() : '创建时间未知'}
+                          </p>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              )
             ) : (
               <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-                {realPortraitAssets.map((item) => (
-                  <motion.div
-                    layout
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    key={item.id}
-                    className={cx(
-                      'group overflow-hidden rounded-xl border bg-[var(--studio-surface-soft)] md:rounded-2xl',
-                      onSelect
-                        ? 'cursor-pointer border-transparent shadow-lg hover:border-sky-500'
-                        : 'border-[var(--studio-border)]',
-                    )}
-                    onClick={onSelect ? () => handleSelectPortrait(item.imageUrl, item.assetId, { description: item.description, submitMode: 'auto' }) : undefined}
-                  >
-                    <div className="relative aspect-[3/4] overflow-hidden">
-                      <img
-                        src={item.imageUrl}
-                        alt={item.description}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        loading="lazy"
-                      />
-
-                      <div className="pointer-events-none absolute left-3 top-3 max-w-[calc(100%-1.5rem)] translate-y-1 rounded-full border border-black/10 bg-black/72 px-2.5 py-1 text-[10px] font-medium text-cyan-50 opacity-0 shadow-[0_8px_24px_rgba(15,23,42,0.35)] backdrop-blur-sm transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
-                        <span className="block truncate">asset://{item.assetId}</span>
+                {realPortraitGroups.map((groupView) => {
+                  const group = groupView.group;
+                  const groupName = group.name || group.title || group.id;
+                  return (
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      key={group.id}
+                      className="group overflow-hidden rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] shadow-lg transition-colors hover:border-sky-500 md:rounded-2xl"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelectedRealPortraitGroupId(group.id)}
+                        className="block w-full text-left"
+                      >
+                        <div className="relative aspect-[3/4] overflow-hidden">
+                          {groupView.coverImageUrl ? (
+                            <img
+                              src={groupView.coverImageUrl}
+                              alt={groupName}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-black/10 text-sm text-[var(--studio-muted)]">暂无素材</div>
+                          )}
+                        </div>
+                        <div className="space-y-1.5 border-t border-[var(--studio-border)] px-3 py-3">
+                          <h4 className="line-clamp-2 text-sm font-semibold text-[var(--studio-text)] md:text-base">
+                            {groupName}
+                          </h4>
+                          <p className={`line-clamp-1 text-[10px] md:text-xs ${dimTextClass}`}>
+                            {groupView.assetCount} 个素材
+                          </p>
+                          <p className={`line-clamp-1 text-[10px] md:text-xs ${dimTextClass}`}>
+                            {group.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME}
+                          </p>
+                          <p className={`line-clamp-1 font-mono text-[10px] md:text-xs ${dimTextClass}`}>
+                            {group.id}
+                          </p>
+                        </div>
+                      </button>
+                      <div className="mt-2 space-y-2 border-t border-[var(--studio-border)] px-3 pb-3 pt-3">
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            handleOpenAssetGroupEditor('real', group);
+                          }}
+                          disabled={isUpdatingAssetGroup}
+                          className="studio-button studio-button-secondary w-full justify-center px-3 py-2 text-xs"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          更新分组信息
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            void handleDeleteRealPortraitGroup(groupView);
+                          }}
+                          disabled={groupView.assetCount > 0 || deletingRealGroupId === group.id}
+                          className={cx(
+                            'inline-flex w-full items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-xs font-medium transition-colors',
+                            groupView.assetCount > 0 || deletingRealGroupId === group.id
+                              ? 'cursor-not-allowed border-[var(--studio-border)] text-[var(--studio-muted)] opacity-60'
+                              : secondaryButtonClass,
+                          )}
+                        >
+                          {deletingRealGroupId === group.id ? <img src="./assets/loading.gif" alt="" className="h-3.5 w-3.5" /> : <Trash2 className="h-3.5 w-3.5" />}
+                          {groupView.assetCount > 0 ? '需先清空素材' : '删除分组'}
+                        </button>
                       </div>
-                    </div>
-
-                    <div className="space-y-1.5 border-t border-[var(--studio-border)] px-3 py-3">
-                      <h4 className="line-clamp-2 text-sm font-semibold text-[var(--studio-text)] md:text-base">
-                        {item.description}
-                      </h4>
-                      <p className={`text-[10px] md:text-xs ${dimTextClass}`}>
-                        {new Date(item.createdAt).toLocaleString()}
-                      </p>
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1562,14 +2565,25 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                     : '虚拟人像素材资产组合'}
                 </h2>
                 <p className={`mt-2 text-sm leading-6 ${dimTextClass}`}>
-                  默认只读取本地缓存；只有点击“手动刷新”时才会向 Ark 拉取最新列表和状态。
+                  {selectedVirtualPortraitGroup
+                    ? '在当前组合上传完成后，每 5 秒自动获取状态，直到组合内不再有处理中的素材。'
+                    : '选择一个虚拟人像素材组合，查看和管理组合内素材。'}
                 </p>
+                {virtualPortraitPollingGroupId === selectedVirtualPortraitGroup?.group.id ? (
+                  <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-cyan-600/30 bg-cyan-500/15 px-3 py-1.5 text-xs font-medium text-[var(--studio-text)]">
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                    每 5 秒自动刷新处理中
+                  </div>
+                ) : null}
               </div>
               <div className="flex flex-wrap gap-3">
                 {selectedVirtualPortraitGroup ? (
                   <button
                     type="button"
-                    onClick={() => setSelectedVirtualPortraitGroupId('')}
+                    onClick={() => {
+                      setSelectedVirtualPortraitGroupId('');
+                      setVirtualPortraitPollingGroupId('');
+                    }}
                     className="studio-button studio-button-secondary px-4"
                   >
                     <ArrowLeft className="h-4 w-4" />
@@ -1585,6 +2599,17 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                   <RefreshCw className={`h-4 w-4 ${isLoadingVirtualPortraitGroups ? 'animate-spin' : ''}`} />
                   手动刷新
                 </button>
+                {selectedVirtualPortraitGroup ? (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAssetGroupEditor('virtual', selectedVirtualPortraitGroup.group)}
+                    disabled={isUpdatingAssetGroup}
+                    className="studio-button studio-button-secondary px-4"
+                  >
+                    <Pencil className="h-4 w-4" />
+                    更新组合信息
+                  </button>
+                ) : null}
                 {selectedVirtualPortraitGroup ? (
                   <button
                     type="button"
@@ -1608,13 +2633,13 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
             </StudioPanel>
 
             {virtualPortraitFeedback ? (
-              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+              <div className="rounded-2xl border border-emerald-600/30 bg-emerald-500/15 px-4 py-3 text-sm text-[var(--studio-text)]">
                 {virtualPortraitFeedback}
               </div>
             ) : null}
 
             {virtualPortraitError ? (
-              <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <div className="whitespace-pre-line rounded-2xl border border-red-600/30 bg-red-500/15 px-4 py-3 text-sm text-[var(--studio-text)]">
                 {virtualPortraitError}
               </div>
             ) : null}
@@ -1632,6 +2657,45 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                 <div>
                   <div className={`text-xs font-semibold uppercase tracking-[0.24em] ${dimTextClass}`}>Assets</div>
                   <div className="mt-2 text-sm text-[var(--studio-text)]">{selectedVirtualPortraitGroup.assetCount} 个素材</div>
+                </div>
+              </StudioPanel>
+            ) : null}
+
+            {selectedVirtualPortraitGroup && virtualPortraitSelectionEnabled ? (
+              <StudioPanel className="flex flex-wrap items-center justify-between gap-3 p-4" tone="soft">
+                <div>
+                  <div className="text-sm font-semibold text-[var(--studio-text)]">
+                    已选择 {selectedVirtualAssetIds.length} 个素材
+                    {Number.isFinite(virtualPortraitSelectionLimit) ? ` / 最多 ${virtualPortraitSelectionLimit} 个` : ''}
+                  </div>
+                  <div className={`mt-1 text-xs ${dimTextClass}`}>点击卡片按顺序选择；右上角序号即添加顺序。</div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={selectAllAvailableVirtualAssets}
+                    disabled={virtualPortraitSelectionLimit === 0}
+                    className="studio-button studio-button-secondary px-3 py-2 text-xs"
+                  >
+                    全选可用素材
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVirtualAssetIds([])}
+                    disabled={selectedVirtualAssetIds.length === 0}
+                    className="studio-button studio-button-secondary px-3 py-2 text-xs"
+                  >
+                    清空选择
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmVirtualAssetSelection}
+                    disabled={selectedVirtualAssetIds.length === 0}
+                    className="studio-button studio-button-primary px-4 py-2 text-xs"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    {selectedVirtualAssetIds.length > 0 ? `确认添加 ${selectedVirtualAssetIds.length} 个` : '确认添加'}
+                  </button>
                 </div>
               </StudioPanel>
             ) : null}
@@ -1659,7 +2723,7 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                     <Upload className="h-6 w-6 text-[var(--studio-muted)]" />
                   </span>
                   <p className="text-lg font-medium text-[var(--studio-text)]">该组合还没有素材</p>
-                  <p className="mt-2 text-sm text-[var(--studio-muted)]">上传图片后会生成 Ark assetId，状态 Active 后即可选择使用。</p>
+                  <p className="mt-2 text-sm text-[var(--studio-muted)]">上传图片后会生成 Ark assetId，状态变为“已就绪”后即可选择使用。</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
@@ -1669,12 +2733,11 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                     const description = localAsset?.description || asset.name || asset.id;
                     const status = normalizeArkAssetStatus(asset.status);
                     const isActive = isArkAssetActiveStatus(status);
-                    const isFailed = isArkAssetFailedStatus(status);
-                    const statusClass = isActive
-                      ? 'border-emerald-500/25 bg-emerald-500/15 text-emerald-200'
-                      : isFailed
-                        ? 'border-red-500/25 bg-red-500/15 text-red-200'
-                        : 'border-amber-500/25 bg-amber-500/15 text-amber-200';
+                    const statusClass = getArkAssetStatusBadgeClass(status);
+                    const selectionIndex = selectedVirtualAssetIds.indexOf(asset.id);
+                    const isSelected = selectionIndex >= 0;
+                    const isAlreadySelected = externallySelectedAssetIdSet.has(asset.id);
+                    const canSelect = virtualPortraitSelectionEnabled && Boolean(imageUrl) && isActive && !isAlreadySelected;
                     return (
                       <motion.div
                         layout
@@ -1682,10 +2745,18 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                         animate={{ opacity: 1, y: 0 }}
                         key={asset.id}
                         className={cx(
-                          'group overflow-hidden rounded-xl border bg-[var(--studio-surface-soft)] md:rounded-2xl',
-                          'cursor-pointer border-transparent shadow-lg hover:border-sky-500',
+                          'group overflow-hidden rounded-xl border bg-[var(--studio-surface-soft)] shadow-lg transition md:rounded-2xl',
+                          isSelected
+                            ? 'cursor-pointer border-sky-500 ring-2 ring-sky-500/25'
+                            : canSelect || !virtualPortraitSelectionEnabled
+                              ? 'cursor-pointer border-transparent hover:border-sky-500'
+                              : 'cursor-not-allowed border-transparent opacity-65',
                         )}
                         onClick={() => {
+                          if (virtualPortraitSelectionEnabled) {
+                            toggleVirtualAssetSelection(asset);
+                            return;
+                          }
                           setVirtualAssetDetail({ asset, localAsset });
                           setIsConfirmingVirtualAssetDelete(false);
                         }}
@@ -1704,9 +2775,43 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
 
                           <div className="absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-col gap-2">
                             <span className={`w-fit rounded-full border px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>
-                              {status}
+                              {getArkAssetStatusLabel(status)}
                             </span>
                           </div>
+
+                          {virtualPortraitSelectionEnabled ? (
+                            <div className="absolute right-3 top-3">
+                              {isAlreadySelected ? (
+                                <span className="rounded-full border border-white/70 bg-black/65 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-sm">
+                                  已添加
+                                </span>
+                              ) : canSelect ? (
+                                <span className={cx(
+                                  'flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold shadow-lg backdrop-blur-sm',
+                                  isSelected
+                                    ? 'border-sky-400 bg-sky-500 text-white'
+                                    : 'border-white/80 bg-black/35 text-transparent',
+                                )}>
+                                  {isSelected ? selectionIndex + 1 : <Check className="h-4 w-4" />}
+                                </span>
+                              ) : null}
+                            </div>
+                          ) : null}
+
+                          {virtualPortraitSelectionEnabled ? (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setVirtualAssetDetail({ asset, localAsset });
+                                setIsConfirmingVirtualAssetDelete(false);
+                              }}
+                              className="absolute bottom-3 right-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-white/60 bg-black/55 px-2.5 text-[10px] font-medium text-white opacity-0 shadow-lg backdrop-blur-sm transition-opacity group-hover:opacity-100 focus:opacity-100"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                              查看详情
+                            </button>
+                          ) : null}
                         </div>
 
                         <div className="space-y-1.5 border-t border-[var(--studio-border)] px-3 py-3">
@@ -1770,7 +2875,19 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                           </p>
                         </div>
                       </button>
-                      <div className="mt-2 border-t border-[var(--studio-border)] px-3 pb-3 pt-3">
+                      <div className="mt-2 space-y-2 border-t border-[var(--studio-border)] px-3 pb-3 pt-3">
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            handleOpenAssetGroupEditor('virtual', group);
+                          }}
+                          disabled={isUpdatingAssetGroup}
+                          className="studio-button studio-button-secondary w-full justify-center px-3 py-2 text-xs"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          更新组合信息
+                        </button>
                         <button
                           type="button"
                           onClick={(event) => {
@@ -2218,26 +3335,13 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                 </div>
               </StudioPanel>
 
-              <label className="block">
-                <span className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--studio-dim)]">描述</span>
-                <textarea
-                  value={virtualPortraitDraft.description}
-                  onChange={(event) => {
-                    setVirtualPortraitDraft((prev) => ({ ...prev, description: event.target.value }));
-                    setVirtualPortraitDraftError('');
-                  }}
-                  disabled={isUploadingVirtualPortraitAsset}
-                  placeholder="例如：品牌虚拟代言人正脸半身照"
-                  className="studio-textarea mt-2 min-h-28"
-                />
-              </label>
-
               <StudioPanel className="space-y-3 p-4" tone="soft">
                 <div className="text-sm font-semibold text-[var(--studio-text)]">入库流程</div>
                 <ul className={`space-y-2 text-sm leading-6 ${dimTextClass}`}>
+                  <li>每张素材默认使用文件名作为描述，并自动去掉扩展名。</li>
                   <li>使用 API 配置里的 TOS AccessKey 上传图片并生成公网 URL。</li>
                   <li>素材会写入当前组合，建议同一组合只维护同一个虚拟人物。</li>
-                  <li>CreateAsset 返回 assetId 后只保存本地记录；后续状态需要手动刷新。</li>
+                  <li>上传完成后返回当前组合，并每 5 秒自动获取处理状态。</li>
                 </ul>
               </StudioPanel>
             </div>
@@ -2248,23 +3352,49 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                 onPaste={(event) => void handleVirtualPortraitPaste(event)}
                 className={cx(
                   'flex min-h-[22rem] flex-col overflow-hidden rounded-3xl border border-dashed bg-[var(--studio-surface-soft)] outline-none transition-colors',
-                  virtualPortraitDraft.imageDataUrl ? 'border-cyan-400/30' : 'border-[var(--studio-border)]',
+                  virtualPortraitDraft.items.length > 0 ? 'border-cyan-400/30' : 'border-[var(--studio-border)]',
                 )}
               >
-                {virtualPortraitDraft.imageDataUrl ? (
-                  <img
-                    src={virtualPortraitDraft.imageDataUrl}
-                    alt="虚拟人像预览"
-                    className="h-[22rem] w-full object-cover"
-                  />
+                {virtualPortraitDraft.items.length > 0 ? (
+                  <div className="grid max-h-[22rem] grid-cols-2 gap-3 overflow-y-auto p-3 sm:grid-cols-3">
+                    {virtualPortraitDraft.items.map((item, index) => (
+                      <div key={item.id} className="group relative overflow-hidden rounded-2xl border border-[var(--studio-border)] bg-black/10">
+                        <img
+                          src={item.imageDataUrl}
+                          alt={`虚拟人像预览 ${index + 1}`}
+                          className="aspect-square w-full object-cover"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2 pb-2 pt-8">
+                          <div className="truncate text-xs text-white" title={item.fileNameHint}>
+                            {index + 1}. {item.fileNameHint}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setVirtualPortraitDraft((prev) => ({
+                              ...prev,
+                              items: prev.items.filter((draftItem) => draftItem.id !== item.id),
+                            }));
+                            setVirtualPortraitDraftError('');
+                          }}
+                          disabled={isUploadingVirtualPortraitAsset}
+                          className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white opacity-90 transition-opacity hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-40"
+                          aria-label={`移除 ${item.fileNameHint}`}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 ) : (
                   <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
                     <div className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/5 text-cyan-300">
                       <Upload className="h-6 w-6" />
                     </div>
-                    <div className="mt-4 text-base font-semibold text-[var(--studio-text)]">粘贴或上传虚拟人像图片</div>
+                    <div className="mt-4 text-base font-semibold text-[var(--studio-text)]">粘贴或选择多张虚拟人像图片</div>
                     <p className={`mt-2 text-sm leading-6 ${dimTextClass}`}>
-                      支持 jpeg、png、webp 等图片；单张小于 30 MB。
+                      支持多选 jpeg、png、webp 等图片；单张小于 30 MB，按选择顺序上传。
                     </p>
                   </div>
                 )}
@@ -2278,27 +3408,29 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                   className="studio-button studio-button-secondary px-4"
                 >
                   <Upload className="h-4 w-4" />
-                  上传图片
+                  {virtualPortraitDraft.items.length > 0 ? '继续添加图片' : '选择多张图片'}
                 </button>
-                {virtualPortraitDraft.imageDataUrl ? (
+                {virtualPortraitDraft.items.length > 0 ? (
                   <button
                     type="button"
                     onClick={() => {
-                      setVirtualPortraitDraft((prev) => ({ ...prev, imageDataUrl: '', fileNameHint: '', file: null }));
+                      setVirtualPortraitDraft((prev) => ({ ...prev, items: [] }));
                       setVirtualPortraitDraftError('');
                     }}
                     disabled={isUploadingVirtualPortraitAsset}
                     className="studio-button studio-button-secondary px-4"
                   >
-                    清除图片
+                    清空全部
                   </button>
                 ) : null}
               </div>
 
               <div className={`rounded-2xl border p-4 ${softPanelClass}`}>
-                <div className="text-sm font-semibold text-[var(--studio-text)]">当前图片</div>
+                <div className="text-sm font-semibold text-[var(--studio-text)]">待上传图片</div>
                 <div className={`mt-2 text-sm leading-6 ${dimTextClass}`}>
-                  {virtualPortraitDraft.fileNameHint || (virtualPortraitDraft.imageDataUrl ? '已从剪贴板载入图片' : '尚未选择图片')}
+                  {virtualPortraitDraft.items.length > 0
+                    ? `已选择 ${virtualPortraitDraft.items.length} 张，将按当前顺序逐张上传。`
+                    : '尚未选择图片'}
                 </div>
               </div>
 
@@ -2312,7 +3444,7 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
 
           {virtualPortraitDraftError ? (
             <div className="px-6 pb-2">
-              <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <div className="whitespace-pre-line rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                 {virtualPortraitDraftError}
               </div>
             </div>
@@ -2339,10 +3471,292 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
               className="studio-button studio-button-primary px-4"
             >
               {isUploadingVirtualPortraitAsset ? <img src="./assets/loading.gif" alt="" className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
-              上传并生成 assetId
+              {virtualPortraitDraft.items.length > 1
+                ? `上传 ${virtualPortraitDraft.items.length} 张并生成 assetId`
+                : '上传并生成 assetId'}
             </button>
           </div>
         </div>
+      </StudioModal>
+
+      <StudioModal
+        open={Boolean(editingAssetGroup)}
+        onClose={() => {
+          if (!isUpdatingAssetGroup) {
+            setEditingAssetGroup(null);
+            setAssetGroupEditError('');
+          }
+        }}
+        themeMode={resolvedThemeMode}
+        className="max-w-2xl overflow-hidden p-0"
+        closeOnOverlayClick={!isUpdatingAssetGroup}
+      >
+        {editingAssetGroup ? (
+          <div className="relative">
+            <div className="border-b border-[var(--studio-border)] px-6 py-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="studio-eyebrow">Update Asset Group</div>
+                  <h2 className="mt-2 text-2xl font-semibold text-[var(--studio-text)]">
+                    {editingAssetGroup.target === 'real' ? '更新真人人像分组信息' : '更新虚拟人像组合信息'}
+                  </h2>
+                  <p className={`mt-2 text-sm leading-6 ${dimTextClass}`}>
+                    当前接口仅支持更新 Asset Group 的名称和描述。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isUpdatingAssetGroup) {
+                      setEditingAssetGroup(null);
+                      setAssetGroupEditError('');
+                    }
+                  }}
+                  className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl border transition-colors ${secondaryButtonClass}`}
+                  aria-label="关闭"
+                  disabled={isUpdatingAssetGroup}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-5 px-6 py-6">
+              <div className={`break-all rounded-2xl border p-3 font-mono text-xs leading-5 ${softPanelClass}`}>
+                GroupId: {editingAssetGroup.groupId}<br />
+                ProjectName: {editingAssetGroup.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME}
+              </div>
+
+              <label className="block">
+                <span className={`text-xs font-semibold uppercase tracking-[0.2em] ${dimTextClass}`}>Name</span>
+                <input
+                  value={editingAssetGroup.name}
+                  maxLength={64}
+                  onChange={(event) => {
+                    setEditingAssetGroup((current) => current ? { ...current, name: event.target.value } : current);
+                    setAssetGroupEditError('');
+                  }}
+                  placeholder="Asset Group 名称"
+                  className="studio-input mt-2"
+                />
+                <span className={`mt-1 block text-right text-[10px] ${dimTextClass}`}>{editingAssetGroup.name.length}/64</span>
+              </label>
+
+              <label className="block">
+                <span className={`text-xs font-semibold uppercase tracking-[0.2em] ${dimTextClass}`}>Description</span>
+                <textarea
+                  value={editingAssetGroup.description}
+                  maxLength={300}
+                  onChange={(event) => {
+                    setEditingAssetGroup((current) => current ? { ...current, description: event.target.value } : current);
+                    setAssetGroupEditError('');
+                  }}
+                  placeholder="Asset Group 描述"
+                  className="studio-textarea mt-2 min-h-28"
+                />
+                <span className={`mt-1 block text-right text-[10px] ${dimTextClass}`}>{editingAssetGroup.description.length}/300</span>
+              </label>
+
+              {assetGroupEditError ? (
+                <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                  {assetGroupEditError}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="flex items-center justify-end gap-3 border-t border-[var(--studio-border)] px-6 py-5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isUpdatingAssetGroup) {
+                    setEditingAssetGroup(null);
+                    setAssetGroupEditError('');
+                  }
+                }}
+                disabled={isUpdatingAssetGroup}
+                className="studio-button studio-button-secondary px-4"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSaveAssetGroupInfo()}
+                disabled={isUpdatingAssetGroup}
+                className="studio-button studio-button-primary px-4"
+              >
+                {isUpdatingAssetGroup ? <img src="./assets/loading.gif" alt="" className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+                保存更新
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </StudioModal>
+
+      <StudioModal
+        open={Boolean(realAssetDetail)}
+        onClose={() => {
+          if (!deletingRealAssetId) {
+            setRealAssetDetail(null);
+            setIsConfirmingRealAssetDelete(false);
+          }
+        }}
+        themeMode={resolvedThemeMode}
+        className="max-w-4xl overflow-hidden p-0"
+        closeOnOverlayClick={!deletingRealAssetId}
+      >
+        {realAssetDetail ? (() => {
+          const asset = realAssetDetail.asset;
+          const localAsset = realAssetDetail.localAsset || realPortraitAssetByAssetId.get(asset.id);
+          const imageUrl = localAsset?.imageUrl || asset.url;
+          const description = localAsset?.description || asset.name || asset.id;
+          const sourceUrl = asset.url || localAsset?.sourceUrl || '';
+          const status = normalizeArkAssetStatus(asset.status);
+          const isActive = isArkAssetActiveStatus(status);
+          const statusClass = getArkAssetStatusBadgeClass(status);
+          const detailRows = [
+            ['assetId', asset.id],
+            ['状态', getArkAssetStatusLabel(status)],
+            ['素材名称', asset.name || '未命名'],
+            ['素材类型', asset.assetType || 'Image'],
+            ['GroupId', asset.groupId || selectedRealPortraitGroup?.group.id || ''],
+            ['ProjectName', asset.projectName || selectedRealPortraitGroup?.group.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME],
+            ['创建时间', asset.createTime ? new Date(asset.createTime).toLocaleString() : '未知'],
+            ['更新时间', asset.updateTime ? new Date(asset.updateTime).toLocaleString() : '未知'],
+          ];
+
+          return (
+            <div className="relative">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.22),transparent_58%)]" />
+              <div className="relative border-b border-[var(--studio-border)] px-6 py-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="studio-eyebrow">Real Asset Detail</div>
+                    <h2 className="mt-2 text-2xl font-semibold text-[var(--studio-text)]">真人人像素材详情</h2>
+                    <p className={`mt-2 max-w-2xl text-sm leading-6 ${dimTextClass}`}>
+                      {description}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!deletingRealAssetId) {
+                        setRealAssetDetail(null);
+                        setIsConfirmingRealAssetDelete(false);
+                      }
+                    }}
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl border transition-colors ${secondaryButtonClass}`}
+                    aria-label="关闭"
+                    disabled={Boolean(deletingRealAssetId)}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid max-h-[74vh] gap-6 overflow-y-auto px-6 py-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)]">
+                <div className="space-y-4">
+                  <div className="overflow-hidden rounded-3xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)]">
+                    <div className="relative flex min-h-[18rem] items-center justify-center bg-black/5">
+                      {imageUrl ? (
+                        <img src={imageUrl} alt={description} className="max-h-[30rem] w-full object-contain" />
+                      ) : (
+                        <div className="flex min-h-[18rem] w-full items-center justify-center text-sm text-[var(--studio-muted)]">无预览</div>
+                      )}
+                      <span className={`absolute left-3 top-3 w-fit rounded-full border px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>
+                        {getArkAssetStatusLabel(status)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {onSelect && imageUrl && isActive ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleSelectPortrait(imageUrl, asset.id, { description, submitMode: 'auto' });
+                        setRealAssetDetail(null);
+                      }}
+                      className="studio-button studio-button-primary w-full justify-center px-4"
+                    >
+                      使用该素材
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="space-y-4">
+                  <div className={`rounded-2xl border p-4 ${softPanelClass}`}>
+                    <div className="text-sm font-semibold text-[var(--studio-text)]">资产信息</div>
+                    <div className="mt-4 space-y-3">
+                      {detailRows.map(([label, value]) => (
+                        <div key={label} className="grid gap-2 border-b border-[var(--studio-border)] pb-3 last:border-b-0 last:pb-0 md:grid-cols-[8rem_minmax(0,1fr)]">
+                          <div className={`text-xs font-semibold uppercase tracking-[0.18em] ${dimTextClass}`}>{label}</div>
+                          <div className="break-all font-mono text-xs leading-5 text-[var(--studio-text)]">{value || '-'}</div>
+                        </div>
+                      ))}
+                      <div className="grid gap-2 border-b border-[var(--studio-border)] pb-3 last:border-b-0 last:pb-0 md:grid-cols-[8rem_minmax(0,1fr)]">
+                        <div className={`text-xs font-semibold uppercase tracking-[0.18em] ${dimTextClass}`}>源 URL</div>
+                        <div className="flex min-w-0 items-center gap-2">
+                          <div className="min-w-0 flex-1 truncate font-mono text-xs leading-5 text-[var(--studio-text)]" title={sourceUrl || '-'}>
+                            {sourceUrl || '-'}
+                          </div>
+                          {sourceUrl ? (
+                            <button
+                              type="button"
+                              onClick={() => void navigator.clipboard?.writeText(sourceUrl)}
+                              className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl border border-[var(--studio-border)] px-3 text-xs font-medium text-[var(--studio-text)] transition-colors hover:border-cyan-400/40 hover:bg-cyan-400/10"
+                            >
+                              复制
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {isConfirmingRealAssetDelete ? (
+                    <div className={cx(
+                      'rounded-2xl border px-4 py-3 text-sm leading-6',
+                      resolvedThemeMode === 'light'
+                        ? 'border-red-200 bg-red-50 text-red-700'
+                        : 'border-red-500/25 bg-red-500/10 text-red-100',
+                    )}>
+                      删除后该 assetId 将不可再用于新任务。再次点击“确认删除素材”执行删除。
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--studio-border)] px-6 py-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsConfirmingRealAssetDelete(false);
+                    setRealAssetDetail(null);
+                  }}
+                  disabled={Boolean(deletingRealAssetId)}
+                  className="studio-button studio-button-secondary px-4"
+                >
+                  关闭
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteRealPortraitAsset(asset)}
+                  disabled={Boolean(deletingRealAssetId)}
+                  className={cx(
+                    'inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-medium transition-colors',
+                    isConfirmingRealAssetDelete
+                      ? resolvedThemeMode === 'light'
+                        ? 'border-red-300 bg-red-50 text-red-700 hover:border-red-400 hover:bg-red-100'
+                        : 'border-red-500/40 bg-red-500/20 text-red-100 hover:bg-red-500/30'
+                      : secondaryButtonClass,
+                  )}
+                >
+                  {deletingRealAssetId ? <img src="./assets/loading.gif" alt="" className="h-4 w-4" /> : <Trash2 className="h-4 w-4" />}
+                  {isConfirmingRealAssetDelete ? '确认删除素材' : '删除素材'}
+                </button>
+              </div>
+            </div>
+          );
+        })() : null}
       </StudioModal>
 
       <StudioModal
@@ -2365,14 +3779,10 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
           const sourceUrl = asset.url || localAsset?.sourceUrl || '';
           const status = normalizeArkAssetStatus(asset.status);
           const isActive = isArkAssetActiveStatus(status);
-          const statusClass = isActive
-            ? 'border-emerald-500/25 bg-emerald-500/15 text-emerald-200'
-            : isArkAssetFailedStatus(status)
-              ? 'border-red-500/25 bg-red-500/15 text-red-200'
-              : 'border-amber-500/25 bg-amber-500/15 text-amber-200';
+          const statusClass = getArkAssetStatusBadgeClass(status);
           const detailRows = [
             ['assetId', asset.id],
-            ['状态', status],
+            ['状态', getArkAssetStatusLabel(status)],
             ['素材名称', asset.name || '未命名'],
             ['素材类型', asset.assetType || 'Image'],
             ['GroupId', asset.groupId || selectedVirtualPortraitGroup?.group.id || ''],
@@ -2420,7 +3830,7 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                         <div className="flex min-h-[18rem] w-full items-center justify-center text-sm text-[var(--studio-muted)]">无预览</div>
                       )}
                       <span className={`absolute left-3 top-3 w-fit rounded-full border px-2.5 py-1 text-[10px] font-semibold ${statusClass}`}>
-                        {status}
+                        {getArkAssetStatusLabel(status)}
                       </span>
                     </div>
                   </div>
@@ -2629,6 +4039,123 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
       </StudioModal>
 
       <StudioModal
+        open={isRealGroupModalOpen}
+        onClose={() => {
+          if (!isCreatingRealPortraitSession && !isOpeningRealPortraitValidation && !isQueryingRealPortraitGroup) {
+            setIsRealGroupModalOpen(false);
+            resetRealPortraitDraft();
+          }
+        }}
+        themeMode={resolvedThemeMode}
+        className="max-w-3xl overflow-hidden p-0"
+        closeOnOverlayClick={!isCreatingRealPortraitSession && !isOpeningRealPortraitValidation && !isQueryingRealPortraitGroup}
+      >
+        <div className="relative">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.22),transparent_58%)]" />
+          <div className="relative border-b border-[var(--studio-border)] px-6 py-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="studio-eyebrow">Real Portrait Group</div>
+                <h2 className="mt-2 text-2xl font-semibold text-[var(--studio-text)]">创建真人人像分组</h2>
+                <p className={`mt-2 max-w-2xl text-sm leading-6 ${dimTextClass}`}>
+                  生成 H5 真人认证链接并完成认证，认证通过后会创建该真人对应的 Asset Group。
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isCreatingRealPortraitSession && !isOpeningRealPortraitValidation && !isQueryingRealPortraitGroup) {
+                    setIsRealGroupModalOpen(false);
+                    resetRealPortraitDraft();
+                  }
+                }}
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl border transition-colors ${secondaryButtonClass}`}
+                aria-label="关闭"
+                disabled={isCreatingRealPortraitSession || isOpeningRealPortraitValidation || isQueryingRealPortraitGroup}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-5 px-6 py-6">
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--studio-dim)]">ProjectName</span>
+              <input
+                value={realPortraitDraft.projectName}
+                onChange={(event) => {
+                  setRealPortraitDraft((prev) => ({ ...prev, projectName: event.target.value }));
+                  setRealPortraitDraftError('');
+                }}
+                placeholder="default"
+                className="studio-input mt-2"
+              />
+            </label>
+
+            <StudioPanel className="space-y-3 p-4" tone="soft">
+              <div className="text-sm font-semibold text-[var(--studio-text)]">真人认证</div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => void handleStartRealPortraitValidation()}
+                  disabled={isCreatingRealPortraitSession || isOpeningRealPortraitValidation || isQueryingRealPortraitGroup}
+                  className="studio-button studio-button-primary px-4"
+                >
+                  {isCreatingRealPortraitSession || isOpeningRealPortraitValidation || isQueryingRealPortraitGroup
+                    ? <img src="./assets/loading.gif" alt="" className="h-4 w-4" />
+                    : <ExternalLink className="h-4 w-4" />}
+                  开始 App 内认证
+                </button>
+                {realPortraitDraft.groupId ? (
+                  <span className="break-all font-mono text-xs text-cyan-300">GroupId: {realPortraitDraft.groupId}</span>
+                ) : null}
+              </div>
+              <p className={`text-sm leading-6 ${dimTextClass}`}>
+                系统会自动生成 H5 认证链接，在 App 内窗口完成认证，并自动查询素材组 GroupId。
+              </p>
+            </StudioPanel>
+
+            {realPortraitDraftError ? (
+              <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                {realPortraitDraftError}
+              </div>
+            ) : null}
+
+            {realPortraitUploadStep ? (
+              <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-100">
+                {realPortraitUploadStep}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="flex items-center justify-end gap-3 border-t border-[var(--studio-border)] px-6 py-5">
+            <button
+              type="button"
+              onClick={() => {
+                if (!isCreatingRealPortraitSession && !isOpeningRealPortraitValidation && !isQueryingRealPortraitGroup) {
+                  setIsRealGroupModalOpen(false);
+                  resetRealPortraitDraft();
+                }
+              }}
+              disabled={isCreatingRealPortraitSession || isOpeningRealPortraitValidation || isQueryingRealPortraitGroup}
+              className="studio-button studio-button-secondary px-4"
+            >
+              取消
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSaveRealPortraitGroup()}
+              disabled={!realPortraitDraft.groupId.trim() || isCreatingRealPortraitSession || isOpeningRealPortraitValidation || isQueryingRealPortraitGroup}
+              className="studio-button studio-button-primary px-4"
+            >
+              <FolderPlus className="h-4 w-4" />
+              保存真人分组
+            </button>
+          </div>
+        </div>
+      </StudioModal>
+
+      <StudioModal
         open={isAddRealPortraitModalOpen}
         onClose={() => {
           if (!isSavingRealPortraitAsset) {
@@ -2637,7 +4164,7 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
           }
         }}
         themeMode={resolvedThemeMode}
-        className="max-w-3xl overflow-hidden p-0"
+        className="max-w-5xl overflow-hidden p-0"
         closeOnOverlayClick={!isSavingRealPortraitAsset}
       >
         <div className="relative">
@@ -2646,9 +4173,9 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="studio-eyebrow">Real Portraits</div>
-                <h2 className="mt-2 text-2xl font-semibold text-[var(--studio-text)]">添加真人人像资产</h2>
+                <h2 className="mt-2 text-2xl font-semibold text-[var(--studio-text)]">上传真人人像资产</h2>
                 <p className={`mt-2 max-w-2xl text-sm leading-6 ${dimTextClass}`}>
-                  填写描述和 `assetId`，再粘贴或上传图片。保存后会写入现有资产库目录，后续任务可直接选择这张真人参考图。
+                  向当前真人分组上传同人素材。系统会调用 CreateAsset，并在入库时做人脸一致性校验。
                 </p>
               </div>
               <button
@@ -2683,25 +4210,17 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                 />
               </label>
 
-              <label className="block">
-                <span className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--studio-dim)]">assetId</span>
-                <input
-                  value={realPortraitDraft.assetId}
-                  onChange={(event) => {
-                    setRealPortraitDraft((prev) => ({ ...prev, assetId: event.target.value }));
-                    setRealPortraitDraftError('');
-                  }}
-                  placeholder="请输入火山素材 assetId"
-                  className="studio-input mt-2"
-                />
-              </label>
-
               <StudioPanel className="space-y-3 p-4" tone="soft">
-                <div className="text-sm font-semibold text-[var(--studio-text)]">保存规则</div>
+                <div className="text-sm font-semibold text-[var(--studio-text)]">当前分组</div>
+                <div className={`break-all font-mono text-xs leading-5 ${dimTextClass}`}>
+                  GroupId: {realPortraitDraft.groupId || selectedRealPortraitGroup?.group.id || '-'}
+                </div>
+                <div className={`break-all font-mono text-xs leading-5 ${dimTextClass}`}>
+                  ProjectName: {realPortraitDraft.projectName || selectedRealPortraitGroup?.group.projectName || DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME}
+                </div>
                 <ul className={`space-y-2 text-sm leading-6 ${dimTextClass}`}>
-                  <li>图片会按现有资产库存储逻辑落到本地目录。</li>
-                  <li>后续选中这张图时，会把当前 `assetId` 一起回填到任务参考图。</li>
-                  <li>如果同一人物有多个角度，建议分别建不同条目，避免混淆。</li>
+                  <li>单张图片需小于 30 MB，且素材中只能包含同一真人。</li>
+                  <li>创建后状态可能为“处理中”，点击“手动刷新”可同步“已就绪/处理失败”状态。</li>
                 </ul>
               </StudioPanel>
             </div>
@@ -2747,7 +4266,7 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
                   <button
                     type="button"
                     onClick={() => {
-                      setRealPortraitDraft((prev) => ({ ...prev, imageDataUrl: '', fileNameHint: '' }));
+                      setRealPortraitDraft((prev) => ({ ...prev, imageDataUrl: '', fileNameHint: '', file: null }));
                       setRealPortraitDraftError('');
                     }}
                     className="studio-button studio-button-secondary px-4"
@@ -2774,6 +4293,14 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
             </div>
           ) : null}
 
+          {realPortraitUploadStep ? (
+            <div className="px-6 pb-2">
+              <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-100">
+                {realPortraitUploadStep}
+              </div>
+            </div>
+          ) : null}
+
           <div className="flex items-center justify-end gap-3 border-t border-[var(--studio-border)] px-6 py-5">
             <button
               type="button"
@@ -2794,8 +4321,8 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
               disabled={isSavingRealPortraitAsset}
               className="studio-button studio-button-primary px-4"
             >
-              {isSavingRealPortraitAsset ? <img src="./assets/loading.gif" alt="" className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              保存到真人人像库
+              {isSavingRealPortraitAsset ? <img src="./assets/loading.gif" alt="" className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
+              上传素材资产
             </button>
           </div>
         </div>
@@ -2823,6 +4350,7 @@ export function PortraitLibraryView({ themeMode, isModal = false, selectionMode 
         accept="image/*"
         onChange={(event) => void handleVirtualPortraitUpload(event)}
         className="hidden"
+        multiple
       />
     </ContentWrapper>
   );

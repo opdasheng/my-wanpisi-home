@@ -15,6 +15,13 @@ export function formatProjectCreatedAt(value?: string) {
 }
 
 export function getProjectSummary(project: Project): string {
+  if (project.projectType === 'infinite-canvas') {
+    const nodeCount = project.canvasFlow?.nodes.length || 0;
+    return nodeCount > 0 ? `${nodeCount} 个画布节点，${project.canvasFlow?.edges.length || 0} 条连接` : '尚未添加画布节点';
+  }
+  if (project.projectType === 'video-edit') {
+    return project.videoEditFlow.targetDescription || '尚未添加待编辑视频';
+  }
   if (project.projectType === 'fast-video') {
     return project.fastFlow.input.prompt || '暂无极速视频提示词';
   }

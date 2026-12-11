@@ -15,6 +15,7 @@ import {
 import { collectProjectGeneratedImageAssets, collectProjectGeneratedMediaAssets, getProjectGroupImageAssets, getProjectGroupSummary, normalizeProjectGroupName, type ProjectGroupImageAsset, type ProjectGroupMediaAsset, type ProjectGroupSummary } from './services/projectGroups.ts';
 import { applyStyleGuideToPrompt, buildStyleGuideText, findStylePresetById, getStylePresets, matchStylePreset } from './services/styleCatalog';
 import { FastFlowWorkspace } from './features/fastVideoFlow/components/FastFlowWorkspace.tsx';
+import { VideoEditWorkspace } from './features/videoEditing/components/VideoEditWorkspace.tsx';
 import { SeedanceCliQueueWorkspace } from './features/fastVideoFlow/components/SeedanceCliQueueWorkspace.tsx';
 import { createFastVideoFlowActions } from './features/fastVideoFlow/services/createFastVideoFlowActions.ts';
 import { useSeedanceRuntime } from './features/fastVideoFlow/hooks/useSeedanceRuntime.ts';
@@ -57,6 +58,7 @@ import { useCreativeStyleContext } from './features/creativeFlow/hooks/useCreati
 import { useCreativeFlowUiState } from './features/creativeFlow/hooks/useCreativeFlowUiState.ts';
 import { useCreativeVideoPolling } from './features/creativeFlow/hooks/useCreativeVideoPolling.ts';
 import { ApiConfigWorkspace } from './features/apiConfig/components/ApiConfigWorkspace.tsx';
+import { InfiniteCanvasWorkspace } from './features/infiniteCanvas/components/InfiniteCanvasWorkspace.tsx';
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
 import { ImagePreviewModal } from './components/modals/ImagePreviewModal.tsx';
 import { SeedanceErrorModal, type SeedanceErrorModalAction, type SeedanceErrorModalPayload, type SeedanceErrorModalState } from './components/modals/SeedanceErrorModal.tsx';
@@ -126,6 +128,8 @@ const PROMPT_LANGUAGE_LABELS: Record<PromptLanguage, string> = {
 const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
   'creative-video': '创意视频',
   'fast-video': '极速视频',
+  'video-edit': '编辑视频',
+  'infinite-canvas': '无限画布',
 };
 
 const isNonEmptyText = (value?: string | null) => Boolean(value && value.trim());
@@ -249,7 +253,7 @@ export default function App() {
   const projectGroups = shouldComputeProjectGroups ? getProjectGroupSummary(projects) : EMPTY_PROJECT_GROUPS;
   const imageCreationImageAssets = collectImageCreationGeneratedImageAssets(imageCreationRecords);
   const projectMediaCounts = countProjectMediaItems(projects, imageCreationRecords);
-  const shouldComputeAssetLibraryItems = view === 'assetLibrary';
+  const shouldComputeAssetLibraryItems = view === 'assetLibrary' || view === 'videoEdit' || view === 'infiniteCanvas';
   const assetLibrarySourceProjects = shouldComputeAssetLibraryItems
     ? Array.from(new Map([...projects, project].map((candidate) => [candidate.id, candidate])).values())
     : projects;
@@ -553,6 +557,12 @@ export default function App() {
 
   const {
     handleFastInputChange,
+    handleSyncFastDirector,
+    handleUpdateFastDirector,
+    handlePreviewFastScene3d,
+    handleRegenerateFastScene3d,
+    handleCaptureFastDirector,
+    handleDeleteFastDirectorCapture,
     handleAddFastReferenceImage,
     handleAddFastReferenceImagesFromHistory,
     handleReplaceFastReferenceImageFromHistory,
@@ -560,6 +570,7 @@ export default function App() {
     handleReplaceFastReferenceVideoFromHistory,
     handleAddFastReferenceAudiosFromHistory,
     handleReplaceFastReferenceAudioFromHistory,
+    handleAddFastReferenceFiles,
     handleUploadFastReferenceImage,
     handlePasteFastReferenceImage,
     handleUpdateFastReferenceImage,
@@ -664,7 +675,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!['apiConfig', 'fastInput', 'fastStoryboard', 'fastVideo'].includes(view)) {
+    if (!['apiConfig', 'fastInput', 'fastStoryboard', 'fastDirector', 'fastVideo'].includes(view)) {
       return;
     }
 
@@ -1269,6 +1280,22 @@ export default function App() {
         updateGeminiRoleModel={updateGeminiRoleModel}
       />
     )
+    : view === 'infiniteCanvas'
+      ? (
+        <InfiniteCanvasWorkspace
+          key={project.id}
+          persistMedia={persistGeneratedMediaUrl}
+          onBack={handleBackToHome}
+          onOpenSettings={() => setView('apiConfig')}
+          onThemeChange={() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
+          project={project}
+          setProject={setProject}
+          apiSettings={apiSettings}
+          assetLibraryItems={assetLibraryItems}
+          themeMode={themeMode}
+          useMockMode={useMockMode || apiSettings.mockApi.enabled}
+        />
+      )
     : view === 'imageCreation'
       ? (
         <ImageCreationWorkspace
@@ -1294,7 +1321,20 @@ export default function App() {
           onClearWaitingItems={clearWaitingSeedanceCliQueueItems}
         />
       )
-    : view === 'fastInput' || view === 'fastStoryboard' || view === 'fastVideo'
+    : view === 'videoEdit'
+      ? (
+        <VideoEditWorkspace
+          project={project}
+          setProject={setProject}
+          tosConfig={apiSettings.tos}
+          pollIntervalSec={apiSettings.seedance.pollIntervalSec}
+          bridgeUrl={apiSettings.seedance.bridgeUrl}
+          availableVideoAssets={libraryVideoItems}
+          onOpenApiConfig={() => setView('apiConfig')}
+          onOpenAssetLibrary={() => setView('assetLibrary')}
+        />
+      )
+    : view === 'fastInput' || view === 'fastStoryboard' || view === 'fastDirector' || view === 'fastVideo'
       ? (
         <FastFlowWorkspace
           view={view}
@@ -1316,6 +1356,7 @@ export default function App() {
           onRefreshSeedanceHealth={() => void refreshSeedanceHealth()}
           onChangeFastInput={handleFastInputChange}
           onGenerateFastPlan={() => void handleGenerateFastPlan()}
+          onGoFastDirector={() => setView('fastDirector')}
           onGoFastVideo={() => setView('fastVideo')}
           onOpenApiConfig={() => setView('apiConfig')}
           onAddReferenceImage={handleAddFastReferenceImage}
@@ -1325,6 +1366,7 @@ export default function App() {
           onReplaceReferenceVideoFromHistory={handleReplaceFastReferenceVideoFromHistory}
           onAddReferenceAudiosFromHistory={handleAddFastReferenceAudiosFromHistory}
           onReplaceReferenceAudioFromHistory={handleReplaceFastReferenceAudioFromHistory}
+          onAddReferenceFiles={handleAddFastReferenceFiles}
           onUploadReferenceImage={handleUploadFastReferenceImage}
           onPasteReferenceImage={handlePasteFastReferenceImage}
           onUpdateReferenceImage={handleUpdateFastReferenceImage}
@@ -1340,6 +1382,8 @@ export default function App() {
           onAddScene={handleAddFastScene}
           onDeleteScene={handleDeleteFastScene}
           onGenerateSceneImage={handleGenerateFastSceneImage}
+          onPreviewScene3d={handlePreviewFastScene3d}
+          onRegenerateDirectorScene={handleRegenerateFastScene3d}
           onUploadSceneImage={handleUploadFastSceneImage}
           onPreviewImage={setPreviewImage}
           onSkipStoryboard={handleSkipFastStoryboard}
@@ -1353,6 +1397,10 @@ export default function App() {
           onToggleReferenceSelection={handleToggleFastReferenceSelection}
           onToggleReferenceAudioSelection={handleToggleFastReferenceAudioSelection}
           onToggleSceneSelection={handleToggleFastSceneSelection}
+          onSyncDirector={handleSyncFastDirector}
+          onUpdateDirector={handleUpdateFastDirector}
+          onCaptureDirector={handleCaptureFastDirector}
+          onDeleteDirectorCapture={handleDeleteFastDirectorCapture}
         />
       )
       : view === 'home' || view === 'groupDetail' || view === 'assetLibrary' || view === 'portraitLibrary'
@@ -1489,7 +1537,7 @@ export default function App() {
         );
 
   return (
-    <div className={`theme-${themeMode} app-shell flex h-screen flex-col text-zinc-100 font-sans overflow-hidden`}>
+    <div className={`theme-${themeMode} app-shell ${view === 'infiniteCanvas' ? 'app-canvas-mode' : ''} flex h-screen flex-col text-zinc-100 font-sans overflow-hidden`}>
       <div className="studio-backdrop">
         <div className="studio-orb studio-orb-1" />
         <div className="studio-orb studio-orb-2" />
@@ -1510,7 +1558,7 @@ export default function App() {
         />
         <main className="app-main flex-1 overflow-y-auto">
           <div className="px-4 sm:px-6 xl:px-8">
-            {isProjectDetailView(view) ? (
+            {isProjectDetailView(view) && view !== 'infiniteCanvas' ? (
               <div className="w-full pt-6">
                 <ProjectDetailHeader
                   project={project}
@@ -1532,6 +1580,7 @@ export default function App() {
                       isRefreshingFastVideoTask={isRefreshingFastVideoTask}
                       isCancellingFastVideoTask={isCancellingFastVideoTask}
                       onGenerateFastPlan={() => void handleGenerateFastPlan()}
+                      onGoFastDirector={() => setView('fastDirector')}
                       onGoFastVideo={() => setView('fastVideo')}
                       onSkipFastStoryboard={handleSkipFastStoryboard}
                       onSubmitFastVideo={() => void handleSubmitFastVideo()}

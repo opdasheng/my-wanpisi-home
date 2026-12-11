@@ -12,6 +12,7 @@ export interface IElectronAPI {
   setMockApiScenario: (scenario: MockApiScenario) => Promise<MockApiServerStatus>;
   setWindowAppearance: (themeMode: 'light' | 'dark') => Promise<boolean>;
   openExternal: (url: string) => Promise<void>;
+  openRealPortraitValidation: (options: { h5Link: string; callbackURL: string }) => Promise<{ callbackURL: string }>;
   uploadVideoToTos: (payload: {
     config: TosConfig;
     fileName: string;
@@ -19,6 +20,18 @@ export interface IElectronAPI {
     defaultPrefix?: string;
     data: ArrayBuffer;
   }) => Promise<{ url: string; key: string }>;
+  requestJson: (payload: {
+    url: string;
+    method?: string;
+    headers?: Record<string, string>;
+    body?: string;
+  }) => Promise<{
+    ok: boolean;
+    status: number;
+    statusText: string;
+    text: string;
+  }>;
+  readBundledModel: (fileName: string) => Promise<string>;
   selectDirectory: (options?: { title?: string; defaultPath?: string }) => Promise<string>;
 }
 
