@@ -329,6 +329,11 @@ type StudioSidebarProps = {
 };
 
 const FRAMEPRICE_WEBSITE_URL = 'https://model-prices.darkstring.com';
+const VIDEO_TOOLS = [
+  { name: 'HyperFrames', purpose: 'AI 视频剪辑', url: 'https://hyperframes.studio' },
+  { name: 'OpenMontage', purpose: '视频生成工作流', url: 'https://www.openmontage.video/' },
+  { name: 'LosslessCut', purpose: '无损快剪', url: 'https://losslesscut.app/' },
+];
 
 async function openExternalUrl(url: string) {
   if (typeof window === 'undefined') {
@@ -415,7 +420,7 @@ export function StudioSidebar({
     ];
 
   return (
-    <aside className="app-sidebar flex h-full w-[19rem] shrink-0 flex-col">
+    <aside className="app-sidebar flex h-full w-[19rem] shrink-0 flex-col overflow-y-auto">
       <div className="px-4 pt-4">
         <StudioPanel className="overflow-hidden p-4">
           <div className="flex items-start justify-between gap-3">
@@ -549,6 +554,18 @@ export function StudioSidebar({
             </span>
             <ArrowUpRight className="h-4 w-4 text-[var(--studio-dim)]" />
           </button>
+          <details>
+            <summary className="cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold text-[var(--studio-text)]">开源视频工具</summary>
+            <div className="space-y-1">
+              {VIDEO_TOOLS.map(tool => (
+                <button key={tool.name} type="button" onClick={() => void openExternalUrl(tool.url)}
+                  className="studio-button studio-button-secondary w-full justify-between" title={`打开 ${tool.name} 官网`}>
+                  <span>{tool.purpose} · {tool.name}</span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0" />
+                </button>
+              ))}
+            </div>
+          </details>
         </StudioPanel>
       </div>
     </aside>
