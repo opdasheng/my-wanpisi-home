@@ -11,6 +11,7 @@ import {
 } from '../../../components/studio/StudioPrimitives.tsx';
 import type { WorkspaceThemeMode } from '../../../components/studio/WorkspaceViews.tsx';
 import { saveMediaToAssetLibrary } from '../../../services/assetLibrary.ts';
+import { usesHostedStorage } from '../../app/services/appStateStore.ts';
 import {
   buildSeedreamGeneratedPortraitPrompt,
   buildPortraitLibraryFileUrl,
@@ -538,6 +539,8 @@ export function PortraitLibraryView({
 
   const [activeTab, setActiveTab] = useState<PortraitLibraryTab>('public');
   const [data, setData] = useState<PortraitItem[]>([]);
+  const [publicDetail, setPublicDetail] = useState<PortraitItem | null>(null);
+  const [missingImages, setMissingImages] = useState<Set<string>>(() => new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filters, setFilters] = useState<FilterState>({
@@ -878,7 +881,7 @@ export function PortraitLibraryView({
   }, []);
 
   useEffect(() => {
-    void refreshPortraitConfig();
+    if (!usesHostedStorage()) void refreshPortraitConfig();
   }, []);
 
   useEffect(() => {
@@ -1992,6 +1995,7 @@ export function PortraitLibraryView({
       return buildPortraitLibraryFileUrl(relativePath);
     }
 
+    if (sourceUrl && missingImages.has(sourceUrl)) return '';
     return sourceUrl || '';
   };
 
@@ -2242,7 +2246,8 @@ export function PortraitLibraryView({
                   const assetId = item.AssetGroup?.Content?.Image?.[0]?.AssetID || item.AssetGroup.SID;
 
                   return (
-                    <motion.div
+                    <motion.button
+                      type="button"
                       layout
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -2251,17 +2256,18 @@ export function PortraitLibraryView({
                       onClick={onSelect && imageUrl ? () => handleSelectPortrait(imageUrl, assetId, {
                         description: item.AssetGroup.Title || item.AssetGroup.Description,
                         submitMode: 'auto',
-                      }) : undefined}
+                      }) : () => setPublicDetail(item)}
                     >
                       {imageUrl ? (
                         <img
                           src={imageUrl}
+                          onError={() => setMissingImages(previous => new Set(previous).add(imageUrl))}
                           alt={item.AssetGroup.Title}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                           loading="lazy"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-black/10">无图片</div>
+                        <div className="flex h-full w-full items-center justify-center bg-black/10">查看人像资料</div>
                       )}
 
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90" />
@@ -2274,7 +2280,7 @@ export function PortraitLibraryView({
                           {item.AssetGroup.Description}
                         </p>
                       </div>
-                    </motion.div>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -2991,6 +2997,25 @@ export function PortraitLibraryView({
           </div>
         )}
       </div>
+
+      <StudioModal
+        open={Boolean(publicDetail)}
+        onClose={() => setPublicDetail(null)}
+        themeMode={resolvedThemeMode}
+        className="max-w-lg p-6"
+      >
+        {publicDetail && <>
+          <h2 className="text-xl font-semibold">{publicDetail.AssetGroup.Title}</h2>
+          {resolvePortraitImageUrl(publicDetail.AssetGroup.Content?.Image?.[0]?.URL) &&
+            <img className="my-4 max-h-[50vh] object-contain" alt={publicDetail.AssetGroup.Title} src={resolvePortraitImageUrl(publicDetail.AssetGroup.Content?.Image?.[0]?.URL)} />}
+          <p className="my-4">{publicDetail.AssetGroup.Description}</p>
+          <div className="flex gap-3">
+            {!resolvePortraitImageUrl(publicDetail.AssetGroup.Content?.Image?.[0]?.URL) &&
+              <button className="studio-button" onClick={() => { setPublicDetail(null); setIsConfigModalOpen(true); }}>配置原图素材包</button>}
+            <button className="studio-button" onClick={() => setPublicDetail(null)}>关闭详情</button>
+          </div>
+        </>}
+      </StudioModal>
 
       <StudioModal
         open={isConfigModalOpen}
