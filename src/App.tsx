@@ -872,7 +872,7 @@ export default function App() {
     return (
       <>
         <div className={`theme-${themeMode} app-shell flex h-screen text-zinc-100 font-sans items-center justify-center`}>
-          <img src="./assets/loading.gif" alt="" className="w-20 h-20 opacity-80" />
+          <div className="h-16 w-16 animate-spin rounded-full border-4 border-white/15 border-t-cyan-300" role="status" aria-label="加载中" />
         </div>
         {startupSplashOverlay}
       </>

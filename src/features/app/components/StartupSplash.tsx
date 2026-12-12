@@ -14,10 +14,10 @@ type StartupSplashProps = {
 
 const clampPercent = (value: number) => Math.max(0, Math.min(100, value));
 const STARTUP_TITLE = 'Tapdance';
-const TYPEWRITER_START_DELAY_MS = 320;
-const TYPEWRITER_INTERVAL_MS = 130;
-const TITLE_COMPANION_REVEAL_DELAY_MS = 260;
-const ENTER_BUTTON_REVEAL_DELAY_MS = 1150;
+const TYPEWRITER_START_DELAY_MS = 120;
+const TYPEWRITER_INTERVAL_MS = 70;
+const TITLE_COMPANION_REVEAL_DELAY_MS = 150;
+const ENTER_BUTTON_REVEAL_DELAY_MS = 500;
 const EXIT_ANIMATION_MS = 950;
 
 export function StartupSplash({ onEnter }: StartupSplashProps) {
@@ -155,10 +155,21 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
   return (
     <div className="fixed inset-0 z-50 min-h-screen overflow-hidden bg-[#040816] text-white" style={splashStyle}>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.2),transparent_30%),linear-gradient(180deg,#040816_0%,#02050f_100%)]" />
+      <img
+        src="./assets/hero-poster.jpg"
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        onError={(event) => {
+          event.currentTarget.style.display = 'none';
+        }}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
       <video
         ref={videoRef}
         className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${isVideoReady ? 'opacity-100' : 'opacity-0'}`}
         src="./assets/temp.mp4"
+        poster="./assets/hero-poster.jpg"
         autoPlay
         loop
         muted={isMuted}
