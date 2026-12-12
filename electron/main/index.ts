@@ -220,7 +220,7 @@ async function createWindow(): Promise<void> {
     height: 900,
     show: false,
     autoHideMenuBar: true,
-    title: 'Tapdance - AI导演工作台',
+    title: 'OneFlow - AI导演工作台',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
     backgroundColor: defaultAppearance.backgroundColor,
     ...(process.platform !== 'darwin'

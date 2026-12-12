@@ -13,7 +13,7 @@ type StartupSplashProps = {
 };
 
 const clampPercent = (value: number) => Math.max(0, Math.min(100, value));
-const STARTUP_TITLE = 'Tapdance';
+const STARTUP_TITLE = 'OneFlow';
 const TYPEWRITER_START_DELAY_MS = 120;
 const TYPEWRITER_INTERVAL_MS = 70;
 const TITLE_COMPANION_REVEAL_DELAY_MS = 150;
@@ -245,7 +245,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
               disabled={!showEnterButton || isExiting}
               style={buttonStyle}
               className="group relative w-full appearance-none overflow-hidden rounded-[2rem] px-8 py-5 text-lg font-semibold tracking-[0.08em] text-slate-950 transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:px-10 sm:py-6 sm:text-xl"
-              aria-label="进入 Tapdance"
+              aria-label="进入 OneFlow"
             >
               <span
                 aria-hidden="true"

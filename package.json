@@ -2,7 +2,7 @@
   "name": "tapdance-ai-director-workbench",
   "private": true,
   "version": "0.1.30",
-  "description": "AI director workbench for planning storyboards, prompts, visual assets, and video generation tasks.",
+  "description": "OneFlow — AI director workbench for planning storyboards, prompts, visual assets, and video generation tasks.",
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/lazygunner/Tapdance.git"
@@ -73,7 +73,7 @@
   },
   "build": {
     "appId": "com.tapdance.ai-director",
-    "productName": "Tapdance",
+    "productName": "OneFlow",
     "directories": {
       "output": "release",
       "buildResources": "build-resources"

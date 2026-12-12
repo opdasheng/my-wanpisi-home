@@ -1324,7 +1324,7 @@ export function InfiniteCanvasWorkspace({ project, setProject, apiSettings, asse
                 <h3 className="mt-2 text-xl font-semibold text-[var(--studio-text)]">导入素材到画布</h3>
                 <p className="mt-2 text-sm text-[var(--studio-muted)]">{effectiveAssetPickerSource === 'portrait'
                   ? '从人像素材库选择平台公开人像，加入画布作为可连接的参考节点。'
-                  : '从 Tapdance 素材库选择图片或视频，也可以从本地上传媒体文件。'}</p>
+                  : '从 OneFlow 素材库选择图片或视频，也可以从本地上传媒体文件。'}</p>
               </div>
               <button type="button" onClick={() => { setIsAssetPickerOpen(false); setImportTargetNodeId(null); setReferenceTargetNodeId(null); }} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--studio-border)] text-[var(--studio-dim)] hover:text-[var(--studio-text)]" aria-label="关闭素材选择">
                 <X className="h-4 w-4" />

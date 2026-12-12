@@ -5,7 +5,7 @@ import { isTosConfigComplete, uploadFileToTos } from './tosUploadService.ts';
 const ARK_ASSET_REGION = 'cn-beijing';
 const ARK_ASSET_ENDPOINT = 'https://ark.cn-beijing.volcengineapi.com';
 const ARK_ASSET_VERSION = '2024-01-01';
-export const DEFAULT_VIRTUAL_PORTRAIT_ASSET_GROUP_NAME = 'Tapdance 虚拟人像';
+export const DEFAULT_VIRTUAL_PORTRAIT_ASSET_GROUP_NAME = 'OneFlow 虚拟人像';
 export const DEFAULT_VIRTUAL_PORTRAIT_PROJECT_NAME = 'default';
 export const ARK_VIRTUAL_PORTRAIT_GROUP_TYPE = 'AIGC';
 export const ARK_REAL_PORTRAIT_GROUP_TYPE = 'LivenessFace';
@@ -597,7 +597,7 @@ export async function uploadVirtualPortraitAsset(params: {
       }
     : await ensureArkAssetGroup({
         name: groupName,
-        description: `Tapdance virtual portraits: ${groupName}`,
+        description: `OneFlow virtual portraits: ${groupName}`,
         projectName,
         baseUrl: params.baseUrl,
       });

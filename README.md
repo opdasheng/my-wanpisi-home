@@ -1,10 +1,12 @@
-# Tapdance
+# OneFlow
+
+> Built on the open-source [Tapdance](https://github.com/lazygunner/Tapdance) project (lazygunner/Tapdance).
 
 English | [中文](README_zh.md)
 
 An AI director's workbench that turns a single creative idea into a structured brief, character and scene assets, storyboards, first- and last-frame prompts, video prompts, and pollable video-generation tasks.
 
-Tapdance is primarily an `Electron + React + Vite + TypeScript` desktop application. It supports `Google Gemini / Veo`, `Volcengine Ark`, `MiniMax H3`, and `Alibaba Cloud Model Studio HappyHorse`, and also provides a local Seedance / Dreamina bridge and a mock demo workflow.
+OneFlow is primarily an `Electron + React + Vite + TypeScript` desktop application. It supports `Google Gemini / Veo`, `Volcengine Ark`, `MiniMax H3`, and `Alibaba Cloud Model Studio HappyHorse`, and also provides a local Seedance / Dreamina bridge and a mock demo workflow.
 
 ## Features
 
