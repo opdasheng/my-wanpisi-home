@@ -1,4 +1,5 @@
-import { lazy, Suspense, type ChangeEvent, type ReactNode } from 'react';
+import { Suspense, type ChangeEvent, type ReactNode } from 'react';
+import { lazyWithRetry } from '../../app/utils/lazyWithRetry.ts';
 
 import type { ApiSettings, Project } from '../../../types.ts';
 import type { ProjectGroupImageAsset, ProjectGroupMediaAsset } from '../../../services/projectGroups.ts';
@@ -21,7 +22,7 @@ import { FastVideoView } from './FastVideoView.tsx';
 import { SeedanceHealthPanel } from './SeedanceHealthPanel.tsx';
 import { canCancelFastVideoTask, getFastVideoDraftState } from '../utils/fastVideoTask.ts';
 
-const FastDirectorView = lazy(async () => {
+const FastDirectorView = lazyWithRetry(async () => {
   const module = await import('./FastDirectorView.tsx');
   return { default: module.FastDirectorView };
 });

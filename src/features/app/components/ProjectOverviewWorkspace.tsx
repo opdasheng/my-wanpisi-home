@@ -1,4 +1,5 @@
-import { Suspense, lazy, type Dispatch, type SetStateAction } from 'react';
+import { Suspense, type Dispatch, type SetStateAction } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry.ts';
 
 import {
   GroupDetailWorkspace,
@@ -8,8 +9,8 @@ import {
   type WorkspaceThemeMode,
   type WorkspaceView,
 } from '../../../components/studio/WorkspaceViews.tsx';
-const PortraitLibraryView = lazy(async () => ({ default: (await import('../../portraitLibrary/components/PortraitLibraryView.tsx')).PortraitLibraryView }));
-const AssetLibraryWorkspace = lazy(async () => ({ default: (await import('../../assetLibrary/components/AssetLibraryWorkspace.tsx')).AssetLibraryWorkspace }));
+const PortraitLibraryView = lazyWithRetry(async () => ({ default: (await import('../../portraitLibrary/components/PortraitLibraryView.tsx')).PortraitLibraryView }));
+const AssetLibraryWorkspace = lazyWithRetry(async () => ({ default: (await import('../../assetLibrary/components/AssetLibraryWorkspace.tsx')).AssetLibraryWorkspace }));
 import { ProjectCard } from '../../projects/components/ProjectCard.tsx';
 import { formatProjectCreatedAt, getProjectSummary } from '../../projects/utils/projectUi.ts';
 import type { AssetLibraryConfig } from '../../../services/assetLibrary.ts';

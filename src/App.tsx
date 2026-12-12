@@ -1,4 +1,5 @@
-import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useRef } from 'react';
+import { lazyWithRetry } from './features/app/utils/lazyWithRetry.ts';
 import packageMetadata from '../package.json';
 import { Brief, Asset, Shot, Project, ProjectType, ModelSourceId, PromptLanguage, AspectRatio, type MockApiScenario } from './types';
 import type { SeedanceDraft, SeedanceOverlayTemplateId } from './features/seedance/types.ts';
@@ -14,9 +15,9 @@ import {
 } from './services/mockApiConfig.ts';
 import { collectProjectGeneratedImageAssets, collectProjectGeneratedMediaAssets, getProjectGroupImageAssets, getProjectGroupSummary, normalizeProjectGroupName, type ProjectGroupImageAsset, type ProjectGroupMediaAsset, type ProjectGroupSummary } from './services/projectGroups.ts';
 import { applyStyleGuideToPrompt, buildStyleGuideText, findStylePresetById, getStylePresets, matchStylePreset } from './services/styleCatalog';
-const FastFlowWorkspace = lazy(async () => ({ default: (await import('./features/fastVideoFlow/components/FastFlowWorkspace.tsx')).FastFlowWorkspace }));
-const VideoEditWorkspace = lazy(async () => ({ default: (await import('./features/videoEditing/components/VideoEditWorkspace.tsx')).VideoEditWorkspace }));
-const SeedanceCliQueueWorkspace = lazy(async () => ({ default: (await import('./features/fastVideoFlow/components/SeedanceCliQueueWorkspace.tsx')).SeedanceCliQueueWorkspace }));
+const FastFlowWorkspace = lazyWithRetry(async () => ({ default: (await import('./features/fastVideoFlow/components/FastFlowWorkspace.tsx')).FastFlowWorkspace }));
+const VideoEditWorkspace = lazyWithRetry(async () => ({ default: (await import('./features/videoEditing/components/VideoEditWorkspace.tsx')).VideoEditWorkspace }));
+const SeedanceCliQueueWorkspace = lazyWithRetry(async () => ({ default: (await import('./features/fastVideoFlow/components/SeedanceCliQueueWorkspace.tsx')).SeedanceCliQueueWorkspace }));
 import { createFastVideoFlowActions } from './features/fastVideoFlow/services/createFastVideoFlowActions.ts';
 import { useSeedanceRuntime } from './features/fastVideoFlow/hooks/useSeedanceRuntime.ts';
 import { useSeedanceCliQueue } from './features/fastVideoFlow/hooks/useSeedanceCliQueue.ts';
@@ -39,7 +40,7 @@ import { createEmptyProject, isProjectDetailView, isProjectEmpty } from './featu
 import { normalizeProjectRecord, toProjectListEntry, upsertProjectListEntry } from './features/projects/utils/projectRecords.ts';
 import { useAssetLibraryState } from './features/assetLibrary/hooks/useAssetLibraryState.ts';
 import { applyLibraryItemUrlToImageCreationRecord, applyLibraryItemUrlToProject, buildAssetLibraryStatusItems, countProjectMediaItems, type AssetLibraryStatusItem } from './features/assetLibrary/utils/assetLibraryItems.ts';
-const ImageCreationWorkspace = lazy(async () => ({ default: (await import('./features/imageCreation/components/ImageCreationWorkspace.tsx')).ImageCreationWorkspace }));
+const ImageCreationWorkspace = lazyWithRetry(async () => ({ default: (await import('./features/imageCreation/components/ImageCreationWorkspace.tsx')).ImageCreationWorkspace }));
 import { useImageCreationRecords } from './features/imageCreation/hooks/useImageCreationRecords.ts';
 import { generateOpenAIImages } from './services/openaiImageService.ts';
 import { saveMediaToAssetLibrary } from './services/assetLibrary.ts';
@@ -52,15 +53,15 @@ import { useProjectDetailNavigation } from './features/app/hooks/useProjectDetai
 import { useThemeModeStorage } from './features/app/hooks/useThemeModeStorage.ts';
 import { resetPersistedAppStateStore } from './features/app/services/appStateStore.ts';
 import { StartupSplash } from './features/app/components/StartupSplash.tsx';
-const CreativeFlowWorkspace = lazy(async () => ({ default: (await import('./features/creativeFlow/components/CreativeFlowWorkspace.tsx')).CreativeFlowWorkspace }));
+const CreativeFlowWorkspace = lazyWithRetry(async () => ({ default: (await import('./features/creativeFlow/components/CreativeFlowWorkspace.tsx')).CreativeFlowWorkspace }));
 import { useAssetDetailActions } from './features/creativeFlow/hooks/useAssetDetailActions.ts';
 import { useCreativeStyleContext } from './features/creativeFlow/hooks/useCreativeStyleContext.ts';
 import { useCreativeFlowUiState } from './features/creativeFlow/hooks/useCreativeFlowUiState.ts';
 import { useCreativeVideoPolling } from './features/creativeFlow/hooks/useCreativeVideoPolling.ts';
-const ApiConfigWorkspace = lazy(async () => ({ default: (await import('./features/apiConfig/components/ApiConfigWorkspace.tsx')).ApiConfigWorkspace }));
-const InfiniteCanvasWorkspace = lazy(async () => ({ default: (await import('./features/infiniteCanvas/components/InfiniteCanvasWorkspace.tsx')).InfiniteCanvasWorkspace }));
+const ApiConfigWorkspace = lazyWithRetry(async () => ({ default: (await import('./features/apiConfig/components/ApiConfigWorkspace.tsx')).ApiConfigWorkspace }));
+const InfiniteCanvasWorkspace = lazyWithRetry(async () => ({ default: (await import('./features/infiniteCanvas/components/InfiniteCanvasWorkspace.tsx')).InfiniteCanvasWorkspace }));
 
-const TutorialsWorkspace = lazy(() => import('./features/tutorials/components/TutorialsWorkspace.tsx'));
+const TutorialsWorkspace = lazyWithRetry(() => import('./features/tutorials/components/TutorialsWorkspace.tsx'));
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
 import { ImagePreviewModal } from './components/modals/ImagePreviewModal.tsx';
 import { SeedanceErrorModal, type SeedanceErrorModalAction, type SeedanceErrorModalPayload, type SeedanceErrorModalState } from './components/modals/SeedanceErrorModal.tsx';

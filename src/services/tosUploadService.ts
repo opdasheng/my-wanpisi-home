@@ -1,4 +1,5 @@
 import type { TosConfig } from '../types.ts';
+import { importWithRetry } from '../features/app/utils/lazyWithRetry.ts';
 
 function generateId() {
   return `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
@@ -70,7 +71,13 @@ export async function createTosClient(config: TosConfig) {
   const normalizedEndpoint = normalizeTosEndpoint(config.endpoint, config.bucket);
 
   // TOS SDK 体积大，只在真正上传时才动态加载，避免进首屏主包。
-  const { TosClient } = await import('@volcengine/tos-sdk');
+  // 发版后旧标签页的 chunk 可能失效：重试一次，仍失败抛中文错误提示刷新，不自动刷新打断上传。
+  let TosClient: typeof import('@volcengine/tos-sdk').TosClient;
+  try {
+    ({ TosClient } = await importWithRetry(() => import('@volcengine/tos-sdk'), { reloadOnFailure: false }));
+  } catch (error) {
+    throw new TosUploadError('上传模块加载失败，可能是网站刚更新了版本，请刷新页面后重试。', error);
+  }
   return new TosClient({
     accessKeyId: config.accessKeyId,
     accessKeySecret: config.accessKeySecret,

@@ -1,23 +1,30 @@
 import type { Asset, AspectRatio, Brief, ModelSourceId, Shot, VisualAspectRatio } from '../types.ts';
 import type { FastSceneDraft, FastVideoInput, FastVideoPlan, FastVideoPromptDraft } from '../features/fastVideoFlow/types/fastTypes.ts';
+import { importWithRetry } from '../features/app/utils/lazyWithRetry.ts';
+
 // Gemini SDK (@google/genai) 体积大，只在真正调用 Gemini 生成时才动态加载，避免进首屏主包。
+// 发版后旧标签页的 chunk 可能失效：重试一次，仍失败抛中文错误提示刷新，不自动刷新打断生成。
+const loadGeminiService = () => importWithRetry(() => import('./geminiService.ts'), {
+  reloadOnFailure: false,
+  failureMessage: '生成模块加载失败，可能是网站刚更新了版本，请刷新页面后重试。',
+});
 const geminiService = {
-  cancelVideoOperation: async (...args: Parameters<typeof import('./geminiService.ts').cancelVideoOperation>) => (await import('./geminiService.ts')).cancelVideoOperation(...args),
-  checkVideoStatus: async (...args: Parameters<typeof import('./geminiService.ts').checkVideoStatus>) => (await import('./geminiService.ts')).checkVideoStatus(...args),
-  fetchVideoBlobUrl: async (...args: Parameters<typeof import('./geminiService.ts').fetchVideoBlobUrl>) => (await import('./geminiService.ts')).fetchVideoBlobUrl(...args),
-  generateAssetImage: async (...args: Parameters<typeof import('./geminiService.ts').generateAssetImage>) => (await import('./geminiService.ts')).generateAssetImage(...args),
-  generateAssetPrompt: async (...args: Parameters<typeof import('./geminiService.ts').generateAssetPrompt>) => (await import('./geminiService.ts')).generateAssetPrompt(...args),
-  generateBriefWithModel: async (...args: Parameters<typeof import('./geminiService.ts').generateBriefWithModel>) => (await import('./geminiService.ts')).generateBriefWithModel(...args),
-  generateFastVideoPlanWithModel: async (...args: Parameters<typeof import('./geminiService.ts').generateFastVideoPlanWithModel>) => (await import('./geminiService.ts')).generateFastVideoPlanWithModel(...args),
-  generateFastVideoPromptWithModel: async (...args: Parameters<typeof import('./geminiService.ts').generateFastVideoPromptWithModel>) => (await import('./geminiService.ts')).generateFastVideoPromptWithModel(...args),
-  generatePromptsForShot: async (...args: Parameters<typeof import('./geminiService.ts').generatePromptsForShot>) => (await import('./geminiService.ts')).generatePromptsForShot(...args),
-  generateShotList: async (...args: Parameters<typeof import('./geminiService.ts').generateShotList>) => (await import('./geminiService.ts')).generateShotList(...args),
-  generateStoryboardImage: async (...args: Parameters<typeof import('./geminiService.ts').generateStoryboardImage>) => (await import('./geminiService.ts')).generateStoryboardImage(...args),
-  generateTextWithModel: async (...args: Parameters<typeof import('./geminiService.ts').generateTextWithModel>) => (await import('./geminiService.ts')).generateTextWithModel(...args),
-  generateTransitionPrompt: async (...args: Parameters<typeof import('./geminiService.ts').generateTransitionPrompt>) => (await import('./geminiService.ts')).generateTransitionPrompt(...args),
-  startTransitionVideoGeneration: async (...args: Parameters<typeof import('./geminiService.ts').startTransitionVideoGeneration>) => (await import('./geminiService.ts')).startTransitionVideoGeneration(...args),
-  startVideoGeneration: async (...args: Parameters<typeof import('./geminiService.ts').startVideoGeneration>) => (await import('./geminiService.ts')).startVideoGeneration(...args),
-  translatePromptsToEnglish: async (...args: Parameters<typeof import('./geminiService.ts').translatePromptsToEnglish>) => (await import('./geminiService.ts')).translatePromptsToEnglish(...args),
+  cancelVideoOperation: async (...args: Parameters<typeof import('./geminiService.ts').cancelVideoOperation>) => (await loadGeminiService()).cancelVideoOperation(...args),
+  checkVideoStatus: async (...args: Parameters<typeof import('./geminiService.ts').checkVideoStatus>) => (await loadGeminiService()).checkVideoStatus(...args),
+  fetchVideoBlobUrl: async (...args: Parameters<typeof import('./geminiService.ts').fetchVideoBlobUrl>) => (await loadGeminiService()).fetchVideoBlobUrl(...args),
+  generateAssetImage: async (...args: Parameters<typeof import('./geminiService.ts').generateAssetImage>) => (await loadGeminiService()).generateAssetImage(...args),
+  generateAssetPrompt: async (...args: Parameters<typeof import('./geminiService.ts').generateAssetPrompt>) => (await loadGeminiService()).generateAssetPrompt(...args),
+  generateBriefWithModel: async (...args: Parameters<typeof import('./geminiService.ts').generateBriefWithModel>) => (await loadGeminiService()).generateBriefWithModel(...args),
+  generateFastVideoPlanWithModel: async (...args: Parameters<typeof import('./geminiService.ts').generateFastVideoPlanWithModel>) => (await loadGeminiService()).generateFastVideoPlanWithModel(...args),
+  generateFastVideoPromptWithModel: async (...args: Parameters<typeof import('./geminiService.ts').generateFastVideoPromptWithModel>) => (await loadGeminiService()).generateFastVideoPromptWithModel(...args),
+  generatePromptsForShot: async (...args: Parameters<typeof import('./geminiService.ts').generatePromptsForShot>) => (await loadGeminiService()).generatePromptsForShot(...args),
+  generateShotList: async (...args: Parameters<typeof import('./geminiService.ts').generateShotList>) => (await loadGeminiService()).generateShotList(...args),
+  generateStoryboardImage: async (...args: Parameters<typeof import('./geminiService.ts').generateStoryboardImage>) => (await loadGeminiService()).generateStoryboardImage(...args),
+  generateTextWithModel: async (...args: Parameters<typeof import('./geminiService.ts').generateTextWithModel>) => (await loadGeminiService()).generateTextWithModel(...args),
+  generateTransitionPrompt: async (...args: Parameters<typeof import('./geminiService.ts').generateTransitionPrompt>) => (await loadGeminiService()).generateTransitionPrompt(...args),
+  startTransitionVideoGeneration: async (...args: Parameters<typeof import('./geminiService.ts').startTransitionVideoGeneration>) => (await loadGeminiService()).startTransitionVideoGeneration(...args),
+  startVideoGeneration: async (...args: Parameters<typeof import('./geminiService.ts').startVideoGeneration>) => (await loadGeminiService()).startVideoGeneration(...args),
+  translatePromptsToEnglish: async (...args: Parameters<typeof import('./geminiService.ts').translatePromptsToEnglish>) => (await loadGeminiService()).translatePromptsToEnglish(...args),
 };
 import * as openaiImageService from './openaiImageService.ts';
 import * as volcengineService from './volcengineService.ts';
