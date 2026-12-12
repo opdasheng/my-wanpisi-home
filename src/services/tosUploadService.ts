@@ -1,4 +1,3 @@
-import { TosClient } from '@volcengine/tos-sdk';
 import type { TosConfig } from '../types.ts';
 
 function generateId() {
@@ -59,7 +58,7 @@ export function normalizeTosEndpoint(endpoint: string, bucket?: string): string 
   }
 }
 
-export function createTosClient(config: TosConfig) {
+export async function createTosClient(config: TosConfig) {
   if (!config.enabled) {
     throw new TosUploadError('TOS 配置未启用');
   }
@@ -70,6 +69,8 @@ export function createTosClient(config: TosConfig) {
 
   const normalizedEndpoint = normalizeTosEndpoint(config.endpoint, config.bucket);
 
+  // TOS SDK 体积大，只在真正上传时才动态加载，避免进首屏主包。
+  const { TosClient } = await import('@volcengine/tos-sdk');
   return new TosClient({
     accessKeyId: config.accessKeyId,
     accessKeySecret: config.accessKeySecret,
@@ -143,7 +144,7 @@ export async function uploadFileToTos(
       return result;
     }
 
-    const client = createTosClient(config);
+    const client = await createTosClient(config);
     const objectKey = buildTosObjectKey(config, file, options?.defaultPrefix || 'reference-videos');
 
     // Generate a presigned PUT URL using the SDK (correct slash handling in path)

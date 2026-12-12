@@ -383,7 +383,7 @@ app.whenReady().then(async () => {
         throw new Error('缺少上传文件名')
       }
 
-      const client = createTosClient(payload.config)
+      const client = await createTosClient(payload.config)
       const objectKey = buildTosObjectKey(payload.config, fileMeta, payload.defaultPrefix || 'reference-videos')
       const body = Buffer.from(payload.data)
 

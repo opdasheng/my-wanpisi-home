@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
+import { Suspense, lazy, type Dispatch, type SetStateAction } from 'react';
 
 import {
   GroupDetailWorkspace,
@@ -8,8 +8,8 @@ import {
   type WorkspaceThemeMode,
   type WorkspaceView,
 } from '../../../components/studio/WorkspaceViews.tsx';
-import { PortraitLibraryView } from '../../portraitLibrary/components/PortraitLibraryView.tsx';
-import { AssetLibraryWorkspace } from '../../assetLibrary/components/AssetLibraryWorkspace.tsx';
+const PortraitLibraryView = lazy(async () => ({ default: (await import('../../portraitLibrary/components/PortraitLibraryView.tsx')).PortraitLibraryView }));
+const AssetLibraryWorkspace = lazy(async () => ({ default: (await import('../../assetLibrary/components/AssetLibraryWorkspace.tsx')).AssetLibraryWorkspace }));
 import { ProjectCard } from '../../projects/components/ProjectCard.tsx';
 import { formatProjectCreatedAt, getProjectSummary } from '../../projects/utils/projectUi.ts';
 import type { AssetLibraryConfig } from '../../../services/assetLibrary.ts';
@@ -167,7 +167,17 @@ export function ProjectOverviewWorkspace({
   }
 
   if (view === 'portraitLibrary') {
-    return <PortraitLibraryView themeMode={themeMode} />;
+    return (
+      <Suspense
+        fallback={(
+          <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+            加载中…
+          </div>
+        )}
+      >
+        <PortraitLibraryView themeMode={themeMode} />
+      </Suspense>
+    );
   }
 
   return null;

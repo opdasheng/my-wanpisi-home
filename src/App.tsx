@@ -14,9 +14,9 @@ import {
 } from './services/mockApiConfig.ts';
 import { collectProjectGeneratedImageAssets, collectProjectGeneratedMediaAssets, getProjectGroupImageAssets, getProjectGroupSummary, normalizeProjectGroupName, type ProjectGroupImageAsset, type ProjectGroupMediaAsset, type ProjectGroupSummary } from './services/projectGroups.ts';
 import { applyStyleGuideToPrompt, buildStyleGuideText, findStylePresetById, getStylePresets, matchStylePreset } from './services/styleCatalog';
-import { FastFlowWorkspace } from './features/fastVideoFlow/components/FastFlowWorkspace.tsx';
-import { VideoEditWorkspace } from './features/videoEditing/components/VideoEditWorkspace.tsx';
-import { SeedanceCliQueueWorkspace } from './features/fastVideoFlow/components/SeedanceCliQueueWorkspace.tsx';
+const FastFlowWorkspace = lazy(async () => ({ default: (await import('./features/fastVideoFlow/components/FastFlowWorkspace.tsx')).FastFlowWorkspace }));
+const VideoEditWorkspace = lazy(async () => ({ default: (await import('./features/videoEditing/components/VideoEditWorkspace.tsx')).VideoEditWorkspace }));
+const SeedanceCliQueueWorkspace = lazy(async () => ({ default: (await import('./features/fastVideoFlow/components/SeedanceCliQueueWorkspace.tsx')).SeedanceCliQueueWorkspace }));
 import { createFastVideoFlowActions } from './features/fastVideoFlow/services/createFastVideoFlowActions.ts';
 import { useSeedanceRuntime } from './features/fastVideoFlow/hooks/useSeedanceRuntime.ts';
 import { useSeedanceCliQueue } from './features/fastVideoFlow/hooks/useSeedanceCliQueue.ts';
@@ -39,7 +39,7 @@ import { createEmptyProject, isProjectDetailView, isProjectEmpty } from './featu
 import { normalizeProjectRecord, toProjectListEntry, upsertProjectListEntry } from './features/projects/utils/projectRecords.ts';
 import { useAssetLibraryState } from './features/assetLibrary/hooks/useAssetLibraryState.ts';
 import { applyLibraryItemUrlToImageCreationRecord, applyLibraryItemUrlToProject, buildAssetLibraryStatusItems, countProjectMediaItems, type AssetLibraryStatusItem } from './features/assetLibrary/utils/assetLibraryItems.ts';
-import { ImageCreationWorkspace } from './features/imageCreation/components/ImageCreationWorkspace.tsx';
+const ImageCreationWorkspace = lazy(async () => ({ default: (await import('./features/imageCreation/components/ImageCreationWorkspace.tsx')).ImageCreationWorkspace }));
 import { useImageCreationRecords } from './features/imageCreation/hooks/useImageCreationRecords.ts';
 import { generateOpenAIImages } from './services/openaiImageService.ts';
 import { saveMediaToAssetLibrary } from './services/assetLibrary.ts';
@@ -52,13 +52,13 @@ import { useProjectDetailNavigation } from './features/app/hooks/useProjectDetai
 import { useThemeModeStorage } from './features/app/hooks/useThemeModeStorage.ts';
 import { resetPersistedAppStateStore } from './features/app/services/appStateStore.ts';
 import { StartupSplash } from './features/app/components/StartupSplash.tsx';
-import { CreativeFlowWorkspace } from './features/creativeFlow/components/CreativeFlowWorkspace.tsx';
+const CreativeFlowWorkspace = lazy(async () => ({ default: (await import('./features/creativeFlow/components/CreativeFlowWorkspace.tsx')).CreativeFlowWorkspace }));
 import { useAssetDetailActions } from './features/creativeFlow/hooks/useAssetDetailActions.ts';
 import { useCreativeStyleContext } from './features/creativeFlow/hooks/useCreativeStyleContext.ts';
 import { useCreativeFlowUiState } from './features/creativeFlow/hooks/useCreativeFlowUiState.ts';
 import { useCreativeVideoPolling } from './features/creativeFlow/hooks/useCreativeVideoPolling.ts';
-import { ApiConfigWorkspace } from './features/apiConfig/components/ApiConfigWorkspace.tsx';
-import { InfiniteCanvasWorkspace } from './features/infiniteCanvas/components/InfiniteCanvasWorkspace.tsx';
+const ApiConfigWorkspace = lazy(async () => ({ default: (await import('./features/apiConfig/components/ApiConfigWorkspace.tsx')).ApiConfigWorkspace }));
+const InfiniteCanvasWorkspace = lazy(async () => ({ default: (await import('./features/infiniteCanvas/components/InfiniteCanvasWorkspace.tsx')).InfiniteCanvasWorkspace }));
 
 const TutorialsWorkspace = lazy(() => import('./features/tutorials/components/TutorialsWorkspace.tsx'));
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
@@ -1612,7 +1612,15 @@ export default function App() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.18, ease: 'easeOut' }}
               >
-                {currentWorkspace}
+                <Suspense
+                  fallback={(
+                    <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+                      加载中…
+                    </div>
+                  )}
+                >
+                  {currentWorkspace}
+                </Suspense>
               </motion.div>
             </AnimatePresence>
           </div>
