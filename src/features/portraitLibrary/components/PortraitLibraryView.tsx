@@ -19,14 +19,19 @@ import {
   fetchPortraitLibraryConfig,
   fetchSeedreamGeneratedPortraitAssets,
   fetchVirtualPortraitLibraryAssets,
+  filterPublicPortraits,
   getPortraitLibraryRelativePath,
+  loadPublicPortraitCatalog,
   parseRealPortraitValidationCallback,
+  publicPortraitFilterOptions,
   saveSeedreamGeneratedPortraitAssets,
   saveRealPortraitLibraryAssets,
   saveVirtualPortraitLibraryAssets,
   SEEDREAM_GENERATED_PORTRAIT_MODEL,
   updatePortraitLibraryConfig,
   type PortraitLibraryConfig,
+  type PublicPortraitFilters,
+  type PublicPortraitItem,
   type RealPortraitLibraryAsset,
   type SeedreamGeneratedPortraitAsset,
   type VirtualPortraitLibraryAsset,
@@ -76,33 +81,9 @@ export type PortraitLibrarySelection = {
   submitMode: 'auto' | 'reference_image';
 };
 
-export type PortraitItem = {
-  AssetGroup: {
-    SID: string;
-    Title: string;
-    Description: string;
-    Metadata: {
-      Gender?: string;
-      Age?: number;
-      Country?: string;
-      Occupation?: string;
-    };
-    Content: {
-      Image: Array<{
-        AssetID?: string;
-        URL: string;
-      }>;
-    };
-    Score?: number;
-  };
-};
+export type PortraitItem = PublicPortraitItem;
 
-type FilterState = {
-  gender: string;
-  age: string;
-  country: string;
-  occupation: string;
-};
+type FilterState = PublicPortraitFilters;
 
 type BrowserPortraitFolderState = {
   folderName: string;
@@ -848,20 +829,8 @@ export function PortraitLibraryView({
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch('./portrait_lib_raw.json');
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const parsed = await res.json();
+        const uniqueItems = await loadPublicPortraitCatalog();
         if (isMounted) {
-          const items = parsed.items || [];
-          const uniqueItems: PortraitItem[] = [];
-          const seen = new Set<string>();
-          for (const item of items) {
-            const sid = item.AssetGroup?.SID;
-            if (sid && !seen.has(sid)) {
-              seen.add(sid);
-              uniqueItems.push(item);
-            }
-          }
           setData(uniqueItems);
         }
       } catch (loadError: any) {
@@ -955,60 +924,9 @@ export function PortraitLibraryView({
     });
   }, [browserFolderState.fileUrls]);
 
-  const filterOptions = useMemo(() => {
-    const genders = new Set<string>();
-    const countries = new Set<string>();
-    const occupations = new Set<string>();
+  const filterOptions = useMemo(() => publicPortraitFilterOptions(data), [data]);
 
-    data.forEach((item) => {
-      const meta = item.AssetGroup?.Metadata;
-      if (!meta) return;
-      if (meta.Gender) genders.add(meta.Gender);
-      if (meta.Country) countries.add(meta.Country);
-      if (meta.Occupation) occupations.add(meta.Occupation);
-    });
-
-    return {
-      genders: Array.from(genders).sort(),
-      countries: Array.from(countries).sort(),
-      occupations: Array.from(occupations).sort(),
-    };
-  }, [data]);
-
-  const filteredData = useMemo(() => {
-    return data.filter((item) => {
-      const meta = item.AssetGroup?.Metadata || {};
-
-      let passGender = true;
-      if (filters.gender !== 'all') {
-        const itemGender = meta.Gender || '';
-        passGender = itemGender.includes(filters.gender.replace('性', '')) || (filters.gender.includes('性') && itemGender === filters.gender.replace('性', ''));
-      }
-
-      let passAge = true;
-      if (filters.age !== 'all') {
-        const age = meta.Age;
-        if (age == null) {
-          passAge = false;
-        } else if (filters.age === '18-') {
-          passAge = age <= 18;
-        } else if (filters.age === '19-25') {
-          passAge = age >= 19 && age <= 25;
-        } else if (filters.age === '26-35') {
-          passAge = age >= 26 && age <= 35;
-        } else if (filters.age === '36-50') {
-          passAge = age >= 36 && age <= 50;
-        } else if (filters.age === '51+') {
-          passAge = age >= 51;
-        }
-      }
-
-      const passCountry = filters.country === 'all' || meta.Country === filters.country;
-      const passOccupation = filters.occupation === 'all' || meta.Occupation === filters.occupation;
-
-      return passGender && passAge && passCountry && passOccupation;
-    });
-  }, [data, filters]);
+  const filteredData = useMemo(() => filterPublicPortraits(data, filters), [data, filters]);
 
   const publicPortraitCount = filteredData.length;
   const realPortraitCount = realPortraitGroups.reduce((total, group) => total + group.assetCount, 0);

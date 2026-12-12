@@ -28,6 +28,8 @@ import { CanvasTools } from './CanvasTools.tsx';
 import { CanvasShortcutPanel } from './CanvasShortcutPanel.tsx';
 import { CanvasAddMenu } from './CanvasAddMenu.tsx';
 import { CanvasNodeCard } from './CanvasNodeCard.tsx';
+import { CanvasPortraitPicker } from './CanvasPortraitPicker.tsx';
+import type { PublicPortraitItem } from '../../../services/portraitLibrary.ts';
 import { useEditHistory } from '../editor/useEditHistory.ts';
 import { editorOwnsEvent, shortcutAction } from '../editor/shortcuts.ts';
 import { arrangeCanvasNodes } from '../utils/canvas.layout.ts';
@@ -545,6 +547,7 @@ export function InfiniteCanvasWorkspace({ project, setProject, apiSettings, asse
   const [importTargetNodeId, setImportTargetNodeId] = useState<string | null>(null);
   const [referenceTargetNodeId, setReferenceTargetNodeId] = useState<string | null>(null);
   const [isAssetPickerOpen, setIsAssetPickerOpen] = useState(false);
+  const [assetPickerSource, setAssetPickerSource] = useState<'library' | 'portrait'>('library');
   const [assetPickerKind, setAssetPickerKind] = useState<'all' | 'image' | 'video'>('all');
   const [assetPickerQuery, setAssetPickerQuery] = useState('');
   const [imagePromptPopover, setImagePromptPopover] = useState<{ node: CanvasNode; context: ReturnType<typeof getIncomingContext> } | null>(null);
@@ -553,6 +556,14 @@ export function InfiniteCanvasWorkspace({ project, setProject, apiSettings, asse
   const canvasRef = useRef<HTMLDivElement>(null);
   const selectedNode = flow.nodes.find((node) => node.id === selectedId) || null;
   const viewport = flow.viewport;
+  const assetPickerTargetType = importTargetNodeId
+    ? flow.nodes.find((node) => node.id === importTargetNodeId)?.type
+    : referenceTargetNodeId
+      ? flow.nodes.find((node) => node.id === referenceTargetNodeId)?.type
+      : null;
+  // 人像都是图片：给视频/音频节点导入素材时不开放人像页签。
+  const portraitPickerAllowed = !assetPickerTargetType || assetPickerTargetType === 'image';
+  const effectiveAssetPickerSource = portraitPickerAllowed ? assetPickerSource : 'library';
   const filteredAssetLibraryItems = useMemo(() => {
     const query = assetPickerQuery.trim().toLocaleLowerCase('zh-Hans-CN');
     const targetType = importTargetNodeId ? flow.nodes.find((node) => node.id === importTargetNodeId)?.type : referenceTargetNodeId && flow.nodes.find((node) => node.id === referenceTargetNodeId)?.type === 'image' ? 'image' : null;
@@ -931,6 +942,48 @@ export function InfiniteCanvasWorkspace({ project, setProject, apiSettings, asse
     setIsAssetPickerOpen(false);
   };
 
+  const importPortrait = (item: PublicPortraitItem, imageUrl: string) => {
+    if (!imageUrl) return;
+    const meta = item.AssetGroup?.Metadata || {};
+    const title = item.AssetGroup?.Title?.trim()
+      || [meta.Country, meta.Age != null ? `${meta.Age}岁` : '', meta.Gender, meta.Occupation].filter(Boolean).join(' ')
+      || '平台公开人像';
+    const content = item.AssetGroup?.Description?.trim() || '';
+    if (importTargetNodeId) {
+      const target = flow.nodes.find((candidate) => candidate.id === importTargetNodeId);
+      if (!target || target.type !== 'image') return;
+      updateNode(importTargetNodeId, (node) => ({
+        ...node,
+        mediaUrl: imageUrl,
+        mimeType: 'image/*',
+        title,
+        content: content || node.content,
+        status: 'idle',
+        error: '',
+        pendingTask: undefined, taskId: undefined,
+      }));
+      setSelectedId(importTargetNodeId);
+      setImportTargetNodeId(null);
+      setIsAssetPickerOpen(false);
+      return;
+    }
+    const rect = canvasRef.current?.getBoundingClientRect();
+    const node = makeNode(
+      'image',
+      ((rect?.width || 600) / 2 - viewport.x) / viewport.zoom - NODE_META.image.width / 2,
+      ((rect?.height || 500) / 2 - viewport.y) / viewport.zoom - NODE_META.image.height / 2,
+    );
+    node.mediaUrl = imageUrl;
+    node.mimeType = 'image/*';
+    node.title = title;
+    node.content = content;
+    updateFlow((current) => ({ ...current, nodes: [...current.nodes, { ...node, ...findNonOverlappingPosition(node, node, current.nodes) }], edges: referenceTargetNodeId && current.nodes.some((candidate) => candidate.id === referenceTargetNodeId) ? [...current.edges, { id: crypto.randomUUID(), source: node.id, target: referenceTargetNodeId }] : current.edges }));
+    revealNodeRef.current = node.id;
+    setSelectedId(node.id);
+    setReferenceTargetNodeId(null);
+    setIsAssetPickerOpen(false);
+  };
+
   const handleFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]; event.target.value = '';
     if (!file) return;
@@ -1269,7 +1322,9 @@ export function InfiniteCanvasWorkspace({ project, setProject, apiSettings, asse
               <div>
                 <div className="studio-eyebrow">Asset Library</div>
                 <h3 className="mt-2 text-xl font-semibold text-[var(--studio-text)]">导入素材到画布</h3>
-                <p className="mt-2 text-sm text-[var(--studio-muted)]">从 Tapdance 素材库选择图片或视频，也可以从本地上传媒体文件。</p>
+                <p className="mt-2 text-sm text-[var(--studio-muted)]">{effectiveAssetPickerSource === 'portrait'
+                  ? '从人像素材库选择平台公开人像，加入画布作为可连接的参考节点。'
+                  : '从 Tapdance 素材库选择图片或视频，也可以从本地上传媒体文件。'}</p>
               </div>
               <button type="button" onClick={() => { setIsAssetPickerOpen(false); setImportTargetNodeId(null); setReferenceTargetNodeId(null); }} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--studio-border)] text-[var(--studio-dim)] hover:text-[var(--studio-text)]" aria-label="关闭素材选择">
                 <X className="h-4 w-4" />
@@ -1277,17 +1332,27 @@ export function InfiniteCanvasWorkspace({ project, setProject, apiSettings, asse
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <label className="flex min-w-[16rem] flex-1 items-center gap-2 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] px-3 py-2">
-                <Search className="h-4 w-4 text-[var(--studio-dim)]" />
-                <input value={assetPickerQuery} onChange={(event) => setAssetPickerQuery(event.target.value)} placeholder="搜索素材、项目或分组" className="min-w-0 flex-1 bg-transparent text-sm text-[var(--studio-text)] outline-none placeholder:text-[var(--studio-dim)]" />
-              </label>
-              <div className="studio-segmented">
-                {(['all', 'image', 'video'] as const).map((kind) => (
-                  <button key={kind} type="button" onClick={() => setAssetPickerKind(kind)} className={`studio-segmented-button ${assetPickerKind === kind ? 'active' : ''}`}>
-                    {kind === 'all' ? '全部' : kind === 'image' ? '图片' : '视频'}
-                  </button>
-                ))}
+              <div className="studio-segmented" role="tablist" aria-label="素材来源">
+                <button type="button" role="tab" aria-selected={effectiveAssetPickerSource === 'library'} onClick={() => setAssetPickerSource('library')} className={`studio-segmented-button ${effectiveAssetPickerSource === 'library' ? 'active' : ''}`}>我的素材</button>
+                {portraitPickerAllowed && (
+                  <button type="button" role="tab" aria-selected={effectiveAssetPickerSource === 'portrait'} onClick={() => setAssetPickerSource('portrait')} className={`studio-segmented-button ${effectiveAssetPickerSource === 'portrait' ? 'active' : ''}`}>人像素材库</button>
+                )}
               </div>
+              {effectiveAssetPickerSource === 'library' && (
+                <>
+                  <label className="flex min-w-[16rem] flex-1 items-center gap-2 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] px-3 py-2">
+                    <Search className="h-4 w-4 text-[var(--studio-dim)]" />
+                    <input value={assetPickerQuery} onChange={(event) => setAssetPickerQuery(event.target.value)} placeholder="搜索素材、项目或分组" className="min-w-0 flex-1 bg-transparent text-sm text-[var(--studio-text)] outline-none placeholder:text-[var(--studio-dim)]" />
+                  </label>
+                  <div className="studio-segmented">
+                    {(['all', 'image', 'video'] as const).map((kind) => (
+                      <button key={kind} type="button" onClick={() => setAssetPickerKind(kind)} className={`studio-segmented-button ${assetPickerKind === kind ? 'active' : ''}`}>
+                        {kind === 'all' ? '全部' : kind === 'image' ? '图片' : '视频'}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               <button type="button" onClick={() => fileInputRef.current?.click()} className="studio-button studio-button-secondary px-3 py-2 text-xs">
                 <Upload className="h-3.5 w-3.5" />本地上传
               </button>
@@ -1295,7 +1360,9 @@ export function InfiniteCanvasWorkspace({ project, setProject, apiSettings, asse
           </div>
 
           <div className="flex-1 overflow-y-auto px-5 py-5">
-            {filteredAssetLibraryItems.length > 0 ? (
+            {effectiveAssetPickerSource === 'portrait' ? (
+              <CanvasPortraitPicker onSelect={importPortrait} />
+            ) : filteredAssetLibraryItems.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredAssetLibraryItems.map((item) => (
                   <button key={item.id} type="button" onClick={() => importLibraryAsset(item)} className="group overflow-hidden rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-left transition-all hover:-translate-y-0.5 hover:border-[var(--studio-accent-cyan-border)]">
