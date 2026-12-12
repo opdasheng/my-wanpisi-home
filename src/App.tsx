@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import packageMetadata from '../package.json';
 import { Brief, Asset, Shot, Project, ProjectType, ModelSourceId, PromptLanguage, AspectRatio, type MockApiScenario } from './types';
 import type { SeedanceDraft, SeedanceOverlayTemplateId } from './features/seedance/types.ts';
@@ -59,6 +59,8 @@ import { useCreativeFlowUiState } from './features/creativeFlow/hooks/useCreativ
 import { useCreativeVideoPolling } from './features/creativeFlow/hooks/useCreativeVideoPolling.ts';
 import { ApiConfigWorkspace } from './features/apiConfig/components/ApiConfigWorkspace.tsx';
 import { InfiniteCanvasWorkspace } from './features/infiniteCanvas/components/InfiniteCanvasWorkspace.tsx';
+
+const TutorialsWorkspace = lazy(() => import('./features/tutorials/components/TutorialsWorkspace.tsx'));
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
 import { ImagePreviewModal } from './components/modals/ImagePreviewModal.tsx';
 import { SeedanceErrorModal, type SeedanceErrorModalAction, type SeedanceErrorModalPayload, type SeedanceErrorModalState } from './components/modals/SeedanceErrorModal.tsx';
@@ -975,7 +977,7 @@ export default function App() {
     }
   };
 
-  const handleNavigatePrimaryView = (targetView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue') => {
+  const handleNavigatePrimaryView = (targetView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue' | 'tutorials') => {
     setSelectedGroupId(null);
 
     if (targetView === 'home') {
@@ -1295,6 +1297,18 @@ export default function App() {
           themeMode={themeMode}
           useMockMode={useMockMode || apiSettings.mockApi.enabled}
         />
+      )
+    : view === 'tutorials'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              教程加载中…
+            </div>
+          )}
+        >
+          <TutorialsWorkspace onBack={() => setView('home')} />
+        </Suspense>
       )
     : view === 'imageCreation'
       ? (

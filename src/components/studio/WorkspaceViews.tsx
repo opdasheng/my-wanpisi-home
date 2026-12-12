@@ -53,7 +53,8 @@ export type WorkspaceView =
   | 'fastDirector'
   | 'fastVideo'
   | 'videoEdit'
-  | 'infiniteCanvas';
+  | 'infiniteCanvas'
+  | 'tutorials';
 
 export type WorkspaceThemeMode = 'light' | 'dark';
 export type WorkspaceHomeViewMode = 'projects' | 'groups';
@@ -280,6 +281,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-indigo',
         badgeLabel: 'Config',
       };
+    case 'tutorials':
+      return {
+        eyebrow: 'OneFlow Guide',
+        title: '使用教程',
+        description: '自有教程与作品展示，从快速上手到画布编排',
+        icon: BookOpen,
+        chipClassName: 'studio-accent-chip-emerald',
+        badgeLabel: 'Guide',
+      };
     default: {
       const workspaceProjectType = getWorkspaceProjectType(project.projectType);
       const projectMeta = PROJECT_META[workspaceProjectType];
@@ -323,7 +333,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue') => void;
+  onNavigate: (view: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -357,15 +367,15 @@ export function StudioSidebar({
   onThemeModeChange,
   onOpenApiConfig,
 }: StudioSidebarProps) {
-  const handleOpenTutorial = async () => {
-    await openExternalUrl('https://tapdance.cc/docs');
+  const handleOpenTutorial = () => {
+    onNavigate('tutorials');
   };
 
   const handleOpenFramePrice = async () => {
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
 
-  const activePrimaryView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue' =
+  const activePrimaryView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue' | 'tutorials' =
     view === 'imageCreation'
       ? 'imageCreation'
       : view === 'assetLibrary'
@@ -374,7 +384,9 @@ export function StudioSidebar({
         ? 'portraitLibrary'
         : view === 'cliQueue'
           ? 'cliQueue'
-          : 'home';
+          : view === 'tutorials'
+            ? 'tutorials'
+            : 'home';
   const primaryNavItems: Array<{
     view: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue';
     label: string;
@@ -547,12 +559,22 @@ export function StudioSidebar({
             <ArrowUpRight className="h-4 w-4 text-[var(--studio-dim)]" />
           </button>
 
-          <button type="button" onClick={handleOpenTutorial} className="studio-button studio-button-secondary w-full justify-between">
+          <button
+            type="button"
+            onClick={handleOpenTutorial}
+            aria-current={view === 'tutorials' ? 'page' : undefined}
+            className={cx(
+              'studio-button studio-button-secondary w-full justify-between',
+              view === 'tutorials' && 'border-cyan-300/24 bg-cyan-400/10 text-[var(--studio-text)]',
+            )}
+          >
             <span className="flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-[var(--studio-dim)]" />
               使用教程
             </span>
-            <ArrowUpRight className="h-4 w-4 text-[var(--studio-dim)]" />
+            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-dim)]">
+              本站
+            </span>
           </button>
           <details>
             <summary className="cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold text-[var(--studio-text)]">开源视频工具</summary>

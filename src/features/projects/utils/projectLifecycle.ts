@@ -53,6 +53,7 @@ export function isProjectDetailView(view: WorkspaceView) {
     && view !== 'portraitLibrary'
     && view !== 'cliQueue'
     && view !== 'groupDetail'
+    && view !== 'tutorials'
     && view !== 'apiConfig';
 }
 
