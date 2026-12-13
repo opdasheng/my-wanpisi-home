@@ -21,6 +21,13 @@ const EXIT_ANIMATION_MS = 950;
 
 export function StartupSplash({ onEnter }: StartupSplashProps) {
   const [isVideoReady, setIsVideoReady] = useState(false);
+  // Narrow screens never mount the <video>: in iOS in-app browsers
+  // (WKWebView) this full-screen absolute video with an opacity transition
+  // composites as pure black once onPlaying fires, covering the poster
+  // underneath for the whole splash. A static poster hero is fine on
+  // phones and saves the 1.48MB video download. Default false so the
+  // poster paints first and the video only mounts on confirmed wide screens.
+  const [showVideo, setShowVideo] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [titleCharCount, setTitleCharCount] = useState(0);
   const [showTitleCompanions, setShowTitleCompanions] = useState(false);
@@ -59,7 +66,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
 
   const ambientGlowStyle: CSSProperties = {
     backgroundImage:
-      'linear-gradient(180deg, rgba(10, 10, 10, 0.22) 0%, rgba(10, 10, 10, 0.28) 54%, rgba(10, 10, 10, 0.62) 100%)',
+      'linear-gradient(180deg, rgba(10, 10, 10, 0.35) 0%, rgba(10, 10, 10, 0) 28%, rgba(10, 10, 10, 0) 55%, rgba(10, 10, 10, 0.66) 100%)',
   };
 
   const buttonStyle: CSSProperties = {
@@ -112,6 +119,14 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
   }, []);
 
   useEffect(() => {
+    const query = window.matchMedia('(min-width: 768px)');
+    const update = () => setShowVideo(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
     const video = videoRef.current;
     if (!video) {
       return;
@@ -119,7 +134,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
 
     video.muted = isMuted;
     video.volume = isMuted ? 0 : 1;
-  }, [isMuted]);
+  }, [isMuted, showVideo]);
 
   const handleToggleMuted = async () => {
     if (isExiting) {
@@ -156,34 +171,46 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
 
   return (
     <div className="fixed inset-0 z-50 min-h-screen overflow-hidden bg-[#0a0a0a] text-[#f7f8f8]" style={splashStyle}>
-      <div className="absolute inset-0 bg-[#0a0a0a]" />
-      {/* Poster as a background layer, visible by default with no JS/opacity
-          gate. Background layers composite reliably in iOS in-app browsers
-          where a plain <img> under overlay layers rendered pure black.
-          The 86KB poster is preloaded in index.html, so this paints first. */}
-      <div
+      {/* Poster: plain <img>, visible by default, no animation/blend/mask.
+          Explicit z-order: poster z-0, video z-[1], shade z-[2],
+          top bar and text z-10. Nothing opaque sits above the poster
+          except the shade gradient, which is transparent through the
+          middle where the dancer is. The 86KB poster is preloaded in
+          index.html, so this paints first. */}
+      <img
+        src="/assets/hero-poster.jpg"
+        alt=""
         aria-hidden="true"
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/assets/hero-poster.jpg')" }}
+        fetchPriority="high"
+        className="absolute inset-0 z-0 h-full w-full object-cover"
       />
-      <video
-        ref={videoRef}
-        className={`pointer-events-none absolute inset-0 h-full w-full bg-transparent object-cover transition-opacity duration-700 ${isVideoReady ? 'opacity-100' : 'opacity-0'}`}
-        src="/assets/temp.mp4"
-        poster="/assets/hero-poster.jpg"
-        autoPlay
-        loop
-        muted={isMuted}
-        playsInline
-        preload="auto"
-        onPlaying={() => setIsVideoReady(true)}
-        onError={() => setIsVideoReady(false)}
-        aria-hidden="true"
-      />
-      <div className="absolute inset-0" style={ambientGlowStyle} />
+      {showVideo ? (
+        <video
+          ref={videoRef}
+          className={`pointer-events-none absolute inset-0 z-[1] h-full w-full bg-transparent object-cover transition-opacity duration-700 ${isVideoReady ? 'opacity-100' : 'opacity-0'}`}
+          src="/assets/temp.mp4"
+          autoPlay
+          loop
+          muted={isMuted}
+          playsInline
+          preload="auto"
+          onTimeUpdate={(event) => {
+            // Fade in only once playback time has actually advanced past
+            // the first frames, so a black first frame never covers the
+            // poster.
+            if (event.currentTarget.currentTime > 0.25) {
+              setIsVideoReady(true);
+            }
+          }}
+          onError={() => setIsVideoReady(false)}
+          aria-hidden="true"
+        />
+      ) : null}
+      <div className="pointer-events-none absolute inset-0 z-[2]" style={ambientGlowStyle} />
 
       <div className="absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between border-b border-white/[0.08] px-6 sm:px-10">
         <div className="text-sm font-semibold tracking-[0.08em] text-[#f7f8f8]">OneFlow</div>
+        {showVideo ? (
         <button
           type="button"
           onClick={() => void handleToggleMuted()}
@@ -195,9 +222,10 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
           {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           <span>{isMuted ? '声音关闭' : '声音开启'}</span>
         </button>
+        ) : null}
       </div>
 
-      <div className="relative flex min-h-screen justify-center px-6 sm:px-10">
+      <div className="relative z-10 flex min-h-screen justify-center px-6 sm:px-10">
         <div
           ref={interactionRef}
           className="flex min-h-screen w-full max-w-4xl flex-col"
