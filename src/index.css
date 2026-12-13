@@ -532,11 +532,12 @@ body {
   overflow-y: auto;
   border: 1px solid var(--studio-border-strong);
   border-radius: 1rem;
-  background: var(--studio-surface-contrast);
+  background: #101012;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
 }
 
 .theme-light .studio-modal-panel {
+  background: #fffcf7;
   box-shadow: 0 32px 88px rgba(129, 138, 153, 0.24);
 }
 

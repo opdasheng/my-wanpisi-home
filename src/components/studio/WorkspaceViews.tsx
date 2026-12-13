@@ -1009,9 +1009,6 @@ export function HomeWorkspace({
   const selectedExistingGroup = createProjectDraft
     ? projectGroups.find((group) => group.id === createProjectDraft.existingGroupId) || projectGroups[0] || null
     : null;
-  const modalGlowClass = themeMode === 'light'
-    ? 'bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.12),transparent_58%)]'
-    : 'bg-[radial-gradient(circle_at_top_left,rgba(96,165,250,0.18),transparent_58%)]';
   const optionIconClass = themeMode === 'light'
     ? 'border-[rgba(110,124,145,0.16)] bg-white text-[var(--studio-text)] shadow-[0_10px_24px_rgba(148,163,184,0.14)]'
     : 'border-white/10 bg-white/8 text-[var(--studio-text)]';
@@ -1142,7 +1139,6 @@ export function HomeWorkspace({
       >
         {createProjectDraft && createProjectMeta && CreateProjectIcon ? (
           <div className="relative">
-            <div className={cx('pointer-events-none absolute inset-x-0 top-0 h-44', modalGlowClass)} />
             <div className="relative p-6 md:p-8">
               <div className="flex items-start justify-between gap-5">
                 <div className="max-w-xl">

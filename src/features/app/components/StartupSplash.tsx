@@ -58,7 +58,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
 
   const ambientGlowStyle: CSSProperties = {
     backgroundImage:
-      'linear-gradient(180deg, rgba(10, 10, 10, 0.32) 0%, rgba(10, 10, 10, 0.48) 54%, rgba(10, 10, 10, 0.82) 100%)',
+      'linear-gradient(180deg, rgba(10, 10, 10, 0.22) 0%, rgba(10, 10, 10, 0.28) 54%, rgba(10, 10, 10, 0.62) 100%)',
   };
 
   const buttonStyle: CSSProperties = {
@@ -154,7 +154,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
         onError={(event) => {
           event.currentTarget.style.display = 'none';
         }}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover object-center"
       />
       <video
         ref={videoRef}
@@ -166,7 +166,8 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
         muted={isMuted}
         playsInline
         preload="auto"
-        onLoadedData={() => setIsVideoReady(true)}
+        onPlaying={() => setIsVideoReady(true)}
+        onError={() => setIsVideoReady(false)}
         aria-hidden="true"
       />
       <div className="absolute inset-0" style={ambientGlowStyle} />
