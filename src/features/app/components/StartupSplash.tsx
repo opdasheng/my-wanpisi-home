@@ -5,7 +5,6 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { motion } from 'motion/react';
 import { Volume2, VolumeX } from 'lucide-react';
 
 type StartupSplashProps = {
@@ -58,22 +57,14 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
   const pointerY = pointerGlow.y;
 
   const ambientGlowStyle: CSSProperties = {
-    backgroundImage: [
-      `radial-gradient(circle at ${pointerX}% ${Math.max(pointerY - 18, 0)}%, rgba(34, 211, 238, ${pointerGlow.active ? 0.24 : 0.16}), transparent 24%)`,
-      `radial-gradient(circle at ${100 - pointerX}% ${Math.min(pointerY + 26, 100)}%, rgba(244, 114, 182, ${pointerGlow.active ? 0.18 : 0.12}), transparent 28%)`,
-      'linear-gradient(180deg, rgba(2, 6, 23, 0.34) 0%, rgba(2, 6, 23, 0.52) 54%, rgba(2, 6, 23, 0.84) 100%)',
-    ].join(','),
+    backgroundImage:
+      'linear-gradient(180deg, rgba(10, 10, 10, 0.32) 0%, rgba(10, 10, 10, 0.48) 54%, rgba(10, 10, 10, 0.82) 100%)',
   };
 
   const buttonStyle: CSSProperties = {
-    backgroundImage: [
-      `radial-gradient(circle at ${pointerX}% ${pointerY}%, rgba(255, 255, 255, 0.42), transparent 34%)`,
-      'linear-gradient(135deg, rgba(103, 232, 249, 0.96) 0%, rgba(34, 211, 238, 0.9) 32%, rgba(96, 165, 250, 0.9) 66%, rgba(244, 114, 182, 0.84) 100%)',
-    ].join(','),
-    boxShadow: pointerGlow.active
-      ? 'inset 0 1px 0 rgba(255,255,255,0.42), inset 0 0 0 1px rgba(255,255,255,0.16), 0 28px 90px rgba(14, 165, 233, 0.36), 0 10px 30px rgba(15, 23, 42, 0.4)'
-      : 'inset 0 1px 0 rgba(255,255,255,0.3), inset 0 0 0 1px rgba(255,255,255,0.12), 0 22px 72px rgba(15, 23, 42, 0.52)',
-    transform: `translate3d(${(pointerX - 50) * 0.035}px, ${(pointerY - 50) * 0.035}px, 0)`,
+    backgroundColor: '#f7f8f8',
+    boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.18)',
+    transform: `translate3d(${(pointerX - 50) * 0.02}px, ${(pointerY - 50) * 0.02}px, 0)`,
   };
   const titleText = STARTUP_TITLE.slice(0, titleCharCount);
   const hasFinishedTitle = titleCharCount >= STARTUP_TITLE.length;
@@ -153,8 +144,8 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 min-h-screen overflow-hidden bg-[#040816] text-white" style={splashStyle}>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.2),transparent_30%),linear-gradient(180deg,#040816_0%,#02050f_100%)]" />
+    <div className="fixed inset-0 z-50 min-h-screen overflow-hidden bg-[#0a0a0a] text-[#f7f8f8]" style={splashStyle}>
+      <div className="absolute inset-0 bg-[#0a0a0a]" />
       <img
         src="./assets/hero-poster.jpg"
         alt=""
@@ -179,31 +170,14 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
         aria-hidden="true"
       />
       <div className="absolute inset-0" style={ambientGlowStyle} />
-      <motion.div
-        className="absolute left-[10%] top-[12%] h-56 w-56 rounded-full bg-cyan-300/16 blur-3xl"
-        animate={{ x: [0, 36, -12, 0], y: [0, -18, 22, 0], scale: [1, 1.12, 0.96, 1] }}
-        transition={{ duration: 18, ease: 'easeInOut', repeat: Infinity }}
-        aria-hidden="true"
-      />
-      <motion.div
-        className="absolute right-[8%] top-[18%] h-64 w-64 rounded-full bg-fuchsia-400/12 blur-3xl"
-        animate={{ x: [0, -32, 14, 0], y: [0, 24, -16, 0], scale: [0.96, 1.08, 1, 0.96] }}
-        transition={{ duration: 20, ease: 'easeInOut', repeat: Infinity }}
-        aria-hidden="true"
-      />
-      <motion.div
-        className="absolute bottom-[18%] left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-400/12 blur-3xl"
-        animate={{ y: [0, -24, 0], scale: [1, 1.08, 1] }}
-        transition={{ duration: 14, ease: 'easeInOut', repeat: Infinity }}
-        aria-hidden="true"
-      />
 
-      <div className="absolute right-6 top-6 z-10 sm:right-10 sm:top-8">
+      <div className="absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between border-b border-white/[0.08] px-6 sm:px-10">
+        <div className="text-sm font-semibold tracking-[0.08em] text-[#f7f8f8]">OneFlow</div>
         <button
           type="button"
           onClick={() => void handleToggleMuted()}
           disabled={isExiting}
-          className="inline-flex items-center gap-3 rounded-full border border-white/14 bg-white/10 px-4 py-2.5 text-sm font-medium text-white/88 shadow-[0_18px_50px_rgba(2,6,23,0.28)] backdrop-blur-xl transition duration-300 hover:bg-white/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+          className="inline-flex h-8 items-center gap-2 rounded-full border border-[#26272b] bg-[#17181a]/80 px-3.5 text-[13px] font-medium text-[#e6e7e9] transition duration-200 ease-out hover:bg-[#1f2023] hover:text-[#f7f8f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           aria-pressed={!isMuted}
           aria-label={isMuted ? '开启视频声音' : '关闭视频声音'}
         >
@@ -220,7 +194,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
           onPointerLeave={handlePointerLeave}
         >
           <div className="mt-[12vh] text-center sm:mt-[13vh] lg:mt-[11vh]">
-            <div className={`text-[0.72rem] font-medium uppercase tracking-[0.48em] text-white/54 transition-all duration-700 sm:text-[0.82rem] ${showTitleCompanions ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}>
+            <div className={`text-[0.72rem] font-medium uppercase tracking-[0.32em] text-[#8a8f98] transition-all duration-700 sm:text-[0.82rem] ${showTitleCompanions ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}>
               Dance with your imagination
             </div>
             <h1
@@ -233,27 +207,27 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
                 className={`ml-2 inline-block h-[0.76em] w-[0.045em] translate-y-[0.08em] bg-white/80 transition-opacity duration-300 ${hasFinishedTitle ? 'opacity-0' : 'opacity-100 animate-pulse'}`}
               />
             </h1>
-            <div className={`mt-5 text-sm font-medium tracking-[0.18em] text-white/68 transition-all duration-700 sm:text-lg ${showTitleCompanions ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
-              集成 Seedance 2.0 的 AI 导演工作台
+            <div className={`mt-6 transition-all duration-700 ${showTitleCompanions ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
+              <div className="text-xl font-semibold tracking-[-0.01em] sm:text-2xl">
+                <span className="text-[#f7f8f8]">从一个想法，</span>
+                <span className="text-[#8a8f98]">跳到一支成片</span>
+              </div>
+              <div className="mt-3 text-sm font-normal tracking-[0.08em] text-[#8a8f98]">
+                集成 Seedance 2.0 的 AI 导演工作台
+              </div>
             </div>
           </div>
 
-          <div className={`mb-[10vh] mt-auto transition-all duration-700 ease-out ${showEnterButton ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-20 opacity-0'}`}>
+          <div className={`mb-[12vh] mt-auto flex justify-center transition-all duration-700 ease-out ${showEnterButton ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'}`}>
             <button
               type="button"
               onClick={handleEnterClick}
               disabled={!showEnterButton || isExiting}
               style={buttonStyle}
-              className="group relative w-full appearance-none overflow-hidden rounded-[2rem] px-8 py-5 text-lg font-semibold tracking-[0.08em] text-slate-950 transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:px-10 sm:py-6 sm:text-xl"
+              className="group relative inline-flex h-9 appearance-none items-center justify-center overflow-hidden rounded-full px-5 text-sm font-medium text-[#0a0a0a] transition duration-200 ease-out hover:bg-[#e6e7e9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               aria-label="进入 OneFlow"
             >
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 rounded-[inherit] bg-[linear-gradient(180deg,rgba(255,255,255,0.26)_0%,rgba(255,255,255,0.12)_14%,rgba(255,255,255,0)_34%)] opacity-80"
-              />
-              <span className="relative block drop-shadow-[0_1px_0_rgba(255,255,255,0.25)]">
-                开始创作
-              </span>
+              <span className="relative block">开始创作</span>
             </button>
           </div>
         </div>
