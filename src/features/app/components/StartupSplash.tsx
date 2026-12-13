@@ -39,6 +39,13 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const interactionRef = useRef<HTMLDivElement | null>(null);
   const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Browsers forbid autoplay with sound, so the hero starts muted. The
+  // first tap anywhere on the splash auto-unmutes (a user gesture, so iOS
+  // honours it) — but only once, and never again after the user has
+  // toggled sound manually: if they mute via the button, later taps on
+  // the page must not turn sound back on behind their back.
+  const hasAutoUnmutedRef = useRef(false);
+  const hasManualSoundToggleRef = useRef(false);
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const bounds = interactionRef.current?.getBoundingClientRect();
@@ -116,6 +123,13 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
       if (exitTimerRef.current) {
         clearTimeout(exitTimerRef.current);
       }
+      // Never leave sound playing after the splash unmounts.
+      const video = videoRef.current;
+      if (video) {
+        video.muted = true;
+        video.volume = 0;
+        video.pause();
+      }
     };
   }, []);
 
@@ -183,6 +197,8 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
     if (isExiting) {
       return;
     }
+    // Any manual toggle wins over auto-unmute for the rest of the splash.
+    hasManualSoundToggleRef.current = true;
 
     const nextMuted = !isMuted;
     // Set the element's muted state synchronously inside the tap handler:
@@ -206,6 +222,48 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
     }
   };
 
+  // First tap anywhere on the splash turns sound on. Runs on pointerdown
+  // (bubbling to the root; the decorative layers are pointer-events-none,
+  // so taps land on the root/poster and bubble here). Exceptions:
+  // - Taps on the sound button itself are left to the button's own toggle
+  //   (pointerdown fires before click; handling both would double-toggle
+  //   back to muted). The button marks the interaction manual.
+  // - Taps on 开始创作 skip auto-unmute so there is no sound blip before
+  //   the exit animation mutes everything.
+  // Failure (play() refused, video not ready) reverts to muted and clears
+  // the auto flag so the next tap can try again — never fake "sound on".
+  const handleSplashPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (
+      isExiting ||
+      !isMuted ||
+      hasAutoUnmutedRef.current ||
+      hasManualSoundToggleRef.current
+    ) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('[data-sound-toggle], [data-enter-button]')) {
+      return;
+    }
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+
+    hasAutoUnmutedRef.current = true;
+    // Synchronous inside the gesture, same as the button: iOS only
+    // honours unmuting from a direct user interaction.
+    video.muted = false;
+    video.volume = 1;
+    setIsMuted(false);
+    void video.play().catch(() => {
+      video.muted = true;
+      video.volume = 0;
+      setIsMuted(true);
+      hasAutoUnmutedRef.current = false;
+    });
+  };
+
   const handleEnterClick = () => {
     if (!showEnterButton || isExiting) {
       return;
@@ -213,6 +271,13 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
 
     setIsExiting(true);
     setIsMuted(true);
+    // Mute synchronously too, so no sound leaks into/after the exit
+    // animation even if the tap that entered also unmuted.
+    const video = videoRef.current;
+    if (video) {
+      video.muted = true;
+      video.volume = 0;
+    }
     // Phase 2 of the exit clip: shrink on the next frame so the transition runs.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => setExitShrink(true));
@@ -226,6 +291,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
     <div
       className="fixed inset-0 z-50 min-h-screen overflow-hidden bg-[#0a0a0a] text-[#f7f8f8]"
       style={splashStyle}
+      onPointerDown={handleSplashPointerDown}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
@@ -281,6 +347,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
         <div className="text-sm font-semibold tracking-[0.08em] text-[#f7f8f8]">OneFlow</div>
         <button
           type="button"
+          data-sound-toggle="true"
           onClick={() => void handleToggleMuted()}
           disabled={isExiting}
           className="pointer-events-auto relative inline-flex h-10 min-h-[40px] items-center gap-2 rounded-full border border-[#26272b] bg-[#17181a]/80 px-4 text-[13px] font-medium text-[#e6e7e9] transition duration-200 ease-out hover:bg-[#1f2023] hover:text-[#f7f8f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:bg-[#26272b]"
@@ -328,6 +395,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
           <div className={`mb-[12vh] mt-auto flex justify-center transition-all duration-700 ease-out ${showEnterButton ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'}`}>
             <button
               type="button"
+              data-enter-button="true"
               onClick={handleEnterClick}
               disabled={!showEnterButton || isExiting}
               style={buttonStyle}
