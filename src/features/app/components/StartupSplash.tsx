@@ -21,13 +21,14 @@ const EXIT_ANIMATION_MS = 950;
 
 export function StartupSplash({ onEnter }: StartupSplashProps) {
   const [isVideoReady, setIsVideoReady] = useState(false);
-  // Narrow screens never mount the <video>: in iOS in-app browsers
-  // (WKWebView) this full-screen absolute video with an opacity transition
-  // composites as pure black once onPlaying fires, covering the poster
-  // underneath for the whole splash. A static poster hero is fine on
-  // phones and saves the 1.48MB video download. Default false so the
-  // poster paints first and the video only mounts on confirmed wide screens.
-  const [showVideo, setShowVideo] = useState(false);
+  // The video mounts on every screen size now, phones included. The poster
+  // <img> underneath is always visible, and the video layer starts at
+  // opacity-0: it only fades in after playback has provably advanced
+  // (currentTime > 0.25s, readyState >= 3, and a presented frame via
+  // requestVideoFrameCallback when available). In iOS in-app browsers this
+  // full-screen video previously composited as pure black and covered the
+  // poster; with the strict gate, a black/stalled/errored video simply
+  // stays transparent and the poster keeps showing — never a black hero.
   const [isMuted, setIsMuted] = useState(true);
   const [titleCharCount, setTitleCharCount] = useState(0);
   const [showTitleCompanions, setShowTitleCompanions] = useState(false);
@@ -119,14 +120,6 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
   }, []);
 
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 768px)');
-    const update = () => setShowVideo(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
     const video = videoRef.current;
     if (!video) {
       return;
@@ -134,7 +127,57 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
 
     video.muted = isMuted;
     video.volume = isMuted ? 0 : 1;
-  }, [isMuted, showVideo]);
+  }, [isMuted]);
+
+  // Strict fade-in gate + autoplay nudge. requestVideoFrameCallback (where
+  // supported) confirms a frame was actually presented; the timeupdate
+  // handler below is the fallback gate. Either way the video stays
+  // transparent until currentTime has advanced past 0.25s with enough data
+  // buffered (readyState >= 3), so a black first frame can never cover the
+  // poster. If autoplay is refused or the video errors/stalls, nothing
+  // fades in and the poster remains the hero.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+
+    video.muted = true;
+    void video.play().catch(() => {
+      // Autoplay refused: keep the poster, no black layer.
+    });
+
+    type VideoFrameCallback = (
+      now: number,
+      metadata: { mediaTime: number },
+    ) => void;
+    const rvfcVideo = video as HTMLVideoElement & {
+      requestVideoFrameCallback?: (callback: VideoFrameCallback) => number;
+      cancelVideoFrameCallback?: (handle: number) => void;
+    };
+    if (typeof rvfcVideo.requestVideoFrameCallback !== 'function') {
+      return;
+    }
+
+    let handle = 0;
+    let cancelled = false;
+    const onFrame: VideoFrameCallback = (_now, metadata) => {
+      if (cancelled) {
+        return;
+      }
+      if (metadata.mediaTime > 0.25 && video.readyState >= 3) {
+        setIsVideoReady(true);
+        return;
+      }
+      handle = rvfcVideo.requestVideoFrameCallback?.(onFrame) ?? 0;
+    };
+    handle = rvfcVideo.requestVideoFrameCallback(onFrame);
+
+    return () => {
+      cancelled = true;
+      rvfcVideo.cancelVideoFrameCallback?.(handle);
+    };
+  }, []);
 
   const handleToggleMuted = async () => {
     if (isExiting) {
@@ -184,33 +227,39 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
         fetchPriority="high"
         className="absolute inset-0 z-0 h-full w-full object-cover"
       />
-      {showVideo ? (
-        <video
-          ref={videoRef}
-          className={`pointer-events-none absolute inset-0 z-[1] h-full w-full bg-transparent object-cover transition-opacity duration-700 ${isVideoReady ? 'opacity-100' : 'opacity-0'}`}
-          src="/assets/temp.mp4"
-          autoPlay
-          loop
-          muted={isMuted}
-          playsInline
-          preload="auto"
-          onTimeUpdate={(event) => {
-            // Fade in only once playback time has actually advanced past
-            // the first frames, so a black first frame never covers the
-            // poster.
-            if (event.currentTarget.currentTime > 0.25) {
-              setIsVideoReady(true);
-            }
-          }}
-          onError={() => setIsVideoReady(false)}
-          aria-hidden="true"
-        />
-      ) : null}
+      <video
+        ref={videoRef}
+        className={`pointer-events-none absolute inset-0 z-[1] h-full w-full bg-transparent object-cover transition-opacity duration-700 ${isVideoReady ? 'opacity-100' : 'opacity-0'}`}
+        src="/assets/temp.mp4"
+        autoPlay
+        loop
+        muted={isMuted}
+        playsInline
+        preload="auto"
+        onTimeUpdate={(event) => {
+          // Fallback gate (no requestVideoFrameCallback): fade in only
+          // once playback time has actually advanced past the first
+          // frames with data buffered, so a black frame never covers
+          // the poster.
+          const video = event.currentTarget;
+          if (video.currentTime > 0.25 && video.readyState >= 3) {
+            setIsVideoReady(true);
+          }
+        }}
+        onError={() => setIsVideoReady(false)}
+        onStalled={() => {
+          // Keep whatever is showing: if it never advanced, the poster
+          // stays; timeupdate/rVFC can still fade it in after recovery.
+          if (!isVideoReady) {
+            setIsVideoReady(false);
+          }
+        }}
+        aria-hidden="true"
+      />
       <div className="pointer-events-none absolute inset-0 z-[2]" style={ambientGlowStyle} />
 
       <div className="absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between border-b border-white/[0.08] px-6 sm:px-10">
         <div className="text-sm font-semibold tracking-[0.08em] text-[#f7f8f8]">OneFlow</div>
-        {showVideo ? (
         <button
           type="button"
           onClick={() => void handleToggleMuted()}
@@ -222,7 +271,6 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
           {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           <span>{isMuted ? '声音关闭' : '声音开启'}</span>
         </button>
-        ) : null}
       </div>
 
       <div className="relative z-10 flex min-h-screen justify-center px-6 sm:px-10">
