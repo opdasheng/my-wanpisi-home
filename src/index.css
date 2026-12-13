@@ -1,65 +1,65 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
   color-scheme: dark;
-  --studio-bg: #050b16;
-  --studio-bg-secondary: #0b1424;
-  --studio-bg-tertiary: #0f1c30;
-  --studio-surface: rgba(9, 18, 33, 0.74);
-  --studio-surface-soft: rgba(12, 22, 38, 0.56);
-  --studio-surface-contrast: rgba(17, 30, 49, 0.86);
+  --studio-bg: #0a0a0a;
+  --studio-bg-secondary: #0e0e10;
+  --studio-bg-tertiary: #141416;
+  --studio-surface: rgba(23, 24, 26, 0.72);
+  --studio-surface-soft: rgba(255, 255, 255, 0.03);
+  --studio-surface-contrast: rgba(16, 16, 18, 0.92);
   --studio-loading-bg: rgba(0, 0, 0, 0.72);
-  --studio-field: rgba(6, 12, 24, 0.8);
-  --studio-border: rgba(148, 163, 184, 0.16);
-  --studio-border-strong: rgba(148, 163, 184, 0.28);
-  --studio-text: #f8fbff;
-  --studio-muted: #9ba9be;
-  --studio-dim: #6b7b93;
-  --studio-select-bg: rgba(6, 12, 24, 0.8);
-  --studio-select-border: rgba(148, 163, 184, 0.16);
-  --studio-select-text: #f8fbff;
+  --studio-field: rgba(255, 255, 255, 0.04);
+  --studio-border: rgba(255, 255, 255, 0.08);
+  --studio-border-strong: #26272b;
+  --studio-text: #f7f8f8;
+  --studio-muted: #8a8f98;
+  --studio-dim: #6e727a;
+  --studio-select-bg: rgba(255, 255, 255, 0.04);
+  --studio-select-border: rgba(255, 255, 255, 0.08);
+  --studio-select-text: #f7f8f8;
   --studio-select-highlight: rgba(255, 255, 255, 0.04);
-  --studio-select-panel-bg: rgba(17, 30, 49, 0.86);
-  --studio-select-panel-border: rgba(148, 163, 184, 0.28);
-  --studio-select-panel-shadow: 0 24px 64px rgba(2, 8, 23, 0.28);
-  --studio-select-option-text: #9ba9be;
+  --studio-select-panel-bg: rgba(23, 24, 26, 0.96);
+  --studio-select-panel-border: #26272b;
+  --studio-select-panel-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  --studio-select-option-text: #8a8f98;
   --studio-select-option-hover-bg: rgba(255, 255, 255, 0.08);
-  --studio-select-option-hover-text: #f8fbff;
-  --studio-select-option-selected-bg: rgba(59, 130, 246, 0.18);
-  --studio-select-option-selected-hover-bg: rgba(59, 130, 246, 0.22);
-  --studio-select-option-selected-text: #f8fbff;
-  --studio-shadow: 0 30px 80px rgba(2, 8, 23, 0.42);
-  --studio-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 22px 48px rgba(2, 8, 23, 0.24);
-  --studio-chrome-bg: rgba(7, 15, 28, 0.76);
-  --studio-chrome-border: rgba(148, 163, 184, 0.14);
-  --studio-chrome-divider: rgba(148, 163, 184, 0.22);
-  --studio-chrome-highlight: rgba(125, 211, 252, 0.28);
+  --studio-select-option-hover-text: #f7f8f8;
+  --studio-select-option-selected-bg: rgba(255, 255, 255, 0.1);
+  --studio-select-option-selected-hover-bg: rgba(255, 255, 255, 0.14);
+  --studio-select-option-selected-text: #f7f8f8;
+  --studio-shadow: none;
+  --studio-panel-shadow: none;
+  --studio-chrome-bg: rgba(10, 10, 10, 0.92);
+  --studio-chrome-border: rgba(255, 255, 255, 0.08);
+  --studio-chrome-divider: rgba(255, 255, 255, 0.08);
+  --studio-chrome-highlight: transparent;
   --studio-chrome-pill-bg: rgba(255, 255, 255, 0.04);
-  --studio-accent-cyan-text: #a5f3fc;
-  --studio-accent-cyan-bg: rgba(34, 211, 238, 0.1);
-  --studio-accent-cyan-border: rgba(34, 211, 238, 0.2);
-  --studio-accent-cyan-line: rgba(34, 211, 238, 0.42);
-  --studio-accent-sky-text: #bae6fd;
-  --studio-accent-sky-bg: rgba(14, 165, 233, 0.1);
-  --studio-accent-sky-border: rgba(14, 165, 233, 0.2);
-  --studio-accent-sky-line: rgba(14, 165, 233, 0.42);
-  --studio-accent-amber-text: #fde68a;
-  --studio-accent-amber-bg: rgba(251, 191, 36, 0.1);
-  --studio-accent-amber-border: rgba(251, 191, 36, 0.22);
-  --studio-accent-amber-line: rgba(251, 191, 36, 0.44);
-  --studio-accent-indigo-text: #c7d2fe;
-  --studio-accent-indigo-bg: rgba(99, 102, 241, 0.1);
-  --studio-accent-indigo-border: rgba(99, 102, 241, 0.2);
-  --studio-accent-indigo-line: rgba(99, 102, 241, 0.42);
-  --studio-accent-emerald-text: #a7f3d0;
-  --studio-accent-emerald-bg: rgba(16, 185, 129, 0.1);
-  --studio-accent-emerald-border: rgba(16, 185, 129, 0.2);
+  --studio-accent-cyan-text: #e6e7e9;
+  --studio-accent-cyan-bg: rgba(255, 255, 255, 0.06);
+  --studio-accent-cyan-border: rgba(255, 255, 255, 0.12);
+  --studio-accent-cyan-line: rgba(255, 255, 255, 0.24);
+  --studio-accent-sky-text: #e6e7e9;
+  --studio-accent-sky-bg: rgba(255, 255, 255, 0.06);
+  --studio-accent-sky-border: rgba(255, 255, 255, 0.12);
+  --studio-accent-sky-line: rgba(255, 255, 255, 0.24);
+  --studio-accent-amber-text: #e6e7e9;
+  --studio-accent-amber-bg: rgba(255, 255, 255, 0.06);
+  --studio-accent-amber-border: rgba(255, 255, 255, 0.12);
+  --studio-accent-amber-line: rgba(255, 255, 255, 0.24);
+  --studio-accent-indigo-text: #8b93ff;
+  --studio-accent-indigo-bg: #1d2042;
+  --studio-accent-indigo-border: rgba(139, 147, 255, 0.28);
+  --studio-accent-indigo-line: rgba(139, 147, 255, 0.5);
+  --studio-accent-emerald-text: #e6e7e9;
+  --studio-accent-emerald-bg: rgba(255, 255, 255, 0.06);
+  --studio-accent-emerald-border: rgba(255, 255, 255, 0.12);
   --studio-accent-red-text: #fecaca;
   --studio-accent-red-bg: rgba(239, 68, 68, 0.1);
   --studio-accent-red-border: rgba(239, 68, 68, 0.2);
@@ -133,10 +133,7 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background:
-    radial-gradient(circle at top left, rgba(34, 211, 238, 0.12), transparent 30%),
-    radial-gradient(circle at top right, rgba(251, 191, 36, 0.1), transparent 28%),
-    linear-gradient(180deg, var(--studio-bg-tertiary) 0%, var(--studio-bg) 100%);
+  background: var(--studio-bg);
   color: var(--studio-text);
   font-feature-settings: "rlig" 1, "calt" 1;
   text-rendering: optimizeLegibility;
@@ -148,9 +145,7 @@ body {
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 18%),
-    linear-gradient(135deg, rgba(8, 15, 29, 0.92), rgba(4, 10, 21, 0.98));
+  background: var(--studio-bg);
   color: var(--studio-text);
   isolation: isolate;
 }
@@ -165,15 +160,8 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.16), transparent 22rem),
-    radial-gradient(circle at 85% 14%, rgba(250, 204, 21, 0.12), transparent 20rem),
-    radial-gradient(circle at 72% 82%, rgba(96, 165, 250, 0.14), transparent 22rem),
-    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: auto, auto, auto, 96px 96px, 96px 96px;
-  background-position: center, center, center, center, center;
-  opacity: 0.72;
+  background-image: none;
+  opacity: 0;
   pointer-events: none;
   z-index: -2;
 }
@@ -206,11 +194,7 @@ body {
   min-height: 2.25rem;
   padding: 0.3rem 1rem 0.4rem;
   border-bottom: 1px solid var(--studio-chrome-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 58%),
-    var(--studio-chrome-bg);
-  box-shadow: 0 18px 44px rgba(2, 8, 23, 0.16);
-  backdrop-filter: blur(24px);
+  background: var(--studio-chrome-bg);
   -webkit-app-region: drag;
 }
 
@@ -221,8 +205,8 @@ body {
   right: 0;
   bottom: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--studio-chrome-highlight), transparent);
-  opacity: 0.8;
+  background: transparent;
+  opacity: 0;
 }
 
 .app-chrome__title {
@@ -260,7 +244,7 @@ body {
   position: absolute;
   border-radius: 999px;
   filter: blur(48px);
-  opacity: 0.42;
+  opacity: 0;
   animation: studio-float 22s ease-in-out infinite;
 }
 
@@ -292,9 +276,7 @@ body {
 
 .app-sidebar {
   border-right: 1px solid var(--studio-border);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 30%), var(--studio-surface-contrast);
-  backdrop-filter: blur(28px);
-  box-shadow: var(--studio-shadow);
+  background: var(--studio-bg);
 }
 
 .theme-light .app-sidebar {
@@ -306,9 +288,7 @@ body {
 .app-main {
   position: relative;
   min-width: 0;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 18%),
-    transparent;
+  background: transparent;
 }
 
 .studio-page {
@@ -337,7 +317,7 @@ body {
   margin: 0;
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--studio-muted);
 }
@@ -346,7 +326,8 @@ body {
   margin: 0.85rem 0 0;
   font-size: clamp(2rem, 3.8vw, 3.35rem);
   line-height: 1.02;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
+  font-weight: 600;
   color: var(--studio-text);
 }
 
@@ -360,10 +341,9 @@ body {
 
 .studio-panel {
   border: 1px solid var(--studio-border);
-  border-radius: 1.5rem;
+  border-radius: 1rem;
   background: var(--studio-surface);
   box-shadow: var(--studio-panel-shadow);
-  backdrop-filter: blur(24px);
 }
 
 .theme-light .studio-panel {
@@ -386,10 +366,11 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1.25rem;
-  background:
-    radial-gradient(circle at top, rgba(96, 165, 250, 0.16), transparent 28%),
-    rgba(3, 8, 18, 0.74);
-  backdrop-filter: blur(18px);
+  /* No backdrop-filter: as an ancestor of every modal image it makes iOS
+     in-app browsers (WKWebView) composite descendant <img> layers as pure
+     black (portrait picker thumbnails). The panel is opaque, so a plain
+     dark scrim looks the same. */
+  background: rgba(0, 0, 0, 0.78);
 }
 
 .theme-light .studio-modal-overlay {
@@ -553,15 +534,13 @@ body {
   overflow-x: hidden;
   overflow-y: auto;
   border: 1px solid var(--studio-border-strong);
-  border-radius: 2rem;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 24%),
-    var(--studio-surface-contrast);
-  box-shadow: 0 40px 120px rgba(2, 8, 23, 0.42);
-  backdrop-filter: blur(30px);
+  border-radius: 1rem;
+  background: #101012;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
 }
 
 .theme-light .studio-modal-panel {
+  background: #fffcf7;
   box-shadow: 0 32px 88px rgba(129, 138, 153, 0.24);
 }
 
@@ -649,16 +628,18 @@ body {
   align-items: center;
   gap: 0.55rem;
   border: 1px solid transparent;
-  border-radius: 1rem;
-  padding: 0.8rem 1rem;
-  font-size: 0.92rem;
-  font-weight: 600;
-  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  min-height: 2rem;
+  border-radius: 999px;
+  padding: 0.42rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: border-color 200ms ease-out, background-color 200ms ease-out, color 200ms ease-out;
   cursor: pointer;
 }
 
 .studio-button:hover {
-  transform: translateY(-1px);
+  transform: none;
 }
 
 .studio-button:disabled {
@@ -668,32 +649,40 @@ body {
 }
 
 .studio-button-primary {
-  color: #f8fbff;
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.28);
+  color: #0a0a0a;
+  background: #f7f8f8;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 .studio-button-primary:hover {
-  background: linear-gradient(135deg, #1d4ed8, #0284c7);
+  background: #e6e7e9;
+}
+
+.theme-light .studio-button-primary {
+  color: #f7f8f8;
+  background: #17181a;
+  box-shadow: none;
+}
+
+.theme-light .studio-button-primary:hover {
+  background: #26272b;
 }
 
 .studio-button-fast-plan {
-  border-color: rgba(45, 212, 191, 0.36);
-  border-radius: 0.5rem;
-  color: #ecfeff;
-  background: linear-gradient(135deg, #0f766e, #0284c7);
-  box-shadow: 0 12px 24px rgba(14, 165, 233, 0.22);
+  border-color: #26272b;
+  border-radius: 999px;
+  color: #f7f8f8;
+  background: #17181a;
 }
 
 .studio-button-fast-plan:hover {
-  border-color: rgba(103, 232, 249, 0.58);
-  background: linear-gradient(135deg, #0d9488, #0369a1);
-  box-shadow: 0 16px 32px rgba(14, 165, 233, 0.28);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #1f2023;
 }
 
 .studio-button-direct-video {
   border-color: var(--studio-accent-sky-border);
-  border-radius: 0.5rem;
+  border-radius: 999px;
   background: var(--studio-accent-sky-bg);
   color: var(--studio-accent-sky-text);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
@@ -705,14 +694,15 @@ body {
 }
 
 .studio-button-secondary {
-  border-color: var(--studio-border);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--studio-text);
+  border-color: var(--studio-border-strong);
+  background: #17181a;
+  color: #e6e7e9;
 }
 
 .studio-button-secondary:hover {
-  border-color: var(--studio-border-strong);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #1f2023;
+  color: #f7f8f8;
 }
 
 .fast-reference-add-button {
@@ -775,6 +765,7 @@ body {
 .theme-light .studio-button-secondary {
   border-color: rgba(110, 124, 145, 0.15);
   background: rgba(255, 252, 247, 0.88);
+  color: var(--studio-text);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
@@ -828,7 +819,7 @@ body {
 .studio-inline-input {
   width: 100%;
   border: 1px solid var(--studio-border);
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   background: var(--studio-field);
   color: var(--studio-text);
   outline: none;
@@ -873,8 +864,8 @@ body {
 .studio-textarea:focus,
 .studio-select:focus,
 .studio-inline-input:focus {
-  border-color: rgba(96, 165, 250, 0.72);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
 }
 
 .studio-inline-input:focus {
@@ -916,7 +907,7 @@ body {
   z-index: 70;
   max-width: calc(100vw - 24px);
   border: 1px solid var(--studio-select-panel-border);
-  border-radius: 1.1rem;
+  border-radius: 0.75rem;
   background: var(--studio-select-panel-bg);
   box-shadow: var(--studio-select-panel-shadow);
   backdrop-filter: blur(24px);
@@ -1219,9 +1210,9 @@ body {
 }
 
 .theme-toggle-button.active {
-  background: rgba(59, 130, 246, 0.14);
-  color: #dbeafe;
-  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.26);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f7f8f8;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 .theme-light .theme-toggle {
@@ -1274,8 +1265,7 @@ body {
 
 .app-main .bg-zinc-900.border,
 .app-main .bg-zinc-950.border {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 42px rgba(2, 8, 23, 0.18);
-  backdrop-filter: blur(16px);
+  box-shadow: none;
 }
 
 .theme-light .app-main .bg-zinc-900.border,
@@ -1487,7 +1477,7 @@ body {
 }
 
 ::selection {
-  background: rgba(59, 130, 246, 0.25);
+  background: rgba(255, 255, 255, 0.22);
 }
 
 ::-webkit-scrollbar {
@@ -1500,12 +1490,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(255, 255, 255, 0.26);
 }
 
 @keyframes studio-float {
@@ -1521,6 +1511,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .infinite-canvas-edge-particle {
     display: none;
+  }
+
+  .studio-orb {
+    animation: none;
+  }
+
+  .studio-button,
+  .studio-segmented-button,
+  .theme-toggle-button {
+    transition: none;
   }
 }
 

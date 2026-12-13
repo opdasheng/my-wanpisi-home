@@ -25,6 +25,7 @@ export function CanvasPortraitPicker({ onSelect }: Props) {
   const [filters, setFilters] = useState<PublicPortraitFilters>(EMPTY_PUBLIC_PORTRAIT_FILTERS);
   const [page, setPage] = useState(1);
   const [missingImages, setMissingImages] = useState<Set<string>>(new Set());
+  const [failedPreviews, setFailedPreviews] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     let isMounted = true;
@@ -151,7 +152,9 @@ export function CanvasPortraitPicker({ onSelect }: Props) {
               {visibleItems.map((item) => {
                 const sourceUrl = item.AssetGroup?.Content?.Image?.[0]?.URL;
                 const resolvedUrl = resolvePublicPortraitImageUrl(sourceUrl);
-                const imageUrl = resolvedUrl && !missingImages.has(resolvedUrl) ? resolvedUrl : '';
+                const previewFailed = Boolean(resolvedUrl && failedPreviews.has(resolvedUrl));
+                const candidateUrl = previewFailed && sourceUrl ? sourceUrl : resolvedUrl;
+                const imageUrl = candidateUrl && !missingImages.has(candidateUrl) ? candidateUrl : '';
                 const title = item.AssetGroup?.Title || '平台公开人像';
                 return (
                   <button
@@ -159,21 +162,33 @@ export function CanvasPortraitPicker({ onSelect }: Props) {
                     type="button"
                     disabled={!imageUrl}
                     onClick={() => onSelect(item, imageUrl)}
-                    className="group relative aspect-[3/4] overflow-hidden rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-left transition-all enabled:hover:-translate-y-0.5 enabled:hover:border-[var(--studio-accent-cyan-border)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="group relative block aspect-[3/4] w-full appearance-none overflow-hidden rounded-2xl border border-[var(--studio-border)] bg-[#17181a] text-left transition-colors enabled:hover:border-[var(--studio-accent-cyan-border)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {imageUrl ? (
+                      // Absolutely positioned so visibility never depends on
+                      // percentage-height resolution inside a <button> (iOS
+                      // in-app browsers collapse that to a black card), and no
+                      // transform/opacity gate: the image is visible by default.
                       <img
                         src={imageUrl}
-                        onError={() => setMissingImages((previous) => new Set(previous).add(imageUrl))}
+                        onError={() => {
+                          if (!previewFailed && sourceUrl && sourceUrl !== imageUrl) {
+                            setFailedPreviews((previous) => new Set(previous).add(imageUrl));
+                          } else {
+                            setMissingImages((previous) => new Set(previous).add(imageUrl));
+                          }
+                        }}
                         alt={title}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        decoding="async"
+                        className="absolute inset-0 h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center px-3 text-center text-xs text-[var(--studio-muted)]">人像图暂不可用</div>
+                      <div className="absolute inset-0 flex items-center justify-center px-3 text-center text-xs text-[var(--studio-muted)]">人像图暂不可用</div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                    <div className="absolute inset-0 flex flex-col justify-end p-3">
+                    {/* Gradient only over the bottom text zone, never a
+                        full-card overlay layer above the image. */}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-3">
                       <div className="line-clamp-1 text-sm font-bold text-[rgba(255,255,255,0.96)] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">{title}</div>
                       {item.AssetGroup?.Description && (
                         <p className="mt-0.5 line-clamp-1 text-[11px] text-[rgba(255,255,255,0.85)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">{item.AssetGroup.Description}</p>
