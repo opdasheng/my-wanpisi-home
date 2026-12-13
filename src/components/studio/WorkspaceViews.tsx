@@ -437,14 +437,14 @@ export function StudioSidebar({
         <StudioPanel className="overflow-hidden p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="text-[0.8rem] font-bold tracking-[0.35em] uppercase text-[var(--studio-muted)]">
+              <div className="text-[0.8rem] font-bold tracking-[0.35em] uppercase text-[var(--studio-accent-sky-text)]">
                 OneFlow
               </div>
               <div className="mt-1 text-2xl font-bold tracking-tight text-[var(--studio-text)]">
                 AI导演工作台
               </div>
             </div>
-            <div className="flex h-[52px] w-[52px] items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] overflow-hidden">
+            <div className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-[0_14px_32px_rgba(15,23,42,0.25)] overflow-hidden">
               <img src="./assets/tapdance_logo.png" alt="OneFlow Logo" className="h-12 w-12 object-contain scale-[1.5]" />
             </div>
           </div>
@@ -467,9 +467,9 @@ export function StudioSidebar({
                   onClick={() => onNavigate(item.view)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cx(
-                    'group flex w-full items-start gap-3 rounded-[0.75rem] border px-3 py-3 text-left transition-colors duration-200 ease-out',
+                    'group flex w-full items-start gap-3 rounded-[1rem] border px-3 py-3 text-left transition-all duration-200',
                     isActive
-                      ? 'border-white/[0.12] bg-white/[0.06] text-[var(--studio-text)]'
+                      ? 'border-cyan-300/24 bg-[linear-gradient(135deg,rgba(56,189,248,0.11),rgba(255,255,255,0.045))] text-[var(--studio-text)] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
                       : 'border-transparent bg-transparent text-[var(--studio-muted)] hover:border-white/10 hover:bg-white/[0.045] hover:text-[var(--studio-text)]',
                   )}
                 >
@@ -477,7 +477,7 @@ export function StudioSidebar({
                     className={cx(
                       'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border transition-colors',
                       isActive
-                        ? 'border-white/[0.12] bg-white/[0.06] text-[var(--studio-text)]'
+                        ? 'border-cyan-300/24 bg-cyan-400/10 text-cyan-100'
                         : 'border-white/10 bg-white/[0.04] text-[var(--studio-dim)] group-hover:text-[var(--studio-text)]',
                     )}
                   >
@@ -490,7 +490,7 @@ export function StudioSidebar({
                         className={cx(
                           'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
                           isActive
-                            ? 'border-white/[0.12] bg-white/[0.06] text-[var(--studio-text)]'
+                            ? 'border-cyan-300/22 bg-cyan-400/10 text-cyan-100'
                             : 'border-white/10 bg-white/[0.03] text-[var(--studio-dim)]',
                         )}
                       >
@@ -538,7 +538,7 @@ export function StudioSidebar({
             <span className="flex items-center gap-2">
               API 配置
               {isMockModeEnabled ? (
-                <span className="rounded-full border border-[rgba(139,147,255,0.28)] bg-[#1d2042] px-2 py-0.5 text-[10px] font-semibold text-[#8b93ff]">
+                <span className="rounded-full border border-cyan-500/25 bg-cyan-500/12 px-2 py-0.5 text-[10px] font-semibold text-cyan-100">
                   MOCK
                 </span>
               ) : null}
@@ -565,7 +565,7 @@ export function StudioSidebar({
             aria-current={view === 'tutorials' ? 'page' : undefined}
             className={cx(
               'studio-button studio-button-secondary w-full justify-between',
-              view === 'tutorials' && 'border-white/[0.12] bg-white/[0.06] text-[var(--studio-text)]',
+              view === 'tutorials' && 'border-cyan-300/24 bg-cyan-400/10 text-[var(--studio-text)]',
             )}
           >
             <span className="flex items-center gap-2">
@@ -850,7 +850,7 @@ const HOME_TELEMETRY_TONE_CLASS_NAMES: Record<HomeTelemetryTone, {
   icon: string;
 }> = {
   sky: {
-    icon: 'border-white/[0.12] bg-white/[0.04] text-[var(--studio-muted)]',
+    icon: 'border-sky-400/25 bg-sky-400/10 text-sky-200',
   },
   violet: {
     icon: 'border-violet-400/25 bg-violet-400/10 text-violet-200',
@@ -859,7 +859,7 @@ const HOME_TELEMETRY_TONE_CLASS_NAMES: Record<HomeTelemetryTone, {
     icon: 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200',
   },
   amber: {
-    icon: 'border-white/[0.12] bg-white/[0.04] text-[var(--studio-muted)]',
+    icon: 'border-amber-400/25 bg-amber-400/10 text-amber-200',
   },
 };
 
@@ -970,7 +970,7 @@ function HomeTelemetryDashboard({ stats }: { stats: WorkspaceTelemetryStats }) {
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[var(--studio-border)] px-3 pt-3 text-[11px] text-[var(--studio-muted)]">
         <span className="inline-flex items-center gap-1.5">
-          <Video className="h-3.5 w-3.5 text-[var(--studio-muted)]" />
+          <Video className="h-3.5 w-3.5 text-sky-300" />
           视频产物 {stats.generatedVideoCount}
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -978,7 +978,7 @@ function HomeTelemetryDashboard({ stats }: { stats: WorkspaceTelemetryStats }) {
           图片资产 {stats.generatedImageCount}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Activity className="h-3.5 w-3.5 text-[var(--studio-muted)]" />
+          <Activity className="h-3.5 w-3.5 text-amber-300" />
           进行中 {stats.activeFastTaskCount}
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -1009,6 +1009,9 @@ export function HomeWorkspace({
   const selectedExistingGroup = createProjectDraft
     ? projectGroups.find((group) => group.id === createProjectDraft.existingGroupId) || projectGroups[0] || null
     : null;
+  const modalGlowClass = themeMode === 'light'
+    ? 'bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.12),transparent_58%)]'
+    : 'bg-[radial-gradient(circle_at_top_left,rgba(96,165,250,0.18),transparent_58%)]';
   const optionIconClass = themeMode === 'light'
     ? 'border-[rgba(110,124,145,0.16)] bg-white text-[var(--studio-text)] shadow-[0_10px_24px_rgba(148,163,184,0.14)]'
     : 'border-white/10 bg-white/8 text-[var(--studio-text)]';
@@ -1065,21 +1068,21 @@ export function HomeWorkspace({
                   key={projectType}
                   type="button"
                   onClick={() => startNewProject(projectType)}
-                  className="group relative overflow-hidden rounded-[1rem] border border-white/[0.08] bg-white/[0.02] p-6 text-left transition-colors duration-200 ease-out hover:border-white/[0.16] hover:bg-white/[0.04]"
+                  className="group relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.1),rgba(255,255,255,0.02))] p-6 text-left shadow-[0_24px_48px_rgba(2,6,23,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:border-white/16"
                 >
                   {copy.cornerBadge ? (
                     <div className={cx(
-                      'absolute right-[-2.35rem] top-4 z-20 w-32 rotate-45 border py-1 text-center text-[11px] font-semibold',
+                      'absolute right-[-2.35rem] top-4 z-20 w-32 rotate-45 border py-1 text-center text-[11px] font-bold shadow-[0_10px_24px_rgba(2,6,23,0.28)]',
                       projectType === 'fast-video'
-                        ? 'border-[rgba(139,147,255,0.28)] bg-[#1d2042] text-[#8b93ff]'
+                        ? 'border-sky-100/40 bg-sky-300 text-slate-950'
                         : projectType === 'video-edit'
-                          ? 'border-[rgba(139,147,255,0.28)] bg-[#1d2042] text-[#8b93ff]'
+                          ? 'border-violet-100/40 bg-violet-300 text-slate-950'
                         : 'border-white/30 bg-zinc-100 text-zinc-950',
                     )}>
                       {copy.cornerBadge}
                     </div>
                   ) : null}
-
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.16),transparent_36%)] opacity-80" />
                   <div className="relative flex items-start justify-between gap-4">
                     <div>
                       <div className={cx('inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium', meta.chipClassName)}>
@@ -1105,12 +1108,12 @@ export function HomeWorkspace({
             <button
               type="button"
               onClick={() => void openExternalUrl(FRAMEPRICE_WEBSITE_URL)}
-              className="group relative overflow-hidden rounded-[1rem] border border-white/[0.08] bg-white/[0.02] p-6 text-left transition-colors duration-200 ease-out hover:border-white/[0.16] hover:bg-white/[0.04]"
+              className="group relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.1),rgba(255,255,255,0.02))] p-6 text-left shadow-[0_24px_48px_rgba(2,6,23,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:border-white/16"
             >
-              <div className="absolute right-[-2.35rem] top-4 z-20 w-32 rotate-45 border border-white/[0.12] bg-[#17181a] py-1 text-center text-[11px] font-semibold text-[#e6e7e9]">
+              <div className="absolute right-[-2.35rem] top-4 z-20 w-32 rotate-45 border border-amber-100/40 bg-amber-300 py-1 text-center text-[11px] font-bold text-slate-950 shadow-[0_10px_24px_rgba(2,6,23,0.28)]">
                 比价
               </div>
-
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,140,66,0.16),transparent_40%)] opacity-80" />
               <div className="relative flex items-start justify-between gap-4">
                 <div>
                   <div className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium studio-accent-chip-amber">
@@ -1139,6 +1142,7 @@ export function HomeWorkspace({
       >
         {createProjectDraft && createProjectMeta && CreateProjectIcon ? (
           <div className="relative">
+            <div className={cx('pointer-events-none absolute inset-x-0 top-0 h-44', modalGlowClass)} />
             <div className="relative p-6 md:p-8">
               <div className="flex items-start justify-between gap-5">
                 <div className="max-w-xl">
@@ -1197,7 +1201,7 @@ export function HomeWorkspace({
                       className={cx(
                         'group rounded-[1.4rem] border p-4 text-left transition-all duration-200',
                         createProjectDraft.groupMode === 'existing'
-                          ? 'border-white/[0.2] bg-white/[0.06]'
+                          ? 'border-sky-400/40 bg-sky-400/10 shadow-[0_16px_36px_rgba(14,165,233,0.12)]'
                           : 'border-[var(--studio-border)] bg-[var(--studio-field)] hover:border-[var(--studio-border-strong)]',
                         createProjectDraft.groupMode !== 'existing' && modalGhostHoverClass,
                         !hasExistingGroups && 'cursor-not-allowed opacity-50 hover:border-[var(--studio-border)] hover:bg-[var(--studio-field)]',
@@ -1233,7 +1237,7 @@ export function HomeWorkspace({
                       className={cx(
                         'group rounded-[1.4rem] border p-4 text-left transition-all duration-200',
                         createProjectDraft.groupMode === 'new'
-                          ? 'border-white/[0.2] bg-white/[0.06]'
+                          ? 'border-amber-400/40 bg-amber-400/10 shadow-[0_16px_36px_rgba(245,158,11,0.12)]'
                           : 'border-[var(--studio-border)] bg-[var(--studio-field)] hover:border-[var(--studio-border-strong)]',
                         createProjectDraft.groupMode !== 'new' && modalGhostHoverClass,
                       )}

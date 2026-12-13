@@ -89,7 +89,7 @@ function ShowcaseVideoCard({ item }: { item: ShowcaseItem }) {
           <img
             src={item.poster}
             alt={item.alt}
-            decoding="async"
+            loading="lazy"
             className="h-full w-full object-cover"
             onClick={() => setShouldLoad(true)}
           />
@@ -153,7 +153,7 @@ function ShowcaseWall() {
               <img
                 src={item.src}
                 alt={item.alt}
-                decoding="async"
+                loading="lazy"
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]"
               />
             </div>
@@ -331,7 +331,7 @@ export function TutorialsWorkspace({ onBack }: TutorialsWorkspaceProps) {
                       <img
                         src={entry.cover}
                         alt={entry.coverAlt}
-                        decoding="async"
+                        loading="lazy"
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]"
                       />
                       <span className="absolute left-3 top-3 rounded-full border border-white/25 bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white">
