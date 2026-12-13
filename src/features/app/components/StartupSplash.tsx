@@ -185,12 +185,22 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
     }
 
     const nextMuted = !isMuted;
+    // Set the element's muted state synchronously inside the tap handler:
+    // iOS only honours unmuting from a direct user gesture, and React's
+    // muted prop does not reliably sync to the element property.
+    const video = videoRef.current;
+    if (video) {
+      video.muted = nextMuted;
+      video.volume = nextMuted ? 0 : 1;
+    }
     setIsMuted(nextMuted);
 
-    if (!nextMuted) {
+    if (!nextMuted && video) {
       try {
-        await videoRef.current?.play();
+        await video.play();
       } catch {
+        video.muted = true;
+        video.volume = 0;
         setIsMuted(true);
       }
     }
@@ -213,7 +223,12 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 min-h-screen overflow-hidden bg-[#0a0a0a] text-[#f7f8f8]" style={splashStyle}>
+    <div
+      className="fixed inset-0 z-50 min-h-screen overflow-hidden bg-[#0a0a0a] text-[#f7f8f8]"
+      style={splashStyle}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
       {/* Poster: plain <img>, visible by default, no animation/blend/mask.
           Explicit z-order: poster z-0, video z-[1], shade z-[2],
           top bar and text z-10. Nothing opaque sits above the poster
@@ -258,13 +273,17 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
       />
       <div className="pointer-events-none absolute inset-0 z-[2]" style={ambientGlowStyle} />
 
-      <div className="absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between border-b border-white/[0.08] px-6 sm:px-10">
+      {/* Top bar sits above the full-screen text layer (z-20 > z-10):
+          the text container below spans the whole viewport and comes
+          later in the DOM, so at equal z-index it covered this bar and
+          swallowed taps on the sound button. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b border-white/[0.08] px-6 sm:px-10">
         <div className="text-sm font-semibold tracking-[0.08em] text-[#f7f8f8]">OneFlow</div>
         <button
           type="button"
           onClick={() => void handleToggleMuted()}
           disabled={isExiting}
-          className="inline-flex h-8 items-center gap-2 rounded-full border border-[#26272b] bg-[#17181a]/80 px-3.5 text-[13px] font-medium text-[#e6e7e9] transition duration-200 ease-out hover:bg-[#1f2023] hover:text-[#f7f8f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="pointer-events-auto relative inline-flex h-10 min-h-[40px] items-center gap-2 rounded-full border border-[#26272b] bg-[#17181a]/80 px-4 text-[13px] font-medium text-[#e6e7e9] transition duration-200 ease-out hover:bg-[#1f2023] hover:text-[#f7f8f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:bg-[#26272b]"
           aria-pressed={!isMuted}
           aria-label={isMuted ? '开启视频声音' : '关闭视频声音'}
         >
@@ -273,12 +292,13 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
         </button>
       </div>
 
-      <div className="relative z-10 flex min-h-screen justify-center px-6 sm:px-10">
+      {/* Decorative text layer: pointer-events-none so it never covers
+          the top bar / sound button; the enter button re-enables events
+          on itself below. */}
+      <div className="pointer-events-none relative z-10 flex min-h-screen justify-center px-6 sm:px-10">
         <div
           ref={interactionRef}
           className="flex min-h-screen w-full max-w-4xl flex-col"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
         >
           <div className="mt-[12vh] text-center sm:mt-[13vh] lg:mt-[11vh]">
             <div className={`text-[0.72rem] font-medium uppercase tracking-[0.32em] text-[#8a8f98] transition-all duration-700 sm:text-[0.82rem] ${showTitleCompanions ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}>
@@ -311,7 +331,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
               onClick={handleEnterClick}
               disabled={!showEnterButton || isExiting}
               style={buttonStyle}
-              className="group relative inline-flex h-9 appearance-none items-center justify-center overflow-hidden rounded-full px-5 text-sm font-medium text-[#0a0a0a] transition duration-200 ease-out hover:bg-[#e6e7e9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              className={`group relative inline-flex h-9 appearance-none items-center justify-center overflow-hidden rounded-full px-5 text-sm font-medium text-[#0a0a0a] transition duration-200 ease-out hover:bg-[#e6e7e9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${showEnterButton && !isExiting ? 'pointer-events-auto' : 'pointer-events-none'}`}
               aria-label="进入 OneFlow"
             >
               <span className="relative block">开始创作</span>
