@@ -32,9 +32,15 @@ splitScript,
 type DigitalHumanPlanTierId,
 type DigitalHumanRoute,
 } from '../utils/digitalHumanPlan.ts';
+import {
+VOICE_STUDIO_STORAGE_KEY,
+handoffScriptToVoice,
+parseVoicePlan,
+} from '../../directorDesk/utils/pipelinePlan.ts';
 
 type DigitalHumanWorkspaceProps = {
 onBack: () => void;
+onSendToVoice?: () => void;
 };
 
 type PersistedState = {
@@ -150,9 +156,10 @@ return (
 );
 }
 
-export default function DigitalHumanWorkspace({ onBack}: DigitalHumanWorkspaceProps) {
+export default function DigitalHumanWorkspace({ onBack, onSendToVoice}: DigitalHumanWorkspaceProps) {
 const [state, setState] = useState<PersistedState>(loadPersistedState);
 const [copiedKey, setCopiedKey] = useState<string | null>(null);
+const [sentToVoice, setSentToVoice] = useState(false);
 
 useEffect(() => {
 try {
@@ -239,6 +246,25 @@ document.body.removeChild(anchor);
 URL.revokeObjectURL(url);
 };
 
+const handleSendToVoice = () => {
+if (!state.script.trim()) {
+return;
+}
+try {
+const raw = window.localStorage.getItem(VOICE_STUDIO_STORAGE_KEY);
+const currentVoice = parseVoicePlan(raw ? JSON.parse(raw) : null);
+window.localStorage.setItem(
+VOICE_STUDIO_STORAGE_KEY,
+JSON.stringify(handoffScriptToVoice(state.script, currentVoice)),
+);
+} catch {
+// localStorage 不可用时不跳转，避免台词没送到还假装成功。
+return;
+}
+setSentToVoice(true);
+window.setTimeout(() => onSendToVoice?.(), 700);
+};
+
 const toggleStep = (stepId: string) => {
 setState((prev) => ({
 ...prev,
@@ -278,7 +304,7 @@ Colab 换声对口型指令，导出成一个制作包照着做。
 <div className="flex flex-wrap gap-2">
 <button type="button" onClick={onBack} className="studio-button studio-button-secondary">
 <ArrowLeft className="h-4 w-4" />
-返回视频制作
+返回导演台
 </button>
 <button
 type="button"
@@ -288,6 +314,16 @@ className="studio-button studio-button-primary disabled:cursor-not-allowed disab
 >
 <FileDown className="h-4 w-4" />
 导出制作包.md
+</button>
+<button
+type="button"
+onClick={handleSendToVoice}
+disabled={segments.length === 0}
+className="studio-button studio-button-secondary disabled:cursor-not-allowed disabled:opacity-50"
+aria-live="polite"
+>
+{sentToVoice? <Check className="h-4 w-4" />: <AudioLines className="h-4 w-4" />}
+{sentToVoice? '已送到配音，正在打开…': '把台词送到配音'}
 </button>
 </div>
 </div>

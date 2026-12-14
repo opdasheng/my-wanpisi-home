@@ -63,6 +63,8 @@ const InfiniteCanvasWorkspace = lazyWithRetry(async () => ({ default: (await imp
 
 const TutorialsWorkspace = lazyWithRetry(() => import('./features/tutorials/components/TutorialsWorkspace.tsx'));
 const DigitalHumanWorkspace = lazyWithRetry(() => import('./features/digitalHuman/components/DigitalHumanWorkspace.tsx'));
+const VoiceStudioWorkspace = lazyWithRetry(() => import('./features/voiceStudio/components/VoiceStudioWorkspace.tsx'));
+const DirectorDeskWorkspace = lazyWithRetry(() => import('./features/directorDesk/components/DirectorDeskWorkspace.tsx'));
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
 import { ImagePreviewModal } from './components/modals/ImagePreviewModal.tsx';
 import { SeedanceErrorModal, type SeedanceErrorModalAction, type SeedanceErrorModalPayload, type SeedanceErrorModalState } from './components/modals/SeedanceErrorModal.tsx';
@@ -168,7 +170,7 @@ export default function App() {
     }
   });
   const [useMockMode] = useState(shouldStartInMockMode);
-  const [view, setView] = useState<View>('home');
+  const [view, setView] = useState<View>('directorDesk');
   const [isReinitializingAppDatabase, setIsReinitializingAppDatabase] = useState(false);
   const { themeMode, setThemeMode, isThemeModeLoaded } = useThemeModeStorage('dark', isReinitializingAppDatabase);
   const { apiSettings, setApiSettings, isApiSettingsLoaded } = useApiSettingsStorage(isReinitializingAppDatabase);
@@ -979,7 +981,7 @@ export default function App() {
     }
   };
 
-  const handleNavigatePrimaryView = (targetView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'cliQueue' | 'tutorials') => {
+  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'cliQueue' | 'tutorials') => {
     setSelectedGroupId(null);
 
     if (targetView === 'home') {
@@ -1300,6 +1302,22 @@ export default function App() {
           useMockMode={useMockMode || apiSettings.mockApi.enabled}
         />
       )
+    : view === 'directorDesk'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              导演台加载中…
+            </div>
+          )}
+        >
+          <DirectorDeskWorkspace
+            projectCount={projects.length}
+            queueCount={seedanceCliQueueActiveCount}
+            onNavigate={handleNavigatePrimaryView}
+          />
+        </Suspense>
+      )
     : view === 'tutorials'
       ? (
         <Suspense
@@ -1309,7 +1327,7 @@ export default function App() {
             </div>
           )}
         >
-          <TutorialsWorkspace onBack={() => setView('home')} />
+          <TutorialsWorkspace onBack={() => setView('directorDesk')} />
         </Suspense>
       )
     : view === 'digitalHuman'
@@ -1321,7 +1339,19 @@ export default function App() {
             </div>
           )}
         >
-          <DigitalHumanWorkspace onBack={() => setView('home')} />
+          <DigitalHumanWorkspace onBack={() => setView('directorDesk')} onSendToVoice={() => setView('voiceStudio')} />
+        </Suspense>
+      )
+    : view === 'voiceStudio'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              配音工作台加载中…
+            </div>
+          )}
+        >
+          <VoiceStudioWorkspace onBack={() => setView('directorDesk')} />
         </Suspense>
       )
     : view === 'imageCreation'

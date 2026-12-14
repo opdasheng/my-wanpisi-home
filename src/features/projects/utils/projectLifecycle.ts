@@ -55,6 +55,8 @@ export function isProjectDetailView(view: WorkspaceView) {
     && view !== 'groupDetail'
     && view !== 'tutorials'
     && view !== 'digitalHuman'
+    && view !== 'voiceStudio'
+    && view !== 'directorDesk'
     && view !== 'apiConfig';
 }
 

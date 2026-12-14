@@ -4,6 +4,7 @@ import {
   Archive,
   ArrowLeft,
   ArrowUpRight,
+  AudioLines,
   BookOpen,
   CircleDollarSign,
   Clapperboard,
@@ -56,7 +57,9 @@ export type WorkspaceView =
   | 'videoEdit'
   | 'infiniteCanvas'
   | 'tutorials'
-  | 'digitalHuman';
+  | 'digitalHuman'
+  | 'voiceStudio'
+  | 'directorDesk';
 
 export type WorkspaceThemeMode = 'light' | 'dark';
 export type WorkspaceHomeViewMode = 'projects' | 'groups';
@@ -283,6 +286,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-indigo',
         badgeLabel: 'Config',
       };
+    case 'directorDesk':
+      return {
+        eyebrow: 'Director Desk',
+        title: '导演台',
+        description: '意图 → 选角 → 画面 → 声音 → 成片 → 发布，一条流水线走完',
+        icon: LayoutDashboard,
+        chipClassName: 'studio-accent-chip-sky',
+        badgeLabel: 'Pipeline',
+      };
     case 'digitalHuman':
       return {
         eyebrow: 'Digital Human Pipeline',
@@ -291,6 +303,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         icon: PersonStanding,
         chipClassName: 'studio-accent-chip-cyan',
         badgeLabel: 'Digital Human',
+      };
+    case 'voiceStudio':
+      return {
+        eyebrow: 'Voice Studio',
+        title: '配音工作台',
+        description: '拆句、算时长、出字幕和 voice_job 任务包',
+        icon: AudioLines,
+        chipClassName: 'studio-accent-chip-amber',
+        badgeLabel: 'Voice',
       };
     case 'tutorials':
       return {
@@ -344,7 +365,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'cliQueue' | 'tutorials') => void;
+  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -378,16 +399,14 @@ export function StudioSidebar({
   onThemeModeChange,
   onOpenApiConfig,
 }: StudioSidebarProps) {
-  const handleOpenTutorial = () => {
-    onNavigate('tutorials');
-  };
-
   const handleOpenFramePrice = async () => {
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
 
-  const activePrimaryView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'cliQueue' | 'tutorials' =
-    view === 'imageCreation'
+  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'cliQueue' | 'tutorials' =
+    view === 'directorDesk'
+      ? 'directorDesk'
+      : view === 'imageCreation'
       ? 'imageCreation'
       : view === 'assetLibrary'
       ? 'assetLibrary'
@@ -395,41 +414,48 @@ export function StudioSidebar({
         ? 'portraitLibrary'
         : view === 'digitalHuman'
           ? 'digitalHuman'
+          : view === 'voiceStudio'
+            ? 'voiceStudio'
         : view === 'cliQueue'
           ? 'cliQueue'
           : view === 'tutorials'
             ? 'tutorials'
             : 'home';
   const primaryNavItems: Array<{
-    view: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'cliQueue';
+    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'cliQueue' | 'tutorials';
+    group: '创作' | '角色与声音' | '素材与系统';
     label: string;
     description: string;
     countLabel: string;
     icon: LucideIcon;
   }> = [
       {
+        view: 'directorDesk',
+        group: '创作',
+        label: '导演台',
+        description: '流水线总览 · 下一步 · 预设开工',
+        countLabel: '总览',
+        icon: LayoutDashboard,
+      },
+      {
         view: 'home',
-        label: '视频制作',
+        group: '创作',
+        label: '项目',
         description: '项目、分组与制作流程',
         countLabel: `${projectCount} 个项目`,
         icon: Clapperboard,
       },
       {
         view: 'imageCreation',
+        group: '创作',
         label: '图片制作',
         description: 'GPT Image 2 生图与参考图',
         countLabel: 'OpenAI',
         icon: ImageIcon,
       },
       {
-        view: 'assetLibrary',
-        label: '资产库',
-        description: '所有项目中的图片与视频',
-        countLabel: `${mediaCount} 项资产`,
-        icon: Archive,
-      },
-      {
         view: 'portraitLibrary',
+        group: '角色与声音',
         label: '人像素材库',
         description: '平台公开、真人与虚拟人像',
         countLabel: '真人+虚拟',
@@ -437,17 +463,43 @@ export function StudioSidebar({
       },
       {
         view: 'digitalHuman',
+        group: '角色与声音',
         label: '数字人',
         description: '拆台词 · 算积分 · 指令包',
         countLabel: '流水线',
         icon: PersonStanding,
       },
       {
+        view: 'voiceStudio',
+        group: '角色与声音',
+        label: '配音',
+        description: '拆句 · 字幕 · 任务包',
+        countLabel: 'VoiceStudio',
+        icon: AudioLines,
+      },
+      {
+        view: 'assetLibrary',
+        group: '素材与系统',
+        label: '我的素材',
+        description: '所有项目中的图片与视频',
+        countLabel: `${mediaCount} 项资产`,
+        icon: Archive,
+      },
+      {
         view: 'cliQueue',
+        group: '素材与系统',
         label: '任务队列',
         description: '本地排队与自动提交',
         countLabel: `${queueCount} 个任务`,
         icon: ListOrdered,
+      },
+      {
+        view: 'tutorials',
+        group: '素材与系统',
+        label: '教程',
+        description: '自有教程与作品展示',
+        countLabel: '本站',
+        icon: BookOpen,
       },
     ];
 
@@ -476,8 +528,13 @@ export function StudioSidebar({
           <div className="px-1">
             <div className="studio-eyebrow">Navigation</div>
           </div>
-          <div className="space-y-1">
-            {primaryNavItems.map((item) => {
+          <div className="space-y-4">
+            {(['创作', '角色与声音', '素材与系统'] as const).map((group) => (
+              <div key={group} className="space-y-1">
+                <div className="px-1 pb-0.5 text-[10px] font-bold tracking-[0.2em] text-[var(--studio-dim)]">
+                  {group}
+                </div>
+                {primaryNavItems.filter((item) => item.group === group).map((item) => {
               const Icon = item.icon;
               const isActive = activePrimaryView === item.view;
               return (
@@ -527,8 +584,10 @@ export function StudioSidebar({
                     </span>
                   </span>
                 </button>
-              );
-            })}
+                );
+                })}
+              </div>
+            ))}
           </div>
         </StudioPanel>
       </div>
@@ -579,23 +638,6 @@ export function StudioSidebar({
             <ArrowUpRight className="h-4 w-4 text-[var(--studio-dim)]" />
           </button>
 
-          <button
-            type="button"
-            onClick={handleOpenTutorial}
-            aria-current={view === 'tutorials' ? 'page' : undefined}
-            className={cx(
-              'studio-button studio-button-secondary w-full justify-between',
-              view === 'tutorials' && 'border-white/[0.12] bg-white/[0.06] text-[var(--studio-text)]',
-            )}
-          >
-            <span className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-[var(--studio-dim)]" />
-              使用教程
-            </span>
-            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-dim)]">
-              本站
-            </span>
-          </button>
           <details>
             <summary className="cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold text-[var(--studio-text)]">开源视频工具</summary>
             <div className="space-y-1">
