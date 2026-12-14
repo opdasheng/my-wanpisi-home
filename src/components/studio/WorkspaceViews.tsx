@@ -16,6 +16,7 @@ import {
   Image as ImageIcon,
   LayoutDashboard,
   Moon,
+  Music,
   PanelsTopLeft,
   PersonStanding,
   PlaySquare,
@@ -61,6 +62,7 @@ export type WorkspaceView =
   | 'tutorials'
   | 'digitalHuman'
   | 'voiceStudio'
+  | 'bgmLibrary'
   | 'directorDesk'
   | 'finalCut'
   | 'publishDesk';
@@ -317,6 +319,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Voice',
       };
+    case 'bgmLibrary':
+      return {
+        eyebrow: 'BGM Library',
+        title: 'BGM 素材库',
+        description: '60 首无 Content ID 盾牌曲目，选好去 Pixabay 原页下载',
+        icon: Music,
+        chipClassName: 'studio-accent-chip-emerald',
+        badgeLabel: 'BGM',
+      };
     case 'finalCut':
       return {
         eyebrow: 'Final Cut',
@@ -387,7 +398,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => void;
+  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -425,7 +436,7 @@ export function StudioSidebar({
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
 
-  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials' =
+  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials' =
     view === 'directorDesk'
       ? 'directorDesk'
       : view === 'imageCreation'
@@ -438,17 +449,19 @@ export function StudioSidebar({
           ? 'digitalHuman'
           : view === 'voiceStudio'
             ? 'voiceStudio'
-          : view === 'finalCut'
-            ? 'finalCut'
-          : view === 'publishDesk'
-            ? 'publishDesk'
-        : view === 'cliQueue'
-          ? 'cliQueue'
+            : view === 'bgmLibrary'
+              ? 'bgmLibrary'
+              : view === 'finalCut'
+                ? 'finalCut'
+                : view === 'publishDesk'
+                  ? 'publishDesk'
+                  : view === 'cliQueue'
+                    ? 'cliQueue'
           : view === 'tutorials'
             ? 'tutorials'
             : 'home';
   const primaryNavItems: Array<{
-    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials';
+    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials';
     group: '创作' | '角色与声音' | '素材与系统';
     label: string;
     description: string;
@@ -518,6 +531,14 @@ export function StudioSidebar({
         description: '拆句 · 字幕 · 任务包',
         countLabel: 'VoiceStudio',
         icon: AudioLines,
+      },
+      {
+        view: 'bgmLibrary',
+        group: '角色与声音',
+        label: 'BGM 素材库',
+        description: '无盾牌曲目 · 帮我选 · 授权留证',
+        countLabel: '60 首',
+        icon: Music,
       },
       {
         view: 'assetLibrary',

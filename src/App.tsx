@@ -65,6 +65,7 @@ const TutorialsWorkspace = lazyWithRetry(() => import('./features/tutorials/comp
 const DigitalHumanWorkspace = lazyWithRetry(() => import('./features/digitalHuman/components/DigitalHumanWorkspace.tsx'));
 const VoiceStudioWorkspace = lazyWithRetry(() => import('./features/voiceStudio/components/VoiceStudioWorkspace.tsx'));
 const DirectorDeskWorkspace = lazyWithRetry(() => import('./features/directorDesk/components/DirectorDeskWorkspace.tsx'));
+const BgmLibraryWorkspace = lazyWithRetry(() => import('./features/bgmLibrary/components/BgmLibraryWorkspace.tsx'));
 const FinalCutWorkspace = lazyWithRetry(() => import('./features/finalCut/components/FinalCutWorkspace.tsx'));
 const PublishDeskWorkspace = lazyWithRetry(() => import('./features/publishDesk/components/PublishDeskWorkspace.tsx'));
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
@@ -984,7 +985,7 @@ export default function App() {
     }
   };
 
-  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => {
+  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => {
     setSelectedGroupId(null);
 
     if (targetView === 'home') {
@@ -1357,6 +1358,18 @@ export default function App() {
           <VoiceStudioWorkspace onBack={() => setView('directorDesk')} />
         </Suspense>
       )
+    : view === 'bgmLibrary'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              BGM 素材库加载中…
+            </div>
+          )}
+        >
+          <BgmLibraryWorkspace onBack={() => setView('directorDesk')} />
+        </Suspense>
+      )
     : view === 'finalCut'
       ? (
         <Suspense
@@ -1366,7 +1379,7 @@ export default function App() {
             </div>
           )}
         >
-          <FinalCutWorkspace onBack={() => setView('directorDesk')} />
+          <FinalCutWorkspace onBack={() => setView('directorDesk')} onOpenBgmLibrary={() => setView('bgmLibrary')} />
         </Suspense>
       )
     : view === 'publishDesk'

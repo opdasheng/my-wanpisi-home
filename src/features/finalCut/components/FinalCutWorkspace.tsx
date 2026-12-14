@@ -43,6 +43,7 @@ import {
 
 type FinalCutWorkspaceProps = {
   onBack?: () => void;
+  onOpenBgmLibrary?: () => void;
 };
 
 type Clip = {
@@ -265,7 +266,7 @@ async function captureCoverJpeg(clip: Clip): Promise<Blob> {
   }
 }
 
-export default function FinalCutWorkspace({ onBack }: FinalCutWorkspaceProps) {
+export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCutWorkspaceProps) {
   const [clips, setClips] = useState<Clip[]>([]);
   const [extraAudio, setExtraAudio] = useState<ExtraAudio | null>(null);
   const [originalVolumePercent, setOriginalVolumePercent] = useState(100);
@@ -924,15 +925,31 @@ export default function FinalCutWorkspace({ onBack }: FinalCutWorkspaceProps) {
                     event.target.value = '';
                   }}
                 />
-                <button
-                  type="button"
-                  disabled={exporting}
-                  onClick={() => audioInputRef.current?.click()}
-                  className="studio-button studio-button-secondary min-h-11 w-full justify-center disabled:opacity-50"
-                >
-                  <Upload className="h-4 w-4" />
-                  {extraAudio ? '换一条音轨' : '选择配音 / BGM 文件（MP3 / WAV）'}
-                </button>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <button
+                    type="button"
+                    disabled={exporting}
+                    onClick={() => audioInputRef.current?.click()}
+                    className="studio-button studio-button-secondary min-h-11 flex-1 justify-center disabled:opacity-50"
+                  >
+                    <Upload className="h-4 w-4" />
+                    {extraAudio ? '换一条音轨' : '选择配音 / BGM 文件（MP3 / WAV）'}
+                  </button>
+                  {onOpenBgmLibrary ? (
+                    <button
+                      type="button"
+                      disabled={exporting}
+                      onClick={onOpenBgmLibrary}
+                      className="studio-button studio-button-secondary min-h-11 flex-1 justify-center disabled:opacity-50"
+                    >
+                      <Music className="h-4 w-4" />
+                      从 BGM 素材库选（60 首无盾牌）
+                    </button>
+                  ) : null}
+                </div>
+                <p className="text-xs leading-5 text-[var(--studio-dim)]">
+                  素材库选好后去 Pixabay 原页下载，再回这里上传铺轨。
+                </p>
                 {extraAudio ? (
                   <div className="min-w-0 space-y-2 rounded-[var(--studio-radius-control,10px)] border border-white/[0.08] bg-white/[0.02] p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--studio-muted)]">

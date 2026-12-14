@@ -56,6 +56,7 @@ export function isProjectDetailView(view: WorkspaceView) {
     && view !== 'tutorials'
     && view !== 'digitalHuman'
     && view !== 'voiceStudio'
+    && view !== 'bgmLibrary'
     && view !== 'directorDesk'
     && view !== 'finalCut'
     && view !== 'publishDesk'
