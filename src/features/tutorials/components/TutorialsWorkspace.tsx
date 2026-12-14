@@ -70,7 +70,7 @@ function ShowcaseVideoCard({ item }: { item: ShowcaseItem }) {
   };
 
   return (
-    <div ref={containerRef} className="group relative overflow-hidden rounded-[1.25rem] border border-white/10 bg-black/30">
+    <div ref={containerRef} className="group relative overflow-hidden rounded-[1.25rem] border border-[var(--studio-border)] bg-black/30">
       <div className="relative aspect-video w-full">
         {shouldLoad ? (
           <video
@@ -98,7 +98,7 @@ function ShowcaseVideoCard({ item }: { item: ShowcaseItem }) {
           type="button"
           onClick={togglePlay}
           aria-label={isPlaying ? '暂停视频' : '播放视频'}
-          className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-black/75"
+          className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--studio-border)] bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-black/75"
         >
           {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           {isPlaying ? '暂停' : '播放'}
@@ -107,7 +107,7 @@ function ShowcaseVideoCard({ item }: { item: ShowcaseItem }) {
           type="button"
           onClick={() => setIsMuted((prev) => !prev)}
           aria-label={isMuted ? '开启视频声音' : '关闭视频声音'}
-          className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-black/75"
+          className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--studio-border)] bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-black/75"
         >
           {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
           {isMuted ? '声音关闭' : '声音开启'}
@@ -118,7 +118,7 @@ function ShowcaseVideoCard({ item }: { item: ShowcaseItem }) {
           <div className="truncate text-sm font-semibold text-[var(--studio-text)]">{item.title}</div>
           <div className="mt-0.5 text-[11px] text-[var(--studio-dim)]">{item.sourceLabel}</div>
         </div>
-        <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-muted)]">
+        <span className="shrink-0 rounded-full border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-muted)]">
           VIDEO
         </span>
       </div>
@@ -147,7 +147,7 @@ function ShowcaseWall() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: index * 0.04, ease: 'easeOut' }}
-            className="group overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/[0.03]"
+            className="group overflow-hidden rounded-[1.25rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)]"
           >
             <div className="aspect-[3/4] w-full overflow-hidden">
               <img
@@ -182,15 +182,15 @@ function TutorialDetail({ entry, onBackToList }: { entry: TutorialEntry; onBackT
         返回教程列表
       </button>
 
-      <div className="overflow-hidden rounded-[1.5rem] border border-white/10">
+      <div className="overflow-hidden rounded-[1.5rem] border border-[var(--studio-border)]">
         <div className="relative aspect-[21/9] w-full">
           <img src={entry.cover} alt={entry.coverAlt} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-5">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-white/85">
-              <span className="rounded-full border border-white/25 bg-black/45 px-2.5 py-1">{entry.category}</span>
-              <span className="rounded-full border border-white/25 bg-black/45 px-2.5 py-1">{entry.level}</span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/45 px-2.5 py-1">
+              <span className="rounded-full border border-[var(--studio-border)] bg-black/45 px-2.5 py-1">{entry.category}</span>
+              <span className="rounded-full border border-[var(--studio-border)] bg-black/45 px-2.5 py-1">{entry.level}</span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--studio-border)] bg-black/45 px-2.5 py-1">
                 <Clock3 className="h-3 w-3" />
                 约 {entry.readingMinutes} 分钟
               </span>
@@ -221,7 +221,7 @@ function TutorialDetail({ entry, onBackToList }: { entry: TutorialEntry; onBackT
       {entry.tips.length > 0 ? (
         <StudioPanel className="p-5" tone="contrast">
           <div className="flex items-center gap-2 text-sm font-semibold text-[var(--studio-text)]">
-            <Lightbulb className="h-4 w-4 text-amber-300" />
+            <Lightbulb className="h-4 w-4 text-[var(--studio-signal)]" />
             实操提示
           </div>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 text-[var(--studio-muted)]">
@@ -325,7 +325,7 @@ export function TutorialsWorkspace({ onBack }: TutorialsWorkspaceProps) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.28, delay: index * 0.04, ease: 'easeOut' }}
                     whileHover={{ y: -3 }}
-                    className="group overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/[0.03] text-left transition-colors hover:border-cyan-300/25"
+                    className="group overflow-hidden rounded-[1.25rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-left transition-colors hover:border-cyan-300/25"
                   >
                     <div className="relative aspect-[16/9] w-full overflow-hidden">
                       <img
@@ -334,7 +334,7 @@ export function TutorialsWorkspace({ onBack }: TutorialsWorkspaceProps) {
                         decoding="async"
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04]"
                       />
-                      <span className="absolute left-3 top-3 rounded-full border border-white/25 bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white">
+                      <span className="absolute left-3 top-3 rounded-full border border-[var(--studio-border)] bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white">
                         {entry.category}
                       </span>
                     </div>
@@ -378,6 +378,9 @@ export function TutorialsWorkspace({ onBack }: TutorialsWorkspaceProps) {
             OneFlow 基于开源项目 Tapdance 二次开发。成片台本地剪辑使用 mediabunny（MPL-2.0），
             配音波形使用 wavesurfer.js（BSD-3-Clause），制作包 ZIP 使用 fflate（MIT）。
             这些库都在你的浏览器本地运行，感谢开源作者。
+          </p>
+          <p className="mt-3 text-xs leading-5 text-[var(--studio-dim)]">
+            OneFlow 的颜色：水为海、火为光、土为金——深海打底，暮紫过渡，火与金只点在主动作上。
           </p>
         </section>
       </div>

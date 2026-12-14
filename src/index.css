@@ -5,6 +5,211 @@
    System font stacks only — no external font files. */
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  /* V7 不要灰色: every legacy neutral/accent utility scale is remapped to
+     the sea. zinc/stone/gray/neutral/slate + indigo/violet/sky/cyan/blue
+     become the fjord ladder; amber/orange/yellow become the one signal;
+     red/rose and emerald/green/teal stay semantic, muted. No grey survives
+     anywhere a utility class is used — one palette, every colour intentional. */
+  --color-white: #F7FBFD; /* mist white, never pure white */
+  --color-black: #081826; /* deep-sea ink, never pure black */
+  --color-zinc-50: #E8F2F8;
+  --color-zinc-100: #E6F0F6;
+  --color-zinc-200: #CFE0EC;
+  --color-zinc-300: #A3BED0;
+  --color-zinc-400: #82A7BE;
+  --color-zinc-500: #648CA6;
+  --color-zinc-600: #496F8A;
+  --color-zinc-700: #365874;
+  --color-zinc-800: #213F58;
+  --color-zinc-900: #142D42;
+  --color-zinc-950: #0C1B29;
+  --color-stone-50: #E8F2F8;
+  --color-stone-100: #E6F0F6;
+  --color-stone-200: #CFE0EC;
+  --color-stone-300: #A9C2D4;
+  --color-stone-400: #648CA6;
+  --color-stone-500: #4E728D;
+  --color-stone-600: #3E5F78;
+  --color-stone-700: #365874;
+  --color-stone-800: #213F58;
+  --color-stone-900: #142D42;
+  --color-stone-950: #0C1B29;
+  --color-gray-50: #E8F2F8;
+  --color-gray-100: #E6F0F6;
+  --color-gray-200: #CFE0EC;
+  --color-gray-300: #A3BED0;
+  --color-gray-400: #82A7BE;
+  --color-gray-500: #648CA6;
+  --color-gray-600: #496F8A;
+  --color-gray-700: #365874;
+  --color-gray-800: #213F58;
+  --color-gray-900: #142D42;
+  --color-gray-950: #0C1B29;
+  --color-neutral-50: #E8F2F8;
+  --color-neutral-100: #E6F0F6;
+  --color-neutral-200: #CFE0EC;
+  --color-neutral-300: #A3BED0;
+  --color-neutral-400: #82A7BE;
+  --color-neutral-500: #648CA6;
+  --color-neutral-600: #496F8A;
+  --color-neutral-700: #365874;
+  --color-neutral-800: #213F58;
+  --color-neutral-900: #142D42;
+  --color-neutral-950: #0C1B29;
+  --color-slate-50: #E8F2F8;
+  --color-slate-100: #E6F0F6;
+  --color-slate-200: #CFE0EC;
+  --color-slate-300: #A3BED0;
+  --color-slate-400: #82A7BE;
+  --color-slate-500: #648CA6;
+  --color-slate-600: #496F8A;
+  --color-slate-700: #365874;
+  --color-slate-800: #213F58;
+  --color-slate-900: #142D42;
+  --color-slate-950: #0C1B29;
+  --color-indigo-50: #E8F2F8;
+  --color-indigo-100: #E6F0F6;
+  --color-indigo-200: #CFE0EC;
+  --color-indigo-300: #A3BED0;
+  --color-indigo-400: #82A7BE;
+  --color-indigo-500: #648CA6;
+  --color-indigo-600: #496F8A;
+  --color-indigo-700: #365874;
+  --color-indigo-800: #213F58;
+  --color-indigo-900: #142D42;
+  --color-indigo-950: #0C1B29;
+  --color-violet-50: #E8F2F8;
+  --color-violet-100: #E6F0F6;
+  --color-violet-200: #CFE0EC;
+  --color-violet-300: #A3BED0;
+  --color-violet-400: #82A7BE;
+  --color-violet-500: #648CA6;
+  --color-violet-600: #496F8A;
+  --color-violet-700: #365874;
+  --color-violet-800: #213F58;
+  --color-violet-900: #142D42;
+  --color-violet-950: #0C1B29;
+  --color-sky-50: #E8F2F8;
+  --color-sky-100: #E6F0F6;
+  --color-sky-200: #CFE0EC;
+  --color-sky-300: #A3BED0;
+  --color-sky-400: #82A7BE;
+  --color-sky-500: #648CA6;
+  --color-sky-600: #496F8A;
+  --color-sky-700: #365874;
+  --color-sky-800: #213F58;
+  --color-sky-900: #142D42;
+  --color-sky-950: #0C1B29;
+  --color-cyan-50: #E8F2F8;
+  --color-cyan-100: #E6F0F6;
+  --color-cyan-200: #CFE0EC;
+  --color-cyan-300: #A3BED0;
+  --color-cyan-400: #82A7BE;
+  --color-cyan-500: #648CA6;
+  --color-cyan-600: #496F8A;
+  --color-cyan-700: #365874;
+  --color-cyan-800: #213F58;
+  --color-cyan-900: #142D42;
+  --color-cyan-950: #0C1B29;
+  --color-blue-50: #E8F2F8;
+  --color-blue-100: #E6F0F6;
+  --color-blue-200: #CFE0EC;
+  --color-blue-300: #A3BED0;
+  --color-blue-400: #82A7BE;
+  --color-blue-500: #648CA6;
+  --color-blue-600: #496F8A;
+  --color-blue-700: #365874;
+  --color-blue-800: #213F58;
+  --color-blue-900: #142D42;
+  --color-blue-950: #0C1B29;
+  --color-amber-50: #FFF6E8;
+  --color-amber-100: #FFEBCB;
+  --color-amber-200: #FFD9A0;
+  --color-amber-300: #FFC073;
+  --color-amber-400: #FFB454;
+  --color-amber-500: #F5A03C;
+  --color-amber-600: #D97F1E;
+  --color-amber-700: #B4640F;
+  --color-amber-800: #8A5200;
+  --color-amber-900: #6B4005;
+  --color-amber-950: #4A2C04;
+  --color-orange-50: #FFF6E8;
+  --color-orange-100: #FFEBCB;
+  --color-orange-200: #FFD9A0;
+  --color-orange-300: #FFC073;
+  --color-orange-400: #FFB454;
+  --color-orange-500: #F5A03C;
+  --color-orange-600: #D97F1E;
+  --color-orange-700: #B4640F;
+  --color-orange-800: #8A5200;
+  --color-orange-900: #6B4005;
+  --color-orange-950: #4A2C04;
+  --color-yellow-50: #FFF6E8;
+  --color-yellow-100: #FFEBCB;
+  --color-yellow-200: #FFD9A0;
+  --color-yellow-300: #FFC073;
+  --color-yellow-400: #FFB454;
+  --color-yellow-500: #F5A03C;
+  --color-yellow-600: #D97F1E;
+  --color-yellow-700: #B4640F;
+  --color-yellow-800: #8A5200;
+  --color-yellow-900: #6B4005;
+  --color-yellow-950: #4A2C04;
+  --color-red-50: #FBF0EE;
+  --color-red-100: #F6DEDA;
+  --color-red-200: #EFC0B9;
+  --color-red-300: #E29A90;
+  --color-red-400: #D17366;
+  --color-red-500: #BE554A;
+  --color-red-600: #A03E35;
+  --color-red-700: #82312B;
+  --color-red-800: #662722;
+  --color-red-900: #4E1F1B;
+  --color-red-950: #351512;
+  --color-rose-50: #FBF0EE;
+  --color-rose-100: #F6DEDA;
+  --color-rose-200: #EFC0B9;
+  --color-rose-300: #E29A90;
+  --color-rose-400: #D17366;
+  --color-rose-500: #BE554A;
+  --color-rose-600: #A03E35;
+  --color-rose-700: #82312B;
+  --color-rose-800: #662722;
+  --color-rose-900: #4E1F1B;
+  --color-rose-950: #351512;
+  --color-emerald-50: #E2F1E8;
+  --color-emerald-100: #D8ECE1;
+  --color-emerald-200: #B5DAC7;
+  --color-emerald-300: #8CC3A8;
+  --color-emerald-400: #62A686;
+  --color-emerald-500: #478A6B;
+  --color-emerald-600: #357054;
+  --color-emerald-700: #2A5A44;
+  --color-emerald-800: #214737;
+  --color-emerald-900: #19382C;
+  --color-emerald-950: #10261D;
+  --color-green-50: #E2F1E8;
+  --color-green-100: #D8ECE1;
+  --color-green-200: #B5DAC7;
+  --color-green-300: #8CC3A8;
+  --color-green-400: #62A686;
+  --color-green-500: #478A6B;
+  --color-green-600: #357054;
+  --color-green-700: #2A5A44;
+  --color-green-800: #214737;
+  --color-green-900: #19382C;
+  --color-green-950: #10261D;
+  --color-teal-50: #E2F1E8;
+  --color-teal-100: #D8ECE1;
+  --color-teal-200: #B5DAC7;
+  --color-teal-300: #8CC3A8;
+  --color-teal-400: #62A686;
+  --color-teal-500: #478A6B;
+  --color-teal-600: #357054;
+  --color-teal-700: #2A5A44;
+  --color-teal-800: #214737;
+  --color-teal-900: #19382C;
+  --color-teal-950: #10261D;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
@@ -16,6 +221,18 @@
   --studio-fjord: #3A617E;
   --studio-mist: #A3BED0;
   --studio-foam: #EDF3F7;
+  /* V7 日落 light: deeper fire/gold/dusk for foam contrast */
+  --studio-ember: #C23E16;
+  --studio-gold: #8A5F1E;
+  --studio-dusk: #6E4FA8;
+  --studio-gradient-sunset: linear-gradient(100deg, #335672 0%, #7A5CA8 38%, #E04E24 72%, #E8A33D 100%);
+  --studio-gradient-fire: linear-gradient(135deg, #EE6A3A 0%, #F5A03C 55%, #E8B96A 100%);
+  /* V7 日落: 水=深海, 暮紫过渡, 火=余烬, 土=暖金沙 */
+  --studio-ember: #FF6B3D;
+  --studio-gold: #E8B96A;
+  --studio-dusk: #9A7BD8;
+  --studio-gradient-sunset: linear-gradient(100deg, #1E3D56 0%, #7A5CA8 38%, #FF6B3D 72%, #FFB454 100%);
+  --studio-gradient-fire: linear-gradient(135deg, #FF6B3D 0%, #FFB454 55%, #E8B96A 100%);
   --studio-radius-card: 16px;
   --studio-radius-control: 10px;
   /* V6 motion tokens */
@@ -119,7 +336,7 @@
   --studio-bg-tertiary: #D8E5EE;
   --studio-surface: rgba(252, 254, 255, 0.9);
   --studio-surface-soft: rgba(248, 251, 253, 0.66);
-  --studio-surface-contrast: rgba(255, 255, 255, 0.97);
+  --studio-surface-contrast: rgba(237, 243, 247, 0.97);
   --studio-loading-bg: rgba(233, 241, 246, 0.72);
   --studio-field: rgba(216, 229, 238, 0.55);
   --studio-border: rgba(58, 97, 126, 0.22);
@@ -131,7 +348,7 @@
   --studio-select-bg: rgba(248, 251, 253, 0.92);
   --studio-select-border: rgba(58, 97, 126, 0.2);
   --studio-select-text: #14324A;
-  --studio-select-highlight: rgba(255, 255, 255, 0.7);
+  --studio-select-highlight: rgba(237, 243, 247, 0.7);
   --studio-select-panel-bg: rgba(248, 251, 253, 0.97);
   --studio-select-panel-border: rgba(58, 97, 126, 0.24);
   --studio-select-panel-shadow: 0 22px 52px rgba(58, 97, 126, 0.22);
@@ -142,7 +359,7 @@
   --studio-select-option-selected-hover-bg: rgba(58, 97, 126, 0.24);
   --studio-select-option-selected-text: #0F1F2E;
   --studio-shadow: 0 24px 56px rgba(15, 31, 46, 0.14);
-  --studio-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 16px 34px rgba(58, 97, 126, 0.14);
+  --studio-panel-shadow: inset 0 1px 0 rgba(237, 243, 247, 0.72), 0 16px 34px rgba(58, 97, 126, 0.14);
   --studio-chrome-bg: rgba(237, 243, 247, 0.86);
   --studio-chrome-border: rgba(58, 97, 126, 0.16);
   --studio-chrome-divider: rgba(58, 97, 126, 0.2);
@@ -499,20 +716,20 @@ body {
   --final-video-pending-sky-bg: radial-gradient(circle at 42% 36%, rgba(143, 204, 255, 0.94), rgba(45, 143, 255, 0.48) 34%, rgba(12, 86, 168, 0.08) 60%, rgba(12, 86, 168, 0) 76%);
   --final-video-pending-cyan-bg: radial-gradient(circle at 52% 42%, rgba(39, 185, 255, 0.8), rgba(5, 121, 247, 0.38) 36%, rgba(2, 52, 112, 0.04) 64%, rgba(2, 52, 112, 0) 80%);
   --final-video-pending-warm-bg: radial-gradient(circle at 50% 42%, rgba(255, 214, 163, 0.66), rgba(255, 180, 84, 0.3) 34%, rgba(255, 180, 84, 0.02) 60%, rgba(255, 180, 84, 0) 76%);
-  --final-video-pending-sweep-bg: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+  --final-video-pending-sweep-bg: linear-gradient(90deg, rgba(237, 243, 247, 0), rgba(237, 243, 247, 0.18), rgba(237, 243, 247, 0));
   --final-video-pending-veil-bg:
     radial-gradient(circle at 68% 28%, rgba(104, 181, 255, 0.18), transparent 26%),
     radial-gradient(circle at 60% 82%, rgba(24, 168, 255, 0.18), transparent 24%),
     radial-gradient(circle at 44% 12%, rgba(255, 214, 179, 0.16), transparent 18%),
-    radial-gradient(circle at left, rgba(0, 0, 0, 0.68), transparent 36%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.46));
-  --final-video-pending-chip-bg: rgba(0, 0, 0, 0.24);
-  --final-video-pending-chip-border: rgba(255, 255, 255, 0.12);
-  --final-video-pending-chip-text: rgba(255, 255, 255, 0.85);
-  --final-video-pending-chip-arrow: rgba(255, 255, 255, 0.58);
-  --final-video-pending-copy-bg: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.16) 28%, rgba(0, 0, 0, 0.78));
-  --final-video-pending-title: rgba(255, 255, 255, 0.92);
-  --final-video-pending-description: rgba(255, 255, 255, 0.64);
+    radial-gradient(circle at left, rgba(4, 14, 24, 0.68), transparent 36%),
+    linear-gradient(180deg, rgba(4, 14, 24, 0.02), rgba(4, 14, 24, 0.46));
+  --final-video-pending-chip-bg: rgba(4, 14, 24, 0.24);
+  --final-video-pending-chip-border: rgba(237, 243, 247, 0.12);
+  --final-video-pending-chip-text: rgba(237, 243, 247, 0.85);
+  --final-video-pending-chip-arrow: rgba(237, 243, 247, 0.58);
+  --final-video-pending-copy-bg: linear-gradient(180deg, rgba(4, 14, 24, 0), rgba(4, 14, 24, 0.16) 28%, rgba(4, 14, 24, 0.78));
+  --final-video-pending-title: rgba(237, 243, 247, 0.92);
+  --final-video-pending-description: rgba(237, 243, 247, 0.64);
   background: var(--final-video-pending-shell-bg);
 }
 
@@ -523,18 +740,18 @@ body {
   --final-video-pending-sky-bg: radial-gradient(circle at 42% 36%, rgba(105, 174, 255, 0.96), rgba(69, 142, 230, 0.64) 34%, rgba(69, 142, 230, 0.18) 60%, rgba(69, 142, 230, 0) 78%);
   --final-video-pending-cyan-bg: radial-gradient(circle at 52% 42%, rgba(56, 198, 255, 0.84), rgba(33, 151, 232, 0.46) 36%, rgba(33, 151, 232, 0.12) 64%, rgba(33, 151, 232, 0) 82%);
   --final-video-pending-warm-bg: radial-gradient(circle at 50% 42%, rgba(255, 214, 163, 0.9), rgba(255, 180, 84, 0.48) 34%, rgba(255, 180, 84, 0.1) 60%, rgba(255, 180, 84, 0) 80%);
-  --final-video-pending-sweep-bg: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0));
+  --final-video-pending-sweep-bg: linear-gradient(90deg, rgba(237, 243, 247, 0), rgba(237, 243, 247, 0.42), rgba(237, 243, 247, 0));
   --final-video-pending-veil-bg:
     radial-gradient(circle at 68% 26%, rgba(91, 164, 241, 0.22), transparent 28%),
     radial-gradient(circle at 60% 82%, rgba(76, 193, 240, 0.2), transparent 24%),
     radial-gradient(circle at 42% 12%, rgba(255, 204, 148, 0.28), transparent 18%),
     radial-gradient(circle at left, rgba(86, 109, 145, 0.2), transparent 38%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(238, 242, 248, 0.64));
+    linear-gradient(180deg, rgba(237, 243, 247, 0.02), rgba(238, 242, 248, 0.64));
   --final-video-pending-chip-bg: rgba(251, 252, 255, 0.56);
   --final-video-pending-chip-border: rgba(51, 74, 106, 0.14);
   --final-video-pending-chip-text: rgba(35, 53, 75, 0.9);
   --final-video-pending-chip-arrow: rgba(69, 97, 131, 0.56);
-  --final-video-pending-copy-bg: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(243, 246, 250, 0.18) 28%, rgba(238, 242, 247, 0.84));
+  --final-video-pending-copy-bg: linear-gradient(180deg, rgba(237, 243, 247, 0), rgba(243, 246, 250, 0.18) 28%, rgba(238, 242, 247, 0.84));
   --final-video-pending-title: rgba(28, 43, 63, 0.92);
   --final-video-pending-description: rgba(53, 71, 96, 0.78);
 }
@@ -584,7 +801,7 @@ body {
   border: 1px solid var(--final-video-pending-chip-border);
   background: var(--final-video-pending-chip-bg);
   color: var(--final-video-pending-chip-text);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(237, 243, 247, 0.08);
 }
 
 .studio-final-video-pending__chip-arrow {
@@ -729,7 +946,7 @@ body {
 .studio-button-primary {
   color: var(--studio-signal-ink);
   background: var(--studio-signal);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(237, 243, 247, 0.35);
   font-weight: 600;
 }
 
@@ -828,7 +1045,7 @@ body {
 }
 
 .theme-light .fast-reference-add-button {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(237, 243, 247, 0.72);
 }
 
 .theme-light .fast-reference-add-button-image {
@@ -1294,7 +1511,7 @@ body {
 
 .theme-light .app-main .bg-zinc-900.border,
 .theme-light .app-main .bg-zinc-950.border {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.64), 0 18px 38px rgba(58, 97, 126, 0.14);
+  box-shadow: inset 0 1px 0 rgba(237, 243, 247, 0.64), 0 18px 38px rgba(58, 97, 126, 0.14);
 }
 
 .theme-light .bg-black,
@@ -1661,7 +1878,7 @@ button, a, input, select, textarea, [role="button"] {
   .studio-button:hover:not(:disabled) { transform: translateY(-1px); }
   .studio-button-primary:hover:not(:disabled) {
     background: #FFC073;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px rgba(255,180,84,0.28);
+    box-shadow: inset 0 1px 0 rgba(237,243,247,0.4), 0 8px 22px rgba(255,180,84,0.28);
   }
   .studio-button-secondary:hover:not(:disabled) {
     border-color: var(--studio-border-strong);
@@ -1791,4 +2008,120 @@ button, a, input, select, textarea, [role="button"] {
   .studio-spinner { animation-duration: 1.6s; }
   .studio-button:hover:not(:disabled), .flowline-card-hover:hover { transform: none; }
   .studio-spotlight::after { display: none; }
+}
+
+/* ===== V7 不要灰色 · 乔布斯式减法 =====
+   No grey: ink is deep sea, secondary text is mist, surfaces are foam/sea,
+   one amber signal. Subtraction: borders retreat, decoration removed,
+   hierarchy comes from surface steps, whitespace and type scale. */
+:root {
+  --studio-border: rgba(163, 190, 208, 0.11);
+  --studio-border-strong: rgba(163, 190, 208, 0.28);
+  --studio-panel-shadow: 0 18px 40px rgba(4, 14, 24, 0.28);
+}
+.theme-light {
+  --studio-border: rgba(58, 97, 126, 0.13);
+  --studio-border-strong: rgba(58, 97, 126, 0.3);
+  --studio-panel-shadow: 0 18px 40px rgba(58, 97, 126, 0.1);
+}
+/* decoration removed: no orbs, no grid, one quiet sea gradient */
+.studio-orb { display: none; }
+.theme-light.app-shell::before { background-image: none; opacity: 0; }
+.app-shell { background: linear-gradient(180deg, var(--studio-bg-secondary), var(--studio-bg) 26rem); }
+.theme-light.app-shell { background: linear-gradient(180deg, #E8F2F8, var(--studio-bg) 26rem); }
+
+/* type hierarchy: bigger, tighter titles; calm body; quieter meta */
+body { letter-spacing: 0.01em; }
+.studio-eyebrow { font-size: 0.68rem; letter-spacing: 0.22em; color: var(--studio-dim); }
+.theme-light .studio-eyebrow { color: var(--studio-fjord); }
+.studio-page-title {
+  margin-top: 0.7rem;
+  font-size: clamp(2.3rem, 4.6vw, 3.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+}
+.studio-page-description { margin-top: 1.1rem; max-width: 44rem; font-size: 1rem; line-height: 1.85; }
+.studio-page { padding: 2.5rem 0 4rem; }
+
+/* panels: surface step + whitespace separate, border whispers */
+.studio-panel { border-color: var(--studio-border); }
+@media (hover: hover) and (pointer: fine) {
+  .studio-panel:hover { border-color: var(--studio-border-strong); }
+}
+.studio-chip { border-color: transparent; }
+.studio-modal-panel { border-color: var(--studio-border); }
+
+/* fields keep affordance even as panel borders retreat */
+.studio-input, .studio-textarea, .studio-select, .studio-inline-input {
+  border-color: var(--studio-border-strong);
+}
+
+/* one primary action per screen: amber primary, mist-outline secondary,
+   transparent ghost, semantic-red danger. Nothing else competes. */
+.studio-button-secondary {
+  border-color: var(--studio-border-strong);
+  background: transparent;
+  color: var(--studio-text);
+}
+.studio-button-secondary:hover:not(:disabled) { background: var(--studio-surface-soft); }
+.studio-button-danger {
+  border-color: var(--studio-danger-border);
+  background: transparent;
+  color: var(--studio-danger-text);
+}
+.studio-button-danger:hover:not(:disabled) { background: var(--studio-danger-bg); }
+
+/* ===== V7 日落 + 舔屏感: gradients only at brand moments & primary action.
+   Juicy = sheen sweep, jelly press, specular highlight, breathing glow.
+   Transform/opacity only; touch gets instant highlight + rebound. ===== */
+.studio-button { position: relative; overflow: hidden; }
+.studio-button-primary {
+  background: var(--studio-gradient-fire);
+  box-shadow: inset 0 1px 0 rgba(237, 243, 247, 0.45), 0 6px 20px rgba(255, 107, 61, 0.28);
+  animation: studio-breathe 3.2s ease-in-out infinite;
+}
+.studio-button-primary::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(247, 251, 253, 0.55) 50%, transparent 70%);
+  transform: translateX(-130%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-button-primary:hover:not(:disabled) {
+    background: var(--studio-gradient-fire);
+    filter: brightness(1.06) saturate(1.05);
+    box-shadow: inset 0 1px 0 rgba(237, 243, 247, 0.5), 0 10px 28px rgba(255, 107, 61, 0.38);
+  }
+  .studio-button:hover:not(:disabled)::after { animation: studio-sheen 0.7s var(--motion-ease); }
+}
+.studio-button:active:not(:disabled) { animation: studio-jelly 0.45s var(--motion-ease-press); }
+.studio-button:active:not(:disabled)::after { animation: studio-sheen 0.45s var(--motion-ease); }
+@keyframes studio-sheen { to { transform: translateX(130%); } }
+@keyframes studio-jelly {
+  0% { transform: scale(0.96); } 55% { transform: scale(1.02); } 100% { transform: scale(1); }
+}
+@keyframes studio-breathe {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(237,243,247,0.45), 0 6px 20px rgba(255,107,61,0.24); }
+  50% { box-shadow: inset 0 1px 0 rgba(237,243,247,0.5), 0 8px 26px rgba(255,107,61,0.4); }
+}
+/* specular card highlight: mist core, dusk-violet and ember fringe */
+@media (hover: hover) and (pointer: fine) {
+  .studio-spotlight::after {
+    background:
+      radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        color-mix(in srgb, var(--studio-foam) 14%, transparent), transparent 55%),
+      radial-gradient(560px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        color-mix(in srgb, var(--studio-dusk) 10%, transparent), transparent 70%);
+  }
+}
+/* jelly switch/slider + copy-success pop */
+.studio-switch, .studio-switch::after { transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+input[type="range"] { accent-color: var(--studio-ember); }
+input[type="range"]:active { filter: brightness(1.15); }
+.studio-pop { animation: studio-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes studio-pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .studio-button-primary { animation: none; }
+  .studio-button:active:not(:disabled), .studio-pop { animation: none; }
+  .studio-button::after { display: none; }
 }

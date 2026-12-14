@@ -538,7 +538,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
 
         <StudioPanel className="p-4" tone="soft">
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[var(--studio-signal,#FFB454)]">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-signal)]">
               <ShieldCheck className="h-4 w-4" />
             </span>
             <p className="min-w-0 text-sm leading-6 text-[var(--studio-muted)]">
@@ -546,7 +546,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
               片段只在当前页面里解码、混音、编码，关掉页面即释放。输出尺寸以第一段为准（宽上限
               1080、等比缩小），不同尺寸的段会完整放进画面、四周留深海底色，不裁切不拉伸。
               {!webCodecsSupported ? (
-                <span className="mt-1 block font-semibold text-[var(--studio-signal,#FFB454)]">
+                <span className="mt-1 block font-semibold text-[var(--studio-signal)]">
                   注意：当前浏览器不支持 WebCodecs 本地编码，可以先排片段、截封面；导出 MP4 请换新版
                   Chrome / Edge 打开本页。
                 </span>
@@ -559,7 +559,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
           <StudioPanel className="space-y-2 p-4" tone="soft">
             {notices.map((notice, index) => (
               <div key={`${notice}-${index}`} className="flex items-start gap-2 text-sm leading-6 text-[var(--studio-muted)]">
-                <CircleAlert className="mt-1 h-4 w-4 shrink-0 text-[var(--studio-signal,#FFB454)]" />
+                <CircleAlert className="mt-1 h-4 w-4 shrink-0 text-[var(--studio-signal)]" />
                 <span className="min-w-0 break-words">{notice}</span>
                 <button
                   type="button"
@@ -635,15 +635,15 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                 className={cx(
                   'flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--studio-radius-card,16px)] border border-dashed px-4 py-6 text-center transition-colors duration-200',
                   isDragOver
-                    ? 'border-[var(--studio-signal,#FFB454)] bg-[color-mix(in_srgb,var(--studio-signal,#FFB454)_10%,transparent)]'
-                    : 'border-[var(--studio-border-strong)] bg-[var(--studio-surface-soft)] hover:border-[var(--studio-mist,#A3BED0)]',
+                    ? 'border-[var(--studio-signal)] bg-[color-mix(in_srgb,var(--studio-signal)_10%,transparent)]'
+                    : 'border-[var(--studio-border-strong)] bg-[var(--studio-surface-soft)] hover:border-[var(--studio-mist)]',
                   exporting && 'pointer-events-none opacity-50',
                 )}
               >
                 {isProbing ? (
-                  <Loader2 className="h-6 w-6 animate-spin text-[var(--studio-signal,#FFB454)]" />
+                  <Loader2 className="h-6 w-6 animate-spin text-[var(--studio-signal)]" />
                 ) : (
-                  <Upload className="h-6 w-6 text-[var(--studio-signal,#FFB454)]" />
+                  <Upload className="h-6 w-6 text-[var(--studio-signal)]" />
                 )}
                 <span className="text-sm font-semibold text-[var(--studio-text)]">
                   {isProbing ? '正在读取片段信息…' : '拖入视频片段，或点这里选择（可多选）'}
@@ -654,9 +654,9 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
               </div>
 
               {clips.length === 0 ? (
-                <div className="space-y-3 rounded-[var(--studio-radius-card,16px)] border border-white/[0.08] bg-white/[0.02] p-4">
+                <div className="space-y-3 rounded-[var(--studio-radius-card,16px)] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-4">
                   <div className="flex items-center gap-2 text-sm font-semibold text-[var(--studio-text)]">
-                    <Clapperboard className="h-4 w-4 text-[var(--studio-signal,#FFB454)]" />
+                    <Clapperboard className="h-4 w-4 text-[var(--studio-signal)]" />
                     四步出成片
                   </div>
                   <ol className="grid gap-2 text-sm leading-6 text-[var(--studio-muted)] sm:grid-cols-2">
@@ -715,14 +715,14 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                           setDropTargetId(null);
                         }}
                         className={cx(
-                          'min-w-0 rounded-[var(--studio-radius-card,16px)] border bg-white/[0.02] p-3.5 transition-colors duration-200',
+                          'min-w-0 rounded-[var(--studio-radius-card,16px)] border bg-[var(--studio-surface-soft)] p-3.5 transition-colors duration-200',
                           dropTargetId === clip.id
-                            ? 'border-[var(--studio-signal,#FFB454)]'
-                            : 'border-white/[0.08]',
+                            ? 'border-[var(--studio-signal)]'
+                            : 'border-[var(--studio-border)]',
                         )}
                       >
                         <div className="flex min-w-0 items-start gap-3">
-                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--studio-signal,#FFB454)] text-xs font-bold text-[var(--studio-signal-ink,#0F1F2E)]">
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--studio-signal)] text-xs font-bold text-[var(--studio-signal-ink)]">
                             {index + 1}
                           </span>
                           <video
@@ -750,7 +750,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                               <span>{formatBytes(clip.sizeBytes)}</span>
                               <span>
                                 剪后{' '}
-                                <span className="font-mono font-semibold text-[var(--studio-signal,#FFB454)]">
+                                <span className="font-mono font-semibold text-[var(--studio-signal)]">
                                   {formatDuration(effective)}
                                 </span>
                               </span>
@@ -762,7 +762,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                               aria-label={`第 ${index + 1} 段上移`}
                               disabled={exporting || index === 0}
                               onClick={() => setClips((prev) => moveSegmentBy(prev, index, -1))}
-                              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-[var(--studio-muted)] transition-colors hover:text-[var(--studio-text)] disabled:cursor-not-allowed disabled:opacity-35"
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--studio-border)] text-[var(--studio-muted)] transition-colors hover:text-[var(--studio-text)] disabled:cursor-not-allowed disabled:opacity-35"
                             >
                               <ArrowUp className="h-4 w-4" />
                             </button>
@@ -771,7 +771,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                               aria-label={`第 ${index + 1} 段下移`}
                               disabled={exporting || index === clips.length - 1}
                               onClick={() => setClips((prev) => moveSegmentBy(prev, index, 1))}
-                              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-[var(--studio-muted)] transition-colors hover:text-[var(--studio-text)] disabled:cursor-not-allowed disabled:opacity-35"
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--studio-border)] text-[var(--studio-muted)] transition-colors hover:text-[var(--studio-text)] disabled:cursor-not-allowed disabled:opacity-35"
                             >
                               <ArrowDown className="h-4 w-4" />
                             </button>
@@ -789,7 +789,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                                 window.setTimeout(() => setDraggingClipId(null), 0);
                               }
                             }}
-                            className="inline-flex h-11 w-10 shrink-0 cursor-grab items-center justify-center rounded-[var(--studio-radius-control,10px)] border border-white/[0.08] text-[var(--studio-dim)] active:cursor-grabbing"
+                            className="inline-flex h-11 w-10 shrink-0 cursor-grab items-center justify-center rounded-[var(--studio-radius-control,10px)] border border-[var(--studio-border)] text-[var(--studio-dim)] active:cursor-grabbing"
                           >
                             <GripVertical className="h-4 w-4" />
                           </span>
@@ -842,7 +842,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                           </button>
                         </div>
                         {trimErrors.length > 0 ? (
-                          <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-[var(--studio-signal,#FFB454)]">
+                          <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-[var(--studio-signal)]">
                             <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                             <span className="min-w-0">{trimErrors.join(' ')}</span>
                           </p>
@@ -889,7 +889,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                   onChange={(event) =>
                     setOriginalVolumePercent(clampVolumePercent(Number(event.target.value)))
                   }
-                  className="h-11 w-full accent-[#FFB454]"
+                  className="h-11 w-full accent-[var(--studio-signal)]"
                   aria-label="原片音量"
                 />
                 <span className="text-xs leading-5 text-[var(--studio-dim)]">
@@ -897,7 +897,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                 </span>
               </label>
 
-              <div className="space-y-3 border-t border-white/[0.08] pt-4">
+              <div className="space-y-3 border-t border-[var(--studio-border)] pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--studio-muted)]">
                     <Music className="h-3.5 w-3.5" />
@@ -951,7 +951,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                   素材库选好后去 Pixabay 原页下载，再回这里上传铺轨。
                 </p>
                 {extraAudio ? (
-                  <div className="min-w-0 space-y-2 rounded-[var(--studio-radius-control,10px)] border border-white/[0.08] bg-white/[0.02] p-3.5">
+                  <div className="min-w-0 space-y-2 rounded-[var(--studio-radius-control,10px)] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--studio-muted)]">
                       <span className="min-w-0 break-all font-semibold text-[var(--studio-text)]">
                         {extraAudio.name}
@@ -988,7 +988,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                     onChange={(event) =>
                       setExtraVolumePercent(clampVolumePercent(Number(event.target.value)))
                     }
-                    className="h-11 w-full accent-[#FFB454] disabled:opacity-40"
+                    className="h-11 w-full accent-[var(--studio-signal)] disabled:opacity-40"
                     aria-label="配音或 BGM 音量"
                   />
                   <span className="text-xs leading-5 text-[var(--studio-dim)]">
@@ -1018,7 +1018,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="min-w-0 rounded-[var(--studio-radius-control,10px)] border border-white/[0.08] bg-white/[0.02] px-2 py-3"
+                    className="min-w-0 rounded-[var(--studio-radius-control,10px)] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] px-2 py-3"
                   >
                     <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--studio-dim)]">
                       {stat.label}
@@ -1031,10 +1031,10 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
               </div>
 
               {clips.length > 0 && plan.errors.length > 0 ? (
-                <div className="space-y-1.5 rounded-[var(--studio-radius-control,10px)] border border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_35%,transparent)] bg-[color-mix(in_srgb,var(--studio-signal,#FFB454)_8%,transparent)] p-3.5">
+                <div className="space-y-1.5 rounded-[var(--studio-radius-control,10px)] border border-[color-mix(in_srgb,var(--studio-signal)_35%,transparent)] bg-[color-mix(in_srgb,var(--studio-signal)_8%,transparent)] p-3.5">
                   {plan.errors.map((error) => (
                     <p key={error} className="flex items-start gap-1.5 text-xs leading-5 text-[var(--studio-muted)]">
-                      <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--studio-signal,#FFB454)]" />
+                      <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--studio-signal)]" />
                       <span className="min-w-0 break-words">{error}</span>
                     </p>
                   ))}
@@ -1046,9 +1046,9 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--studio-muted)]">
                     <span className="inline-flex min-w-0 items-center gap-1.5">
                       {exporting ? (
-                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--studio-signal,#FFB454)]" />
+                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--studio-signal)]" />
                       ) : (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-[var(--studio-signal,#FFB454)]" />
+                        <Check className="h-3.5 w-3.5 shrink-0 text-[var(--studio-signal)]" />
                       )}
                       <span className="min-w-0">{exportPhase}</span>
                     </span>
@@ -1062,10 +1062,10 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                     aria-valuemax={100}
                     aria-valuenow={progressPercent}
                     aria-label="导出进度"
-                    className="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.08]"
+                    className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--studio-surface-soft)]"
                   >
                     <div
-                      className="h-full rounded-full bg-[var(--studio-signal,#FFB454)] transition-[width] duration-300 ease-out"
+                      className="h-full rounded-full bg-[var(--studio-signal)] transition-[width] duration-300 ease-out"
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
@@ -1076,8 +1076,8 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
               ) : null}
 
               {exportError ? (
-                <p className="flex items-start gap-1.5 whitespace-pre-line rounded-[var(--studio-radius-control,10px)] border border-white/[0.1] bg-white/[0.03] p-3.5 text-sm leading-6 text-[var(--studio-muted)]">
-                  <CircleAlert className="mt-1 h-4 w-4 shrink-0 text-[var(--studio-signal,#FFB454)]" />
+                <p className="flex items-start gap-1.5 whitespace-pre-line rounded-[var(--studio-radius-control,10px)] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-3.5 text-sm leading-6 text-[var(--studio-muted)]">
+                  <CircleAlert className="mt-1 h-4 w-4 shrink-0 text-[var(--studio-signal)]" />
                   <span className="min-w-0 break-words">{exportError}</span>
                 </p>
               ) : null}
@@ -1121,16 +1121,16 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                 封面取第一段掐头后 0.5 秒的画面。想换封面，把想要的那段排到第一位再截。
               </p>
               {coverError ? (
-                <p className="flex items-start gap-1.5 text-xs leading-5 text-[var(--studio-signal,#FFB454)]">
+                <p className="flex items-start gap-1.5 text-xs leading-5 text-[var(--studio-signal)]">
                   <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span className="min-w-0">{coverError}</span>
                 </p>
               ) : null}
 
               {exportResult ? (
-                <div className="min-w-0 space-y-3 border-t border-white/[0.08] pt-4">
+                <div className="min-w-0 space-y-3 border-t border-[var(--studio-border)] pt-4">
                   <div className="flex items-center gap-2 text-sm font-semibold text-[var(--studio-text)]">
-                    <Check className="h-4 w-4 text-[var(--studio-signal,#FFB454)]" />
+                    <Check className="h-4 w-4 text-[var(--studio-signal)]" />
                     成片好了，先看一眼再下载
                   </div>
                   <video
@@ -1152,7 +1152,7 @@ export default function FinalCutWorkspace({ onBack, onOpenBgmLibrary }: FinalCut
                           key={warning}
                           className="flex items-start gap-1.5 text-xs leading-5 text-[var(--studio-muted)]"
                         >
-                          <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--studio-signal,#FFB454)]" />
+                          <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--studio-signal)]" />
                           <span className="min-w-0 break-words">{warning}</span>
                         </p>
                       ))}

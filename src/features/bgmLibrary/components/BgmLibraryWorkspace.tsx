@@ -113,8 +113,8 @@ export default function BgmLibraryWorkspace({ onBack }: { onBack: () => void }) 
               className={cx(
                 'min-h-10 rounded-full border px-4 text-sm transition-colors',
                 purpose === item
-                  ? 'border-white/[0.16] bg-white/[0.08] text-[var(--studio-text)]'
-                  : 'border-white/10 text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
+                  ? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-text)]'
+                  : 'border-[var(--studio-border)] text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
               )}
             >
               {item}
@@ -138,7 +138,7 @@ export default function BgmLibraryWorkspace({ onBack }: { onBack: () => void }) 
         ) : null}
         <div className="mt-3 grid gap-3 md:grid-cols-3">
           {recommendations.map(({ slot, track, reasons }) => (
-            <div key={track.id} className="rounded-[0.75rem] border border-white/10 bg-white/[0.03] p-3">
+            <div key={track.id} className="rounded-[0.75rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-3">
               <div className="text-xs font-bold tracking-[0.2em] text-[var(--studio-dim)]">{slot}</div>
               <div className="mt-1 font-semibold text-[var(--studio-text)]">{track.title}</div>
               <div className="mt-1 text-sm text-[var(--studio-muted)]">
@@ -167,8 +167,8 @@ export default function BgmLibraryWorkspace({ onBack }: { onBack: () => void }) 
             className={cx(
               'min-h-10 rounded-full border px-4 text-sm transition-colors',
               category === item
-                ? 'border-white/[0.16] bg-white/[0.08] text-[var(--studio-text)]'
-                : 'border-white/10 text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
+                ? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-text)]'
+                : 'border-[var(--studio-border)] text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
             )}
           >
             {item}
@@ -177,7 +177,7 @@ export default function BgmLibraryWorkspace({ onBack }: { onBack: () => void }) 
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <label className="flex min-h-11 flex-1 items-center gap-2 rounded-[0.75rem] border border-white/10 px-3" style={{ minWidth: '12rem' }}>
+        <label className="flex min-h-11 flex-1 items-center gap-2 rounded-[0.75rem] border border-[var(--studio-border)] px-3" style={{ minWidth: '12rem' }}>
           <Search size={16} className="shrink-0 text-[var(--studio-dim)]" />
           <input
             value={query}
@@ -189,7 +189,7 @@ export default function BgmLibraryWorkspace({ onBack }: { onBack: () => void }) 
         <select
           value={duration}
           onChange={(e) => setDuration(e.target.value as DurationFilter)}
-          className="min-h-11 rounded-[0.75rem] border border-white/10 bg-transparent px-3 text-sm text-[var(--studio-text)]"
+          className="min-h-11 rounded-[0.75rem] border border-[var(--studio-border)] bg-transparent px-3 text-sm text-[var(--studio-text)]"
           aria-label="时长筛选"
         >
           {DURATION_OPTIONS.map((option) => (
@@ -223,7 +223,7 @@ export default function BgmLibraryWorkspace({ onBack }: { onBack: () => void }) 
                   type="button"
                   onClick={() => toggleMark(track.id, 'favorite')}
                   aria-label={mark.favorite ? '取消收藏' : '收藏'}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--studio-border)]"
                 >
                   <Star size={16} fill={mark.favorite ? 'currentColor' : 'none'} />
                 </button>
@@ -232,7 +232,7 @@ export default function BgmLibraryWorkspace({ onBack }: { onBack: () => void }) 
               <div className="mt-1 text-sm text-[var(--studio-muted)]">
                 {track.author} · {formatDuration(track.durationSec)} · 情绪 {track.mood} · 能量 {track.energy}/5
               </div>
-              <div className="mt-2 inline-flex w-fit items-center gap-1 rounded-full border border-white/10 px-2 py-1 text-xs text-[var(--studio-muted)]">
+              <div className="mt-2 inline-flex w-fit items-center gap-1 rounded-full border border-[var(--studio-border)] px-2 py-1 text-xs text-[var(--studio-muted)]">
                 <ShieldCheck size={12} /> 无 Content ID 盾牌 · {track.verifiedAt} 核查
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -251,8 +251,8 @@ export default function BgmLibraryWorkspace({ onBack }: { onBack: () => void }) 
                   className={cx(
                     'inline-flex min-h-10 items-center gap-1 rounded-full border px-3 text-sm',
                     mark.downloaded
-                      ? 'border-white/[0.16] bg-white/[0.08] text-[var(--studio-text)]'
-                      : 'border-white/10 text-[var(--studio-muted)]',
+                      ? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-text)]'
+                      : 'border-[var(--studio-border)] text-[var(--studio-muted)]',
                   )}
                 >
                   <Check size={14} /> 已下载

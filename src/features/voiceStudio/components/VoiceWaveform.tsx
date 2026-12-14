@@ -425,7 +425,7 @@ const VoiceWaveform = forwardRef<VoiceWaveformHandle, VoiceWaveformProps>(functi
                 'min-h-11 min-w-11 rounded-full border px-2 text-xs font-semibold tabular-nums transition-colors duration-200 ease-out',
                 rate === item
                   ? 'border-[var(--studio-accent-amber-border)] bg-[var(--studio-accent-amber-bg)] text-[var(--studio-accent-amber-text)]'
-                  : 'border-[var(--studio-border)] bg-transparent text-[var(--studio-muted)] hover:bg-white/[0.04] hover:text-[var(--studio-text)]',
+                  : 'border-[var(--studio-border)] bg-transparent text-[var(--studio-muted)] hover:bg-[var(--studio-surface-soft)] hover:text-[var(--studio-text)]',
               )}
             >
               {item}x

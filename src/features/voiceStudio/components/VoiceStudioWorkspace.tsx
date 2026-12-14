@@ -151,7 +151,7 @@ function CopyButton({
       onClick={() => onCopy(copyKey)}
       className={cx(
         'studio-button studio-button-secondary min-h-11 shrink-0 px-3 py-1.5 text-xs',
-        copied && 'border-white/[0.16] bg-white/[0.08] text-[var(--studio-text)]',
+        copied && 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-text)]',
       )}
       aria-live="polite"
     >
@@ -163,7 +163,7 @@ function CopyButton({
 
 function TextBlock({ text }: { text: string }) {
   return (
-    <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-[0.75rem] border border-white/[0.08] bg-black/20 p-3 font-mono text-[12px] leading-6 text-[var(--studio-muted)]">
+    <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-[0.75rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-3 font-mono text-[12px] leading-6 text-[var(--studio-muted)]">
       {text}
     </pre>
   );
@@ -300,7 +300,7 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
 
         <StudioPanel className="p-4" tone="soft">
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[var(--studio-dim)]">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)]">
               <ShieldAlert className="h-4 w-4" />
             </span>
             <div className="min-w-0 text-sm leading-6 text-[var(--studio-muted)]">
@@ -339,13 +339,13 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
                         className={cx(
                           'min-h-11 w-full rounded-[0.75rem] border px-3.5 py-3 text-left transition-colors duration-200 ease-out',
                           isActive
-                            ? 'border-white/[0.16] bg-white/[0.06]'
-                            : 'border-white/[0.08] bg-transparent hover:border-white/10 hover:bg-white/[0.04]',
+                            ? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)]'
+                            : 'border-[var(--studio-border)] bg-transparent hover:border-[var(--studio-border)] hover:bg-[var(--studio-surface-soft)]',
                         )}
                       >
                         <span className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-[var(--studio-text)]">{item.label}</span>
-                          <span className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-dim)]">
+                          <span className="rounded-full border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-dim)]">
                             {item.languageLabel} · {item.useCase}
                           </span>
                         </span>
@@ -432,8 +432,8 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
                         className={cx(
                           'min-h-11 w-full rounded-[0.75rem] border px-3.5 py-3 text-left transition-colors duration-200 ease-out',
                           isActive
-                            ? 'border-white/[0.16] bg-white/[0.06]'
-                            : 'border-white/[0.08] bg-transparent hover:border-white/10 hover:bg-white/[0.04]',
+                            ? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)]'
+                            : 'border-[var(--studio-border)] bg-transparent hover:border-[var(--studio-border)] hover:bg-[var(--studio-surface-soft)]',
                         )}
                       >
                         <span className="flex flex-wrap items-center justify-between gap-2">
@@ -483,8 +483,8 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
                     className={cx(
                       'min-h-11 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ease-out',
                       state.engineMode === 'default'
-                        ? 'border-white/[0.16] bg-white/[0.08] text-[var(--studio-text)]'
-                        : 'border-white/10 bg-transparent text-[var(--studio-muted)] hover:bg-white/[0.04] hover:text-[var(--studio-text)]',
+                        ? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-text)]'
+                        : 'border-[var(--studio-border)] bg-transparent text-[var(--studio-muted)] hover:bg-[var(--studio-surface-soft)] hover:text-[var(--studio-text)]',
                     )}
                   >
                     默认 tts-1（OmniVoice · 非商用）
@@ -496,8 +496,8 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
                     className={cx(
                       'min-h-11 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ease-out',
                       state.engineMode === 'custom'
-                        ? 'border-white/[0.16] bg-white/[0.08] text-[var(--studio-text)]'
-                        : 'border-white/10 bg-transparent text-[var(--studio-muted)] hover:bg-white/[0.04] hover:text-[var(--studio-text)]',
+                        ? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-text)]'
+                        : 'border-[var(--studio-border)] bg-transparent text-[var(--studio-muted)] hover:bg-[var(--studio-surface-soft)] hover:text-[var(--studio-text)]',
                     )}
                   >
                     自定义引擎 id
@@ -518,7 +518,7 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
                         placeholder="如 cosyvoice / voxcpm2（以 VoiceStudio Model Manager 里为准）"
                       />
                     </label>
-                    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-[0.75rem] border border-white/[0.08] px-3.5 py-3">
+                    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-[0.75rem] border border-[var(--studio-border)] px-3.5 py-3">
                       <input
                         type="checkbox"
                         checked={state.commercialConfirmed}
@@ -567,7 +567,7 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
                 选择 mp3 / wav 文件
               </button>
               {audioPreview ? (
-                <div className="min-w-0 space-y-2 rounded-[0.75rem] border border-white/[0.08] bg-white/[0.02] p-3.5">
+                <div className="min-w-0 space-y-2 rounded-[0.75rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--studio-muted)]">
                     <span className="min-w-0 break-all font-semibold text-[var(--studio-text)]">{audioPreview.name}</span>
                     <span>
@@ -658,7 +658,7 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
                           'min-h-11 w-full min-w-0 rounded-[0.75rem] border px-3.5 py-3 text-left transition-colors duration-200 ease-out',
                           activeSegmentIndex === segment.index && audioPreview
                             ? 'border-[var(--studio-accent-amber-border)] bg-[var(--studio-accent-amber-bg)]'
-                            : 'border-white/[0.08] bg-white/[0.02]',
+                            : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)]',
                           audioPreview && 'cursor-pointer hover:border-[var(--studio-border-strong)]',
                         )}
                       >

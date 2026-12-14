@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 type FlowlineMarkProps = {
   /** Mark width in px (height follows the 64:24 viewBox ratio). */
   size?: number;
@@ -23,6 +25,7 @@ type FlowlineLockupProps = {
  * signal amber. No external assets.
  */
 export function FlowlineMark({ size = 44, className, label }: FlowlineMarkProps) {
+  const gradientId = useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
     <svg
       width={size}
@@ -35,23 +38,31 @@ export function FlowlineMark({ size = 44, className, label }: FlowlineMarkProps)
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="var(--studio-fjord)" />
+          <stop offset="42%" stopColor="var(--studio-dusk)" />
+          <stop offset="74%" stopColor="var(--studio-ember)" />
+          <stop offset="100%" stopColor="var(--studio-gold)" />
+        </linearGradient>
+      </defs>
       {/* Continuous flow line: sea swell rising, dipping, then levelling
-          into the play head. */}
+          into the play head. Sunset gradient: water -> dusk -> fire -> gold. */}
       <path
         d="M3 15 C10 6, 18 6, 24 12 C30 18, 38 18, 44 12 C47.5 8.5, 50.5 9, 53.5 12"
-        stroke="currentColor"
+        stroke={`url(#${gradientId})`}
         strokeWidth="2.4"
         strokeLinecap="round"
       />
       {/* Three nodes on the line — intent, routing, settlement. */}
-      <circle cx="13.9" cy="7.9" r="4.6" fill="var(--studio-signal, #FFB454)" opacity="0.18" />
-      <circle cx="34" cy="16.5" r="5.2" fill="var(--studio-signal, #FFB454)" opacity="0.18" />
-      <circle cx="44" cy="12" r="4.6" fill="var(--studio-signal, #FFB454)" opacity="0.18" />
-      <circle cx="13.9" cy="7.9" r="2.5" fill="var(--studio-signal, #FFB454)" />
-      <circle cx="34" cy="16.5" r="2.9" fill="var(--studio-signal, #FFB454)" />
-      <circle cx="44" cy="12" r="2.5" fill="var(--studio-signal, #FFB454)" />
+      <circle cx="13.9" cy="7.9" r="4.6" fill="var(--studio-dusk)" opacity="0.2" />
+      <circle cx="34" cy="16.5" r="5.2" fill="var(--studio-ember)" opacity="0.2" />
+      <circle cx="44" cy="12" r="4.6" fill="var(--studio-gold)" opacity="0.22" />
+      <circle cx="13.9" cy="7.9" r="2.5" fill="var(--studio-dusk)" />
+      <circle cx="34" cy="16.5" r="2.9" fill="var(--studio-ember)" />
+      <circle cx="44" cy="12" r="2.5" fill="var(--studio-gold)" />
       {/* The line resolves into a play triangle, same colour as the line. */}
-      <path d="M54 6.2 L62 12 L54 17.8 Z" fill="currentColor" />
+      <path d="M54 6.2 L62 12 L54 17.8 Z" fill="var(--studio-gold)" />
     </svg>
   );
 }

@@ -207,9 +207,10 @@ function FlowlineProgress({
       <svg viewBox="0 0 600 56" className="h-auto w-full" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="director-flowline-gradient" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="var(--studio-fjord, #3A617E)" />
-            <stop offset="55%" stopColor="var(--studio-mist, #A3BED0)" />
-            <stop offset="100%" stopColor="var(--studio-signal, #FFB454)" />
+            <stop offset="0%" stopColor="var(--studio-fjord)" />
+            <stop offset="42%" stopColor="var(--studio-dusk)" />
+            <stop offset="74%" stopColor="var(--studio-ember)" />
+            <stop offset="100%" stopColor="var(--studio-gold)" />
           </linearGradient>
         </defs>
         <path
@@ -241,8 +242,8 @@ function FlowlineProgress({
                   r="12"
                   fill={
                     status === 'done'
-                      ? 'var(--studio-signal, #FFB454)'
-                      : 'var(--studio-mist, #A3BED0)'
+                      ? 'var(--studio-signal)'
+                      : 'var(--studio-mist)'
                   }
                   opacity="0.18"
                 />
@@ -253,16 +254,16 @@ function FlowlineProgress({
                 r="7"
                 fill={
                   status === 'done'
-                    ? 'var(--studio-signal, #FFB454)'
+                    ? 'var(--studio-signal)'
                     : status === 'ready'
-                      ? 'var(--studio-mist, #A3BED0)'
+                      ? 'var(--studio-mist)'
                       : 'var(--studio-surface-contrast)'
                 }
                 stroke={
                   status === 'done'
-                    ? 'var(--studio-signal, #FFB454)'
+                    ? 'var(--studio-signal)'
                     : status === 'ready'
-                      ? 'var(--studio-fjord, #3A617E)'
+                      ? 'var(--studio-fjord)'
                       : 'var(--studio-dim)'
                 }
                 strokeWidth="2"
@@ -272,10 +273,10 @@ function FlowlineProgress({
                   cx={node.x}
                   cy={node.y}
                   r="2.4"
-                  fill="var(--studio-signal-ink, #0F1F2E)"
+                  fill="var(--studio-signal-ink)"
                 />
               ) : status === 'ready' ? (
-                <circle cx={node.x} cy={node.y} r="2.4" fill="var(--studio-fjord, #3A617E)" />
+                <circle cx={node.x} cy={node.y} r="2.4" fill="var(--studio-fjord)" />
               ) : null}
             </g>
           );
@@ -307,10 +308,11 @@ function FlowlineProgress({
 
 /** Fjord washes for the three preset cards, lightening across the row,
  *  each with a faint amber tail-light. */
+/* Three preset colour domains: fire / dusk / gold, washes stay quiet. */
 const TEMPLATE_WASHES = [
-  'linear-gradient(135deg, rgba(58, 97, 126, 0.22), rgba(58, 97, 126, 0.03) 55%, rgba(255, 180, 84, 0.10))',
-  'linear-gradient(135deg, rgba(58, 97, 126, 0.15), rgba(58, 97, 126, 0.02) 55%, rgba(255, 180, 84, 0.07))',
-  'linear-gradient(135deg, rgba(58, 97, 126, 0.09), rgba(58, 97, 126, 0.01) 55%, rgba(255, 180, 84, 0.05))',
+  'linear-gradient(135deg, color-mix(in srgb, var(--studio-ember) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-gold) 10%, transparent))',
+  'linear-gradient(135deg, color-mix(in srgb, var(--studio-dusk) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-ember) 8%, transparent))',
+  'linear-gradient(135deg, color-mix(in srgb, var(--studio-gold) 18%, transparent), transparent 58%, color-mix(in srgb, var(--studio-ember) 7%, transparent))',
 ];
 
 export default function DirectorDeskWorkspace({
@@ -446,6 +448,7 @@ export default function DirectorDeskWorkspace({
               OneFlow · Flowline
             </p>
             <h1 className="studio-page-title mt-2">一句话，一条片。</h1>
+            <div aria-hidden="true" className="mt-4 h-[3px] w-24 rounded-full" style={{ background: 'var(--studio-gradient-sunset)' }} />
             <p
               className="mt-1 font-mono text-[11px] uppercase text-[var(--studio-dim)]"
               style={{ letterSpacing: '0.22em' }}
@@ -459,7 +462,7 @@ export default function DirectorDeskWorkspace({
           </div>
           <FlowlineMark
             size={96}
-            className="mt-2 hidden shrink-0 text-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_70%,var(--studio-fjord,#3A617E))] sm:block"
+            className="mt-2 hidden shrink-0 text-[color-mix(in_srgb,var(--studio-mist)_70%,var(--studio-fjord))] sm:block"
           />
         </div>
 
@@ -468,11 +471,11 @@ export default function DirectorDeskWorkspace({
         </StudioPanel>
 
         <StudioPanel
-          className="border-l-[3px] border-l-[var(--studio-signal,#FFB454)] p-5"
+          className="border-l-[3px] border-l-[var(--studio-signal)] p-5"
           tone="soft"
           style={{
             backgroundImage:
-              'linear-gradient(115deg, color-mix(in srgb, var(--studio-fjord, #3A617E) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-signal, #FFB454) 9%, transparent))',
+              'linear-gradient(115deg, color-mix(in srgb, var(--studio-fjord) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-signal) 9%, transparent))',
           }}
         >
           <AnimatePresence mode="wait" initial={false}>
@@ -495,7 +498,7 @@ export default function DirectorDeskWorkspace({
                   {approvalCard.why}
                 </p>
                 <p className="mt-2 flex items-center gap-1.5 text-xs font-medium tabular-nums text-[var(--studio-text)]">
-                  <Coins className="h-3.5 w-3.5 shrink-0 text-[var(--studio-signal,#FFB454)]" />
+                  <Coins className="h-3.5 w-3.5 shrink-0 text-[var(--studio-signal)]" />
                   预计消耗：{approvalCard.costLabel}
                 </p>
               </div>
@@ -528,9 +531,9 @@ export default function DirectorDeskWorkspace({
                     aria-checked={autonomy === option.id}
                     onClick={() => handleAutonomyChange(option.id)}
                     className={cx(
-                      'relative min-h-[40px] rounded-full px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]',
+                      'relative min-h-[40px] rounded-full px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal)]',
                       autonomy === option.id
-                        ? 'text-[var(--studio-signal-ink,#0F1F2E)]'
+                        ? 'text-[var(--studio-signal-ink)]'
                         : 'text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
                     )}
                   >
@@ -542,7 +545,7 @@ export default function DirectorDeskWorkspace({
                             ? { duration: 0 }
                             : { type: 'spring', stiffness: 420, damping: 34 }
                         }
-                        className="absolute inset-0 rounded-full bg-[var(--studio-signal,#FFB454)]"
+                        className="absolute inset-0 rounded-full bg-[var(--studio-signal)]"
                       />
                     ) : null}
                     <span className="relative">
@@ -576,9 +579,9 @@ export default function DirectorDeskWorkspace({
                 whileHover={prefersReducedMotion ? undefined : { y: -2 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                 className={cx(
-                  'group min-h-[44px] min-w-0 rounded-[var(--studio-radius-card,16px)] border bg-[var(--studio-surface-soft)] p-4 text-left transition-[border-color,box-shadow] duration-200 ease-out hover:border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_42%,transparent)] hover:shadow-[var(--studio-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]',
+                  'group min-h-[44px] min-w-0 rounded-[var(--studio-radius-card,16px)] border bg-[var(--studio-surface-soft)] p-4 text-left transition-[border-color,box-shadow] duration-200 ease-out hover:border-[color-mix(in_srgb,var(--studio-mist)_42%,transparent)] hover:shadow-[var(--studio-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal)]',
                   trailStage.isCurrent
-                    ? 'border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_55%,transparent)]'
+                    ? 'border-[color-mix(in_srgb,var(--studio-signal)_55%,transparent)]'
                     : 'border-[var(--studio-border)]',
                 )}
               >
@@ -590,11 +593,11 @@ export default function DirectorDeskWorkspace({
                     className={cx(
                       'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
                       status === 'done'
-                        ? 'border-[var(--studio-signal,#FFB454)] bg-[var(--studio-signal,#FFB454)] text-[var(--studio-signal-ink,#0F1F2E)]'
+                        ? 'border-[var(--studio-signal)] bg-[var(--studio-signal)] text-[var(--studio-signal-ink)]'
                         : status === 'blocked'
-                          ? 'border-[var(--studio-signal,#FFB454)] bg-transparent text-[var(--studio-signal,#FFB454)]'
+                          ? 'border-[var(--studio-signal)] bg-transparent text-[var(--studio-signal)]'
                           : status === 'active'
-                            ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_48%,transparent)] bg-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_16%,transparent)] text-[var(--studio-text)]'
+                            ? 'border-[color-mix(in_srgb,var(--studio-mist)_48%,transparent)] bg-[color-mix(in_srgb,var(--studio-mist)_16%,transparent)] text-[var(--studio-text)]'
                             : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)]',
                     )}
                   >
@@ -606,9 +609,9 @@ export default function DirectorDeskWorkspace({
                     className={cx(
                       'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border transition-colors',
                       status === 'done' || status === 'blocked'
-                        ? 'border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_45%,transparent)] bg-[color-mix(in_srgb,var(--studio-signal,#FFB454)_14%,transparent)] text-[var(--studio-text)]'
+                        ? 'border-[color-mix(in_srgb,var(--studio-signal)_45%,transparent)] bg-[color-mix(in_srgb,var(--studio-signal)_14%,transparent)] text-[var(--studio-text)]'
                         : status === 'active'
-                          ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_40%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord,#3A617E)_16%,transparent)] text-[var(--studio-text)]'
+                          ? 'border-[color-mix(in_srgb,var(--studio-mist)_40%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord)_16%,transparent)] text-[var(--studio-text)]'
                           : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)] group-hover:text-[var(--studio-text)]',
                     )}
                   >
@@ -629,7 +632,7 @@ export default function DirectorDeskWorkspace({
                   {trailStage.detail}
                 </motion.span>
                 {trailStage.blocker ? (
-                  <span className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-[var(--studio-signal,#FFB454)]">
+                  <span className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-[var(--studio-signal)]">
                     <OctagonAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     {trailStage.blocker}
                   </span>
@@ -697,21 +700,21 @@ export default function DirectorDeskWorkspace({
                 className={cx(
                   'relative min-w-0 rounded-[var(--studio-radius-card,16px)] border bg-[var(--studio-surface-soft)] p-4',
                   handoff.status === 'blocked'
-                    ? 'border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_55%,transparent)]'
+                    ? 'border-[color-mix(in_srgb,var(--studio-signal)_55%,transparent)]'
                     : 'border-[var(--studio-border)]',
                 )}
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-[var(--studio-text)]">
                   <span>{handoff.fromLabel}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--studio-signal,#FFB454)]" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--studio-signal)]" />
                   <span>{handoff.toLabel}</span>
                   <span
                     className={cx(
                       'ml-auto shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
                       handoff.status === 'done'
-                        ? 'border-[var(--studio-signal,#FFB454)] bg-[var(--studio-signal,#FFB454)] text-[var(--studio-signal-ink,#0F1F2E)]'
+                        ? 'border-[var(--studio-signal)] bg-[var(--studio-signal)] text-[var(--studio-signal-ink)]'
                         : handoff.status === 'blocked'
-                          ? 'border-[var(--studio-signal,#FFB454)] text-[var(--studio-signal,#FFB454)]'
+                          ? 'border-[var(--studio-signal)] text-[var(--studio-signal)]'
                           : 'border-[var(--studio-border)] text-[var(--studio-dim)]',
                     )}
                   >
@@ -752,7 +755,7 @@ export default function DirectorDeskWorkspace({
                   >
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute -right-1 top-1 select-none font-mono text-6xl font-bold leading-none text-[var(--studio-fjord,#3A617E)] opacity-[0.10]"
+                      className="pointer-events-none absolute -right-1 top-1 select-none font-mono text-6xl font-bold leading-none text-[var(--studio-fjord)] opacity-[0.10]"
                     >
                       {String(index + 1).padStart(2, '0')}
                     </span>
@@ -770,7 +773,7 @@ export default function DirectorDeskWorkspace({
                       className={cx(
                         'studio-button relative mt-4 self-start px-3 py-1.5 text-xs disabled:cursor-default',
                         isApplying
-                          ? 'border-[var(--studio-signal,#FFB454)] bg-[var(--studio-signal,#FFB454)] font-semibold text-[var(--studio-signal-ink,#0F1F2E)]'
+                          ? 'border-[var(--studio-signal)] bg-[var(--studio-signal)] font-semibold text-[var(--studio-signal-ink)]'
                           : 'studio-button-secondary disabled:opacity-50',
                       )}
                     >

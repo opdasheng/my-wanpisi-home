@@ -138,7 +138,7 @@ type="button"
 onClick={() => onCopy(copyKey)}
 className={cx(
 'studio-button studio-button-secondary shrink-0 px-3 py-1.5 text-xs',
-copied && 'border-white/[0.16] bg-white/[0.08] text-[var(--studio-text)]',
+copied && 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-text)]',
 )}
 aria-live="polite"
 >
@@ -150,7 +150,7 @@ aria-live="polite"
 
 function PromptBlock({ text}: { text: string}) {
 return (
-<pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-[0.75rem] border border-white/[0.08] bg-black/20 p-3 font-sans text-[13px] leading-6 text-[var(--studio-muted)]">
+<pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-[0.75rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-3 font-sans text-[13px] leading-6 text-[var(--studio-muted)]">
 {text}
 </pre>
 );
@@ -330,7 +330,7 @@ aria-live="polite"
 
 <StudioPanel className="p-4" tone="soft">
 <div className="flex items-start gap-3">
-<span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[var(--studio-dim)]">
+<span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)]">
 <ShieldAlert className="h-4 w-4" />
 </span>
 <div className="min-w-0 text-sm leading-6 text-[var(--studio-muted)]">
@@ -425,13 +425,13 @@ aria-pressed={isActive}
 className={cx(
 'w-full rounded-[0.75rem] border px-3.5 py-3 text-left transition-colors duration-200 ease-out',
 isActive
-? 'border-white/[0.16] bg-white/[0.06]'
-: 'border-white/[0.08] bg-transparent hover:border-white/10 hover:bg-white/[0.04]',
+? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)]'
+: 'border-[var(--studio-border)] bg-transparent hover:border-[var(--studio-border)] hover:bg-[var(--studio-surface-soft)]',
 )}
 >
 <span className="flex flex-wrap items-center justify-between gap-2">
 <span className="text-sm font-semibold text-[var(--studio-text)]">{route.label}</span>
-<span className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-dim)]">
+<span className="rounded-full border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-dim)]">
 {route.flowCreditsPerSegment} 积分/段
 {route.colabUnitsPerSegment > 0? ` · Colab 约 ${route.colabUnitsPerSegment} 单元/段`: ''}
 </span>
@@ -457,8 +457,8 @@ aria-pressed={state.tierId === tier.id}
 className={cx(
 'rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ease-out',
 state.tierId === tier.id
-? 'border-white/[0.16] bg-white/[0.08] text-[var(--studio-text)]'
-: 'border-white/10 bg-transparent text-[var(--studio-muted)] hover:border-white/10 hover:bg-white/[0.04] hover:text-[var(--studio-text)]',
+? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-text)]'
+: 'border-[var(--studio-border)] bg-transparent text-[var(--studio-muted)] hover:border-[var(--studio-border)] hover:bg-[var(--studio-surface-soft)] hover:text-[var(--studio-text)]',
 )}
 >
 {tier.label}
@@ -492,9 +492,9 @@ placeholder="0"
 {checkedCount} / {checklist.length} 已完成
 </span>
 </div>
-<div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+<div className="h-1.5 overflow-hidden rounded-full bg-[var(--studio-surface-soft)]">
 <motion.div
-className="h-full rounded-full bg-white/40"
+className="h-full rounded-full bg-[var(--studio-mist)]"
 initial={false}
 animate={{
 width: checklist.length === 0? '0%': `${(checkedCount / checklist.length) * 100}%`,
@@ -511,8 +511,8 @@ key={step.id}
 className={cx(
 'flex cursor-pointer items-start gap-3 rounded-[0.75rem] border px-3.5 py-3 transition-colors duration-200 ease-out',
 done
-? 'border-white/[0.12] bg-white/[0.05]'
-: 'border-white/[0.08] bg-transparent hover:bg-white/[0.03]',
+? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)]'
+: 'border-[var(--studio-border)] bg-transparent hover:bg-[var(--studio-surface-soft)]',
 )}
 >
 <input
@@ -636,7 +636,7 @@ key={`${index}-${segment}`}
 initial={{ opacity: 0, y: 8}}
 animate={{ opacity: 1, y: 0}}
 transition={{ duration: 0.2, ease: 'easeOut', delay: Math.min(index, 6) * 0.03}}
-className="min-w-0 rounded-[0.9rem] border border-white/[0.08] bg-white/[0.02] p-4"
+className="min-w-0 rounded-[0.9rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-4"
 >
 <div className="flex flex-wrap items-center justify-between gap-2">
 <span className="text-sm font-semibold text-[var(--studio-text)]">

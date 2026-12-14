@@ -88,7 +88,7 @@ function CopyButton({
       onClick={() => onCopy(copyKey)}
       className={cx(
         'studio-button studio-button-secondary min-h-[44px] shrink-0 px-3 py-1.5 text-xs',
-        copied && 'border-white/[0.16] bg-white/[0.08] text-[var(--studio-text)]',
+        copied && 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-text)]',
       )}
       aria-live="polite"
     >
@@ -100,7 +100,7 @@ function CopyButton({
 
 function PromptBlock({ text }: { text: string }) {
   return (
-    <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-[0.75rem] border border-white/[0.08] bg-black/20 p-3 font-sans text-[13px] leading-6 text-[var(--studio-muted)]">
+    <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-[0.75rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-3 font-sans text-[13px] leading-6 text-[var(--studio-muted)]">
       {text}
     </pre>
   );
@@ -222,15 +222,15 @@ export default function CharacterLockWorkspace({
             className={cx(
               'flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[0.75rem] border px-3.5 py-3 transition-colors duration-200 ease-out',
               done
-                ? 'border-white/[0.12] bg-white/[0.05]'
-                : 'border-white/[0.08] bg-transparent hover:bg-white/[0.03]',
+                ? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)]'
+                : 'border-[var(--studio-border)] bg-transparent hover:bg-[var(--studio-surface-soft)]',
             )}
           >
             <input
               type="checkbox"
               checked={done}
               onChange={() => toggleChecked(field, item.id)}
-              className="mt-1 h-4 w-4 shrink-0 accent-[var(--studio-signal,#FFB454)]"
+              className="mt-1 h-4 w-4 shrink-0 accent-[var(--studio-signal)]"
             />
             <span className="min-w-0">
               <span
@@ -307,7 +307,7 @@ export default function CharacterLockWorkspace({
 
         <StudioPanel className="p-4" tone="soft">
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[var(--studio-dim)]">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)]">
               <ShieldAlert className="h-4 w-4" />
             </span>
             <div className="min-w-0 text-sm leading-6 text-[var(--studio-muted)]">
@@ -360,15 +360,15 @@ export default function CharacterLockWorkspace({
                         className={cx(
                           'min-h-[44px] w-full rounded-[0.75rem] border px-3.5 py-3 text-left transition-colors duration-200 ease-out',
                           isActive
-                            ? 'border-white/[0.16] bg-white/[0.06]'
-                            : 'border-white/[0.08] bg-transparent hover:border-white/10 hover:bg-white/[0.04]',
+                            ? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)]'
+                            : 'border-[var(--studio-border)] bg-transparent hover:border-[var(--studio-border)] hover:bg-[var(--studio-surface-soft)]',
                         )}
                       >
                         <span className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-[var(--studio-text)]">
                             {tier.label}
                           </span>
-                          <span className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-dim)]">
+                          <span className="rounded-full border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-dim)]">
                             {tier.cardIds.join(' + ')}
                           </span>
                         </span>
@@ -381,7 +381,7 @@ export default function CharacterLockWorkspace({
                 </div>
               </div>
 
-              <div className="rounded-[0.75rem] border border-white/[0.08] bg-transparent px-3.5 py-3 text-xs leading-5 text-[var(--studio-muted)]">
+              <div className="rounded-[0.75rem] border border-[var(--studio-border)] bg-transparent px-3.5 py-3 text-xs leading-5 text-[var(--studio-muted)]">
                 <span className="font-semibold text-[var(--studio-text)]">参考图来源：</span>
                 从侧边栏「人像素材库」选一张清晰人像，或用自己的清晰正脸照，
                 然后上传到下面的生图工具。OneFlow 不接收、不存储这张照片。
@@ -410,15 +410,15 @@ export default function CharacterLockWorkspace({
                       className={cx(
                         'min-h-[44px] w-full rounded-[0.75rem] border px-3.5 py-3 text-left transition-colors duration-200 ease-out',
                         isActive
-                          ? 'border-white/[0.16] bg-white/[0.06]'
-                          : 'border-white/[0.08] bg-transparent hover:border-white/10 hover:bg-white/[0.04]',
+                          ? 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)]'
+                          : 'border-[var(--studio-border)] bg-transparent hover:border-[var(--studio-border)] hover:bg-[var(--studio-surface-soft)]',
                       )}
                     >
                       <span className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm font-semibold text-[var(--studio-text)]">
                           {item.label}
                         </span>
-                        <span className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-dim)]">
+                        <span className="rounded-full border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-dim)]">
                           {item.badge}
                         </span>
                       </span>
@@ -470,7 +470,7 @@ export default function CharacterLockWorkspace({
                 {fileNames.map((fileName) => (
                   <li
                     key={fileName}
-                    className="break-all rounded-[0.5rem] border border-white/[0.08] bg-black/20 px-3 py-2 font-mono text-xs text-[var(--studio-muted)]"
+                    className="break-all rounded-[0.5rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] px-3 py-2 font-mono text-xs text-[var(--studio-muted)]"
                   >
                     {fileName}
                   </li>
@@ -519,9 +519,9 @@ export default function CharacterLockWorkspace({
                   全部清单 {checkedChecklist} / {totalChecklist} 已完成
                 </span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="h-1.5 overflow-hidden rounded-full bg-[var(--studio-surface-soft)]">
                 <motion.div
-                  className="h-full rounded-full bg-[var(--studio-signal,#FFB454)]"
+                  className="h-full rounded-full bg-[var(--studio-signal)]"
                   initial={false}
                   animate={{
                     width:

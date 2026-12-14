@@ -137,7 +137,7 @@ function CopyButton({
       className={cx(
         'studio-button studio-button-secondary min-h-11 shrink-0 px-3 py-1.5 text-xs',
         copied &&
-        'border-[var(--studio-signal,#FFB454)] bg-[color-mix(in_srgb,var(--studio-signal,#FFB454)_16%,transparent)] font-semibold text-[var(--studio-text)]',
+        'border-[var(--studio-signal)] bg-[color-mix(in_srgb,var(--studio-signal)_16%,transparent)] font-semibold text-[var(--studio-text)]',
       )}
     >
       {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -366,11 +366,11 @@ export default function PublishDeskWorkspace({ onBack }: PublishDeskWorkspacePro
         </div>
 
         <StudioPanel
-          className="border-l-[3px] border-l-[var(--studio-signal,#FFB454)] p-4"
+          className="border-l-[3px] border-l-[var(--studio-signal)] p-4"
           tone="soft"
           style={{
             backgroundImage:
-              'linear-gradient(115deg, color-mix(in srgb, var(--studio-fjord, #3A617E) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-signal, #FFB454) 9%, transparent))',
+              'linear-gradient(115deg, color-mix(in srgb, var(--studio-fjord) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-signal) 9%, transparent))',
           }}
         >
           <div className="flex items-start gap-3">
@@ -396,7 +396,7 @@ export default function PublishDeskWorkspace({ onBack }: PublishDeskWorkspacePro
                   <AlignLeft className="h-4 w-4 text-[var(--studio-dim)]" />
                   台词与主题词
                 </h2>
-                <span className="rounded-full border border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_40%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord,#3A617E)_16%,transparent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--studio-text)]">
+                <span className="rounded-full border border-[color-mix(in_srgb,var(--studio-mist)_40%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord)_16%,transparent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--studio-text)]">
                   {SOURCE_LABEL[source]}
                 </span>
               </div>
@@ -549,9 +549,9 @@ export default function PublishDeskWorkspace({ onBack }: PublishDeskWorkspacePro
                     aria-selected={active}
                     onClick={() => setActivePlatformId(platform.id)}
                     className={cx(
-                      'min-h-11 min-w-0 truncate rounded-full border px-2 py-2 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)] sm:text-sm',
+                      'min-h-11 min-w-0 truncate rounded-full border px-2 py-2 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal)] sm:text-sm',
                       active
-                        ? 'border-[var(--studio-signal,#FFB454)] bg-[var(--studio-signal,#FFB454)] text-[var(--studio-signal-ink,#0F1F2E)]'
+                        ? 'border-[var(--studio-signal)] bg-[var(--studio-signal)] text-[var(--studio-signal-ink)]'
                         : 'border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
                     )}
                   >
@@ -591,7 +591,7 @@ export default function PublishDeskWorkspace({ onBack }: PublishDeskWorkspacePro
                     className={cx(
                       'studio-button studio-button-primary min-h-11 shrink-0 disabled:cursor-not-allowed disabled:opacity-50',
                       copiedKey === 'pack-all' &&
-                      'bg-[color-mix(in_srgb,var(--studio-signal,#FFB454)_72%,var(--studio-foam,#EDF3F7))]',
+                      'bg-[color-mix(in_srgb,var(--studio-signal)_72%,var(--studio-foam))]',
                     )}
                   >
                     {copiedKey === 'pack-all' ? (
@@ -658,7 +658,7 @@ export default function PublishDeskWorkspace({ onBack }: PublishDeskWorkspacePro
                     {activePack.hashtags.map((tag) => (
                       <span
                         key={tag}
-                        className="max-w-full break-all rounded-full border border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_36%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord,#3A617E)_14%,transparent)] px-2.5 py-1 text-xs font-medium text-[var(--studio-text)]"
+                        className="max-w-full break-all rounded-full border border-[color-mix(in_srgb,var(--studio-mist)_36%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord)_14%,transparent)] px-2.5 py-1 text-xs font-medium text-[var(--studio-text)]"
                       >
                         {tag}
                       </span>
@@ -674,7 +674,7 @@ export default function PublishDeskWorkspace({ onBack }: PublishDeskWorkspacePro
                     copiedKey={copiedKey}
                     onCopy={handleCopy}
                   />
-                  <div className="rounded-[var(--studio-radius-control,10px)] border border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_38%,transparent)] bg-[color-mix(in_srgb,var(--studio-signal,#FFB454)_8%,transparent)] p-3">
+                  <div className="rounded-[var(--studio-radius-control,10px)] border border-[color-mix(in_srgb,var(--studio-signal)_38%,transparent)] bg-[color-mix(in_srgb,var(--studio-signal)_8%,transparent)] p-3">
                     <p className="break-words text-sm leading-6 text-[var(--studio-text)]">
                       {activePack.aiDeclaration.copyText}
                     </p>

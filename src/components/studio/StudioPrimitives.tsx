@@ -113,7 +113,7 @@ export function StudioPanel({ children, className, tone = 'default', spotlight =
 }
 
 type StudioButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   /** Shows spinner, blocks repeat clicks, keeps label for context. */
   loading?: boolean;
 };
