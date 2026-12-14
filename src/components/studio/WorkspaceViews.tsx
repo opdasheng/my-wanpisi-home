@@ -12,6 +12,7 @@ import {
   Database,
   FileText,
   Film,
+  Flame,
   Gauge,
   Gift,
   Heart,
@@ -75,6 +76,8 @@ export type WorkspaceView =
   | 'directorDesk'
   | 'finalCut'
   | 'publishDesk'
+  | 'inspirationBlindbox'
+  | 'ugcRemake'
   | 'shotPrevis';
 
 export type WorkspaceThemeMode = 'light' | 'dark';
@@ -392,6 +395,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Blindbox',
       };
+    case 'ugcRemake':
+      return {
+        eyebrow: 'UGC Remake Desk',
+        title: '爆款复刻台',
+        description: '选已验证场景、锁死分镜、只换钩子测 3 版',
+        icon: Flame,
+        chipClassName: 'studio-accent-chip-amber',
+        badgeLabel: 'Remake',
+      };
     case 'shotPrevis':
       return {
         eyebrow: 'Shot Previs',
@@ -453,7 +465,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'cliQueue' | 'tutorials') => void;
+  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'ugcRemake' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -493,11 +505,15 @@ export function StudioSidebar({
   const reduceMotion = useReducedMotion();
   let navStaggerIndex = 0;
 
-  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'cliQueue' | 'tutorials' =
+  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'ugcRemake' | 'cliQueue' | 'tutorials' =
     view === 'directorDesk'
       ? 'directorDesk'
       : view === 'inspirationBlindbox'
         ? 'inspirationBlindbox'
+        : view === 'ugcRemake'
+          ? 'ugcRemake'
+          : view === 'shotPrevis'
+            ? 'shotPrevis'
         : view === 'imageCreation'
       ? 'imageCreation'
       : view === 'assetLibrary'
@@ -528,7 +544,7 @@ export function StudioSidebar({
             ? 'tutorials'
             : 'home';
   const primaryNavItems: Array<{
-    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'cliQueue' | 'tutorials';
+    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'ugcRemake' | 'cliQueue' | 'tutorials';
     group: '创作' | '角色与声音' | '素材与系统';
     label: string;
     description: string;
@@ -552,6 +568,16 @@ export function StudioSidebar({
         description: '意图入口 · 一键抽创作包 · 调口味',
         countLabel: '开局',
         icon: Gift,
+        hue: ['#F59E0B', '#E11D63'],
+      },
+      {
+        view: 'ugcRemake',
+        group: '创作',
+        label: '爆款复刻台',
+        description: '选场景 · 锁分镜 · 换钩子测3版',
+        countLabel: '带货',
+        icon: Flame,
+        hue: ['#FF5A2E', '#E11D63'],
       },
       {
         view: 'shotPrevis',
@@ -560,6 +586,7 @@ export function StudioSidebar({
         description: '白模排站位 · 镜头意图包',
         countLabel: '画面',
         icon: Boxes,
+        hue: ['#0EA5E9', '#7C3AED'],
       },
       {
         view: 'home',

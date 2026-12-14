@@ -74,8 +74,9 @@ const PublishDeskWorkspace = lazyWithRetry(() => import('./features/publishDesk/
 const InspirationBlindboxWorkspace = lazyWithRetry(() => import('./features/inspirationBlindbox/components/InspirationBlindboxWorkspace.tsx'));
 // 灵感盲盒是流水线工具页不是项目详情页；在接线层排除，避免改动 projectLifecycle 扩大合并冲突面。
 const isProjectDetailViewExcludingBlindbox: typeof isProjectDetailView = (candidate) =>
-  candidate !== 'inspirationBlindbox' && isProjectDetailView(candidate);
+  candidate !== 'inspirationBlindbox' && candidate !== 'ugcRemake' && isProjectDetailView(candidate);
 const ShotPrevisWorkspace = lazyWithRetry(() => import('./features/shotPrevis/components/ShotPrevisWorkspace.tsx'));
+const UgcRemakeWorkspace = lazyWithRetry(() => import('./features/ugcRemake/components/UgcRemakeWorkspace.tsx'));
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
 import { ImagePreviewModal } from './components/modals/ImagePreviewModal.tsx';
 import { SeedanceErrorModal, type SeedanceErrorModalAction, type SeedanceErrorModalPayload, type SeedanceErrorModalState } from './components/modals/SeedanceErrorModal.tsx';
@@ -993,7 +994,7 @@ export default function App() {
     }
   };
 
-  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'cliQueue' | 'tutorials') => {
+  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'ugcRemake' | 'cliQueue' | 'tutorials') => {
     setSelectedGroupId(null);
 
     if (targetView === 'home') {
@@ -1343,6 +1344,18 @@ export default function App() {
             onBack={() => setView('directorDesk')}
             onSendToDigitalHuman={() => setView('digitalHuman')}
           />
+        </Suspense>
+      )
+    : view === 'ugcRemake'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              爆款复刻台加载中…
+            </div>
+          )}
+        >
+          <UgcRemakeWorkspace onBack={() => setView('directorDesk')} />
         </Suspense>
       )
     : view === 'shotPrevis'
