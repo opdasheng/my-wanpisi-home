@@ -71,6 +71,7 @@ const DirectorDeskWorkspace = lazyWithRetry(() => import('./features/directorDes
 const BgmLibraryWorkspace = lazyWithRetry(() => import('./features/bgmLibrary/components/BgmLibraryWorkspace.tsx'));
 const FinalCutWorkspace = lazyWithRetry(() => import('./features/finalCut/components/FinalCutWorkspace.tsx'));
 const PublishDeskWorkspace = lazyWithRetry(() => import('./features/publishDesk/components/PublishDeskWorkspace.tsx'));
+const ShotPrevisWorkspace = lazyWithRetry(() => import('./features/shotPrevis/components/ShotPrevisWorkspace.tsx'));
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
 import { ImagePreviewModal } from './components/modals/ImagePreviewModal.tsx';
 import { SeedanceErrorModal, type SeedanceErrorModalAction, type SeedanceErrorModalPayload, type SeedanceErrorModalState } from './components/modals/SeedanceErrorModal.tsx';
@@ -988,7 +989,7 @@ export default function App() {
     }
   };
 
-  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'cliQueue' | 'tutorials') => {
+  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'cliQueue' | 'tutorials') => {
     setSelectedGroupId(null);
 
     if (targetView === 'home') {
@@ -1323,6 +1324,18 @@ export default function App() {
             queueCount={seedanceCliQueueActiveCount}
             onNavigate={handleNavigatePrimaryView}
           />
+        </Suspense>
+      )
+    : view === 'shotPrevis'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              长镜头预演加载中…
+            </div>
+          )}
+        >
+          <ShotPrevisWorkspace onBack={() => setView('directorDesk')} />
         </Suspense>
       )
     : view === 'tutorials'

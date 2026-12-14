@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   AudioLines,
   BookOpen,
+  Boxes,
   CircleDollarSign,
   Clapperboard,
   Database,
@@ -71,7 +72,8 @@ export type WorkspaceView =
   | 'bgmLibrary'
   | 'directorDesk'
   | 'finalCut'
-  | 'publishDesk';
+  | 'publishDesk'
+  | 'shotPrevis';
 
 export type WorkspaceThemeMode = 'light' | 'dark';
 export type WorkspaceHomeViewMode = 'projects' | 'groups';
@@ -379,6 +381,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-sky',
         badgeLabel: 'Publish',
       };
+    case 'shotPrevis':
+      return {
+        eyebrow: 'Shot Previs',
+        title: '长镜头预演',
+        description: '画面阶段子工具：方块白模排站位运镜，导出镜头意图包',
+        icon: Boxes,
+        chipClassName: 'studio-accent-chip-sky',
+        badgeLabel: 'Previs',
+      };
     case 'tutorials':
       return {
         eyebrow: 'OneFlow Guide',
@@ -431,7 +442,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'cliQueue' | 'tutorials') => void;
+  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -469,7 +480,7 @@ export function StudioSidebar({
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
 
-  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'cliQueue' | 'tutorials' =
+  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'cliQueue' | 'tutorials' =
     view === 'directorDesk'
       ? 'directorDesk'
       : view === 'imageCreation'
@@ -484,6 +495,8 @@ export function StudioSidebar({
           ? 'digitalHuman'
           : view === 'voiceStudio'
             ? 'voiceStudio'
+          : view === 'finalCut'
+            ? 'finalCut'
             : view === 'soundLab'
               ? 'soundLab'
             : view === 'weddingPhoto'
@@ -500,7 +513,7 @@ export function StudioSidebar({
             ? 'tutorials'
             : 'home';
   const primaryNavItems: Array<{
-    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'cliQueue' | 'tutorials';
+    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'cliQueue' | 'tutorials';
     group: '创作' | '角色与声音' | '素材与系统';
     label: string;
     description: string;
@@ -514,6 +527,14 @@ export function StudioSidebar({
         description: '流水线总览 · 下一步 · 预设开工',
         countLabel: '总览',
         icon: LayoutDashboard,
+      },
+      {
+        view: 'shotPrevis',
+        group: '创作',
+        label: '长镜头预演',
+        description: '白模排站位 · 镜头意图包',
+        countLabel: '画面',
+        icon: Boxes,
       },
       {
         view: 'home',
