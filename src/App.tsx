@@ -71,6 +71,10 @@ const DirectorDeskWorkspace = lazyWithRetry(() => import('./features/directorDes
 const BgmLibraryWorkspace = lazyWithRetry(() => import('./features/bgmLibrary/components/BgmLibraryWorkspace.tsx'));
 const FinalCutWorkspace = lazyWithRetry(() => import('./features/finalCut/components/FinalCutWorkspace.tsx'));
 const PublishDeskWorkspace = lazyWithRetry(() => import('./features/publishDesk/components/PublishDeskWorkspace.tsx'));
+const InspirationBlindboxWorkspace = lazyWithRetry(() => import('./features/inspirationBlindbox/components/InspirationBlindboxWorkspace.tsx'));
+// 灵感盲盒是流水线工具页不是项目详情页；在接线层排除，避免改动 projectLifecycle 扩大合并冲突面。
+const isProjectDetailViewExcludingBlindbox: typeof isProjectDetailView = (candidate) =>
+  candidate !== 'inspirationBlindbox' && isProjectDetailView(candidate);
 const ShotPrevisWorkspace = lazyWithRetry(() => import('./features/shotPrevis/components/ShotPrevisWorkspace.tsx'));
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
 import { ImagePreviewModal } from './components/modals/ImagePreviewModal.tsx';
@@ -243,7 +247,7 @@ export default function App() {
   });
   const { handleBackToHome } = useProjectDetailNavigation({
     view,
-    isProjectDetailView,
+    isProjectDetailView: isProjectDetailViewExcludingBlindbox,
     setView,
     setSelectedGroupId,
     homeView: 'home',
@@ -252,7 +256,7 @@ export default function App() {
   const { projects, setProjects, isLoaded } = useProjectStorage({
     project,
     view,
-    isProjectDetailView,
+    isProjectDetailView: isProjectDetailViewExcludingBlindbox,
     isProjectEmpty,
     toProjectListEntry,
     upsertProjectListEntry,
@@ -989,7 +993,7 @@ export default function App() {
     }
   };
 
-  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'cliQueue' | 'tutorials') => {
+  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'cliQueue' | 'tutorials') => {
     setSelectedGroupId(null);
 
     if (targetView === 'home') {
@@ -1323,6 +1327,21 @@ export default function App() {
             projectCount={projects.length}
             queueCount={seedanceCliQueueActiveCount}
             onNavigate={handleNavigatePrimaryView}
+          />
+        </Suspense>
+      )
+    : view === 'inspirationBlindbox'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              灵感盲盒加载中…
+            </div>
+          )}
+        >
+          <InspirationBlindboxWorkspace
+            onBack={() => setView('directorDesk')}
+            onSendToDigitalHuman={() => setView('digitalHuman')}
           />
         </Suspense>
       )
@@ -1708,7 +1727,7 @@ export default function App() {
         />
         <main className="app-main flex-1 overflow-y-auto">
           <div className="px-4 sm:px-6 xl:px-8">
-            {isProjectDetailView(view) && view !== 'infiniteCanvas' ? (
+            {isProjectDetailViewExcludingBlindbox(view) && view !== 'infiniteCanvas' ? (
               <div className="w-full pt-6">
                 <ProjectDetailHeader
                   project={project}

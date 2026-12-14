@@ -13,6 +13,7 @@ import {
   FileText,
   Film,
   Gauge,
+  Gift,
   Heart,
   ListOrdered,
   Image as ImageIcon,
@@ -381,6 +382,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-sky',
         badgeLabel: 'Publish',
       };
+    case 'inspirationBlindbox':
+      return {
+        eyebrow: 'Inspiration Blindbox',
+        title: '灵感盲盒',
+        description: '意图阶段入口：一键抽创作包、Keep/Skip 调口味、灵感信与礼物卡',
+        icon: Gift,
+        chipClassName: 'studio-accent-chip-amber',
+        badgeLabel: 'Blindbox',
+      };
     case 'shotPrevis':
       return {
         eyebrow: 'Shot Previs',
@@ -442,7 +452,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'cliQueue' | 'tutorials') => void;
+  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -480,10 +490,12 @@ export function StudioSidebar({
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
 
-  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'cliQueue' | 'tutorials' =
+  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'cliQueue' | 'tutorials' =
     view === 'directorDesk'
       ? 'directorDesk'
-      : view === 'imageCreation'
+      : view === 'inspirationBlindbox'
+        ? 'inspirationBlindbox'
+        : view === 'imageCreation'
       ? 'imageCreation'
       : view === 'assetLibrary'
       ? 'assetLibrary'
@@ -513,7 +525,7 @@ export function StudioSidebar({
             ? 'tutorials'
             : 'home';
   const primaryNavItems: Array<{
-    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'cliQueue' | 'tutorials';
+    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'cliQueue' | 'tutorials';
     group: '创作' | '角色与声音' | '素材与系统';
     label: string;
     description: string;
@@ -527,6 +539,14 @@ export function StudioSidebar({
         description: '流水线总览 · 下一步 · 预设开工',
         countLabel: '总览',
         icon: LayoutDashboard,
+      },
+      {
+        view: 'inspirationBlindbox',
+        group: '创作',
+        label: '灵感盲盒',
+        description: '意图入口 · 一键抽创作包 · 调口味',
+        countLabel: '开局',
+        icon: Gift,
       },
       {
         view: 'shotPrevis',
