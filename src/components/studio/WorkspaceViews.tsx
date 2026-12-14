@@ -715,7 +715,7 @@ export function StudioSidebar({
     ];
 
   return (
-    <aside className="app-sidebar flex h-full w-[19rem] shrink-0 flex-col overflow-y-auto">
+    <aside className="app-sidebar nav-dock flex h-full w-[19rem] shrink-0 flex-col overflow-y-auto">
       <div className="px-4 pt-4">
         <div className="nav-brand-card p-5">
           <FlowlineMark size={92} className="nav-brand-mark" label="OneFlow Flowline" />
@@ -777,6 +777,9 @@ export function StudioSidebar({
                     isActive ? 'nav-item-active text-[var(--studio-text)]' : 'text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
                   )}
                 >
+                  {isActive && !reduceMotion ? (
+                    <motion.span layoutId="nav-dock-glow" aria-hidden="true" className="nav-dock-glow" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
+                  ) : null}
                   <span className="nav-chip" aria-hidden="true">
                     <Icon className="relative z-[1] h-5 w-5" strokeWidth={2.2} />
                   </span>

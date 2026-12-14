@@ -53,6 +53,7 @@ import { useProjectDetailNavigation } from './features/app/hooks/useProjectDetai
 import { useThemeModeStorage } from './features/app/hooks/useThemeModeStorage.ts';
 import { resetPersistedAppStateStore } from './features/app/services/appStateStore.ts';
 import { StartupSplash } from './features/app/components/StartupSplash.tsx';
+import { PointerAurora } from './components/studio/PointerAurora.tsx';
 const CreativeFlowWorkspace = lazyWithRetry(async () => ({ default: (await import('./features/creativeFlow/components/CreativeFlowWorkspace.tsx')).CreativeFlowWorkspace }));
 import { useAssetDetailActions } from './features/creativeFlow/hooks/useAssetDetailActions.ts';
 import { useCreativeStyleContext } from './features/creativeFlow/hooks/useCreativeStyleContext.ts';
@@ -1725,6 +1726,7 @@ export default function App() {
         <div className="studio-orb studio-orb-2" />
         <div className="studio-orb studio-orb-3" />
       </div>
+      <PointerAurora />
       <AppChromeBar version={`v${appVersion}`} />
       <div className="app-workspace">
         <StudioSidebar

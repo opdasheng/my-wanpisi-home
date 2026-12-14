@@ -46,6 +46,7 @@ import {
   type PipelineTargetView,
   type VoicePlanState,
 } from '../utils/pipelinePlan.ts';
+import { PipelineConstellation } from './PipelineConstellation.tsx';
 import {
   AUTONOMY_OPTIONS,
   AUTONOMY_STORAGE_KEY,
@@ -174,137 +175,6 @@ const STATUS_LABEL: Record<PipelineStageStatus, string> = {
   ready: '进行中',
   done: '已就绪',
 };
-
-/** Node centres on the 600-wide flowline; x positions double as the
- *  centres of a 6-column label grid underneath (8.3% / 25% / … / 91.7%). */
-const FLOWLINE_NODES: Array<{ x: number; y: number }> = [
-  { x: 50, y: 36 },
-  { x: 150, y: 24 },
-  { x: 250, y: 40 },
-  { x: 350, y: 24 },
-  { x: 450, y: 40 },
-  { x: 550, y: 30 },
-];
-
-const FLOWLINE_PATH =
-  'M14 40 C30 40, 40 38, 50 36 C84 29, 116 22, 150 24 C184 26, 216 38, 250 40 ' +
-  'C284 42, 316 26, 350 24 C384 22, 416 38, 450 40 C484 42, 516 33, 550 30 ' +
-  'C564 29, 576 29, 586 30';
-
-function FlowlineProgress({
-  stageStatus,
-}: {
-  stageStatus: Record<PipelineStageId, PipelineStageStatus>;
-}) {
-  const doneCount = STAGE_META.filter((stage) => stageStatus[stage.id] === 'done').length;
-  return (
-    <div
-      role="img"
-      aria-label={`流水线进度：六个阶段中 ${doneCount} 个已就绪。${STAGE_META.map(
-        (stage) => `${stage.label}${STATUS_LABEL[stageStatus[stage.id]]}`,
-      ).join('，')}`}
-    >
-      <svg viewBox="0 0 600 56" className="h-auto w-full" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="director-flowline-gradient" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="var(--studio-fjord)" />
-            <stop offset="42%" stopColor="var(--studio-dusk)" />
-            <stop offset="74%" stopColor="var(--studio-ember)" />
-            <stop offset="100%" stopColor="var(--studio-gold)" />
-          </linearGradient>
-        </defs>
-        <path
-          d={FLOWLINE_PATH}
-          fill="none"
-          stroke="var(--studio-border-strong)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          opacity="0.55"
-        />
-        <path
-          d={FLOWLINE_PATH}
-          fill="none"
-          stroke="url(#director-flowline-gradient)"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          strokeDasharray="5 7"
-          className="flowline-animated-line"
-        />
-        {STAGE_META.map((stage, index) => {
-          const node = FLOWLINE_NODES[index];
-          const status = stageStatus[stage.id];
-          return (
-            <g key={stage.id}>
-              {status !== 'empty' ? (
-                <circle
-                  cx={node.x}
-                  cy={node.y}
-                  r="12"
-                  fill={
-                    status === 'done'
-                      ? 'var(--studio-signal)'
-                      : 'var(--studio-mist)'
-                  }
-                  opacity="0.18"
-                />
-              ) : null}
-              <circle
-                cx={node.x}
-                cy={node.y}
-                r="7"
-                fill={
-                  status === 'done'
-                    ? 'var(--studio-signal)'
-                    : status === 'ready'
-                      ? 'var(--studio-mist)'
-                      : 'var(--studio-surface-contrast)'
-                }
-                stroke={
-                  status === 'done'
-                    ? 'var(--studio-signal)'
-                    : status === 'ready'
-                      ? 'var(--studio-fjord)'
-                      : 'var(--studio-dim)'
-                }
-                strokeWidth="2"
-              />
-              {status === 'done' ? (
-                <circle
-                  cx={node.x}
-                  cy={node.y}
-                  r="2.4"
-                  fill="var(--studio-signal-ink)"
-                />
-              ) : status === 'ready' ? (
-                <circle cx={node.x} cy={node.y} r="2.4" fill="var(--studio-fjord)" />
-              ) : null}
-            </g>
-          );
-        })}
-      </svg>
-      <div className="grid grid-cols-6" aria-hidden="true">
-        {STAGE_META.map((stage) => {
-          const status = stageStatus[stage.id];
-          return (
-            <span
-              key={stage.id}
-              className={cx(
-                'truncate text-center text-[11px] font-medium',
-                status === 'done'
-                  ? 'text-[var(--studio-text)]'
-                  : status === 'ready'
-                    ? 'text-[var(--studio-muted)]'
-                    : 'text-[var(--studio-dim)]',
-              )}
-            >
-              {stage.label}
-            </span>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 /** Fjord washes for the three preset cards, lightening across the row,
  *  each with a faint amber tail-light. */
@@ -463,12 +333,19 @@ export default function DirectorDeskWorkspace({
           <FlowlineMark size={128} className="director-brand-mark mt-2 hidden shrink-0 sm:block" />
         </div>
 
-        <StudioPanel className="px-5 pb-4 pt-5" tone="soft">
-          <FlowlineProgress stageStatus={summary.stageStatus} />
-        </StudioPanel>
+        <PipelineConstellation
+          stages={STAGE_META.map((stage, index) => ({
+            ...stage,
+            status: summary.stageStatus[stage.id],
+            trailStatus: trail[index].status,
+            detail: trail[index].detail,
+            blocker: trail[index].blocker,
+          }))}
+          onNavigate={onNavigate}
+        />
 
         <StudioPanel
-          className="border-l-[3px] border-l-[var(--studio-signal)] p-5"
+          className="approval-live border-l-[3px] border-l-[var(--studio-signal)] p-5"
           tone="soft"
           style={{
             backgroundImage:
@@ -578,7 +455,7 @@ export default function DirectorDeskWorkspace({
                 className={cx(
                   'group min-h-[44px] min-w-0 rounded-[var(--studio-radius-card,16px)] border bg-[var(--studio-surface-soft)] p-4 text-left transition-[border-color,box-shadow] duration-200 ease-out hover:border-[color-mix(in_srgb,var(--studio-mist)_42%,transparent)] hover:shadow-[var(--studio-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal)]',
                   trailStage.isCurrent
-                    ? 'border-[color-mix(in_srgb,var(--studio-signal)_55%,transparent)]'
+                    ? 'agent-live-card border-[color-mix(in_srgb,var(--studio-signal)_55%,transparent)]'
                     : 'border-[var(--studio-border)]',
                 )}
               >
