@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   Moon,
   PanelsTopLeft,
+  PersonStanding,
   PlaySquare,
   Plus,
   Settings2,
@@ -54,7 +55,8 @@ export type WorkspaceView =
   | 'fastVideo'
   | 'videoEdit'
   | 'infiniteCanvas'
-  | 'tutorials';
+  | 'tutorials'
+  | 'digitalHuman';
 
 export type WorkspaceThemeMode = 'light' | 'dark';
 export type WorkspaceHomeViewMode = 'projects' | 'groups';
@@ -281,6 +283,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-indigo',
         badgeLabel: 'Config',
       };
+    case 'digitalHuman':
+      return {
+        eyebrow: 'Digital Human Pipeline',
+        title: '数字人流水线',
+        description: '拆台词、算积分、生成 Flow 与 Colab 指令包',
+        icon: PersonStanding,
+        chipClassName: 'studio-accent-chip-cyan',
+        badgeLabel: 'Digital Human',
+      };
     case 'tutorials':
       return {
         eyebrow: 'OneFlow Guide',
@@ -333,7 +344,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue' | 'tutorials') => void;
+  onNavigate: (view: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -375,20 +386,22 @@ export function StudioSidebar({
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
 
-  const activePrimaryView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue' | 'tutorials' =
+  const activePrimaryView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'cliQueue' | 'tutorials' =
     view === 'imageCreation'
       ? 'imageCreation'
       : view === 'assetLibrary'
       ? 'assetLibrary'
       : view === 'portraitLibrary'
         ? 'portraitLibrary'
+        : view === 'digitalHuman'
+          ? 'digitalHuman'
         : view === 'cliQueue'
           ? 'cliQueue'
           : view === 'tutorials'
             ? 'tutorials'
             : 'home';
   const primaryNavItems: Array<{
-    view: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue';
+    view: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'cliQueue';
     label: string;
     description: string;
     countLabel: string;
@@ -421,6 +434,13 @@ export function StudioSidebar({
         description: '平台公开、真人与虚拟人像',
         countLabel: '真人+虚拟',
         icon: Users,
+      },
+      {
+        view: 'digitalHuman',
+        label: '数字人',
+        description: '拆台词 · 算积分 · 指令包',
+        countLabel: '流水线',
+        icon: PersonStanding,
       },
       {
         view: 'cliQueue',

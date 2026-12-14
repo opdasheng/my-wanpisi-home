@@ -62,6 +62,7 @@ const ApiConfigWorkspace = lazyWithRetry(async () => ({ default: (await import('
 const InfiniteCanvasWorkspace = lazyWithRetry(async () => ({ default: (await import('./features/infiniteCanvas/components/InfiniteCanvasWorkspace.tsx')).InfiniteCanvasWorkspace }));
 
 const TutorialsWorkspace = lazyWithRetry(() => import('./features/tutorials/components/TutorialsWorkspace.tsx'));
+const DigitalHumanWorkspace = lazyWithRetry(() => import('./features/digitalHuman/components/DigitalHumanWorkspace.tsx'));
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
 import { ImagePreviewModal } from './components/modals/ImagePreviewModal.tsx';
 import { SeedanceErrorModal, type SeedanceErrorModalAction, type SeedanceErrorModalPayload, type SeedanceErrorModalState } from './components/modals/SeedanceErrorModal.tsx';
@@ -978,7 +979,7 @@ export default function App() {
     }
   };
 
-  const handleNavigatePrimaryView = (targetView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'cliQueue' | 'tutorials') => {
+  const handleNavigatePrimaryView = (targetView: 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'cliQueue' | 'tutorials') => {
     setSelectedGroupId(null);
 
     if (targetView === 'home') {
@@ -1309,6 +1310,18 @@ export default function App() {
           )}
         >
           <TutorialsWorkspace onBack={() => setView('home')} />
+        </Suspense>
+      )
+    : view === 'digitalHuman'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              数字人流水线加载中…
+            </div>
+          )}
+        >
+          <DigitalHumanWorkspace onBack={() => setView('home')} />
         </Suspense>
       )
     : view === 'imageCreation'

@@ -54,6 +54,7 @@ export function isProjectDetailView(view: WorkspaceView) {
     && view !== 'cliQueue'
     && view !== 'groupDetail'
     && view !== 'tutorials'
+    && view !== 'digitalHuman'
     && view !== 'apiConfig';
 }
 
