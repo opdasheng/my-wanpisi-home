@@ -183,6 +183,13 @@ export default function DirectorDeskWorkspace({
     }
   });
   const [applyingTemplateId, setApplyingTemplateId] = useState<string | null>(null);
+  const [idea, setIdea] = useState<string>(() => {
+    try { return window.localStorage.getItem('oneflow-director-idea') ?? ''; } catch { return ''; }
+  });
+  const handleStartDirecting = () => {
+    try { window.localStorage.setItem('oneflow-director-idea', idea.trim()); } catch { /* 本机保存失败不挡开工 */ }
+    onNavigate('home');
+  };
   const templatesRef = useRef<HTMLDivElement | null>(null);
   const applyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -296,25 +303,40 @@ export default function DirectorDeskWorkspace({
   return (
     <StudioPage className="studio-page-wide">
       <div className="space-y-6">
-        <div className="director-brand-band flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 max-w-3xl">
-            <p className="flowline-eyebrow font-mono text-[11px] font-semibold uppercase tracking-[0.32em] text-[var(--studio-dim)]">
-              ONEFLOW · MAISON DU FILM · 星球工坊
-            </p>
-            <h1 className="studio-page-title director-brand-title cosmos-display mt-2">一句话，一条片。</h1>
-            <div aria-hidden="true" className="mt-4 h-[4px] w-32 rounded-full" style={{ background: 'var(--studio-gradient-sunset)' }} />
-            <p
-              className="mt-1 font-mono text-[11px] uppercase text-[var(--studio-dim)]"
-              style={{ letterSpacing: '0.22em' }}
-            >
-              ONE SENTENCE. ONE FILM. ONE ORBIT.
-            </p>
-            <p className="studio-page-description mt-3">
-              导演台：一条视频从想法到发布就这一条流水线：意图 → 选角 → 画面 → 声音 →
-              成片 → 发布。工具都挂在这条线上，点任意阶段直达，不用在侧边栏里猜先干嘛。
-            </p>
+        <div className="director-brand-band cosmic-stage">
+          <div className="cosmic-stage-main">
+            <p className="cosmic-stage-eyebrow">ONEFLOW DIRECTOR STUDIO · 片场就绪</p>
+            <h1 className="cosmic-stage-title">让灵感，成为电影。</h1>
+            <p className="cosmic-stage-sub">一句话，一条片。描述你的想法，剩下的交给 AI 导演——意图 → 选角 → 画面 → 声音 → 成片 → 发布。</p>
+            <div className="cosmic-stage-entry">
+              <input
+                value={idea}
+                onChange={(event) => setIdea(event.target.value)}
+                onKeyDown={(event) => { if (event.key === 'Enter') handleStartDirecting(); }}
+                placeholder="输入你的电影灵感，例如：红风衣女孩走进火星日落…"
+                aria-label="输入你的电影灵感"
+                className="cosmic-stage-input"
+              />
+              <button type="button" onClick={handleStartDirecting} className="studio-button studio-button-primary cosmic-stage-cta">
+                开始导演
+                <TechIcon name="arrowEast" className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="cosmic-stage-tools">
+              <button type="button" onClick={() => onNavigate('inspirationBlindbox')} className="cosmic-stage-tool">灵感盲盒 · 没想法先抽一个</button>
+              <button type="button" onClick={() => onNavigate('ugcRemake')} className="cosmic-stage-tool">爆款复刻台 · 锁分镜换钩子</button>
+            </div>
           </div>
-          <FlowlineMark size={128} className="director-brand-mark mt-2 hidden shrink-0 sm:block" />
+          <aside className="cosmic-monitor" aria-label="片场监视器">
+            <p className="cosmic-monitor-eyebrow">片场监视器 · 真实进度</p>
+            <div className="cosmic-monitor-grid">
+              <div><strong><AnimatedNumber value={projectCount} /></strong><span>创作项目</span></div>
+              <div><strong><AnimatedNumber value={queueCount} /></strong><span>任务队列</span></div>
+              <div><strong><AnimatedNumber value={summary.checklistDone} suffix={`/${summary.checklistTotal}`} /></strong><span>制作清单</span></div>
+              <div><strong>{summary.routeLabel}</strong><span>当前路线</span></div>
+            </div>
+            <p className="cosmic-monitor-next">下一步：{approvalCard.title}</p>
+          </aside>
         </div>
 
         <PipelineConstellation

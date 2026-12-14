@@ -3607,3 +3607,266 @@ body {
   border-color: rgba(232, 207, 138, 0.34) !important;
 }
 ::selection { background: rgba(225, 29, 143, 0.55); color: #FFF7ED; }
+
+/* ============================================================
+   V14 COSMIC DIRECTOR (GPT 方案, 用户 2026-12-15 批准推倒重建)
+   明亮工作室 + 高饱和宇宙入口 + 精密控制台。
+   宇宙是场景不是装饰: 动态 Canvas 只在导演台舞台透出,
+   工作区珍珠暖白哑光纸, 按钮珐琅, 玻璃只给悬浮控件。
+   功能一个不丢: 只换视觉/布局/导航组织。
+   ============================================================ */
+.app-shell, .theme-light.app-shell, .theme-dark.app-shell {
+  --v14-porcelain: #FFF4E7;
+  --v14-paper: #FFFDF8;
+  --v14-aubergine: #29172F;
+  --v14-violet: #7438FF;
+  --v14-orange: #FF6338;
+  --v14-orange-ink: #2A0E04;
+  --v14-pink: #D61C6E;
+  --v14-lime-ink: #0E7A3D;
+  --studio-bg: #FFF4E7;
+  --studio-bg-secondary: #FBEEDD;
+  --studio-bg-tertiary: #F6E3CB;
+  --studio-text: #29172F;
+  --studio-muted: #5B4368;
+  --studio-dim: #6E5578;
+  --studio-surface: #FFFDF8;
+  --studio-surface-soft: #FBEEDD;
+  --studio-surface-contrast: #29172F;
+  --studio-border: rgba(41, 23, 47, 0.16);
+  --studio-chrome-bg: rgba(255, 244, 231, 0.92);
+  --studio-signal: #FF6338;
+  --studio-signal-ink: #2A0E04;
+  --studio-link: #7438FF;
+  --studio-link-hover: #5B21D6;
+  background:
+    radial-gradient(60rem 26rem at 85% -12%, rgba(116, 56, 255, 0.20), transparent 62%),
+    radial-gradient(44rem 22rem at -8% 6%, rgba(255, 99, 56, 0.16), transparent 60%),
+    linear-gradient(180deg, #FFF4E7 0%, #FFF8EE 46%, #FBEEDD 100%);
+  color: var(--studio-text);
+  color-scheme: light;
+}
+/* 动态宇宙 Canvas 退为舞台光场: 全局极淡, 舞台内透出 */
+.cosmos-bg-canvas { opacity: 0.16; }
+.pointer-aurora-orb { mix-blend-mode: multiply; opacity: 0.5; }
+/* 哑光纸面板: 不全玻璃, 不堆阴影大圆角 */
+.studio-panel, .theme-light .studio-panel, .theme-dark .studio-panel,
+.cosmos-quest, .cosmos-quest-main, .constellation-detail {
+  background: #FFFDF8 !important;
+  border: 1px solid rgba(41, 23, 47, 0.14) !important;
+  border-radius: 24px;
+  box-shadow: 0 12px 36px rgba(61, 28, 70, 0.10) !important;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  color: #29172F !important;
+}
+.studio-panel-soft, .theme-light .studio-panel-soft, .theme-dark .studio-panel-soft {
+  background: #FBEEDD !important;
+  border: 1px solid rgba(41, 23, 47, 0.12);
+  color: #29172F !important;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.studio-page-title, .cosmos-hud-title { color: #29172F !important; letter-spacing: -0.02em; }
+.studio-page-description, .cosmos-energy-label { color: #5B4368 !important; }
+.studio-eyebrow, .flowline-eyebrow, .theme-light .studio-eyebrow, .theme-dark .studio-eyebrow,
+.cosmos-eyebrow { color: #7438FF !important; }
+.cosmos-energy-num { color: #29172F !important; font-variant-numeric: tabular-nums; }
+.cosmos-badge { color: #5B4368; background: #FBEEDD; border-color: rgba(41,23,47,0.2); }
+.cosmos-badge-on { color: #2A0E04; background: #FF6338; }
+/* 珐琅主按钮: 熔岩橙 + 深字, 按压压缩回弹 */
+.studio-button-primary, .theme-light .studio-button-primary, .theme-dark .studio-button-primary {
+  background: linear-gradient(160deg, #FF7A4D, #FF6338 55%, #F04E24) !important;
+  color: #2A0E04 !important;
+  border: 1px solid rgba(42, 14, 4, 0.25) !important;
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), 0 14px 30px rgba(255, 99, 56, 0.38) !important;
+  font-weight: 800;
+}
+.studio-button-primary:active:not(:disabled) { transform: scale(0.97); }
+.studio-button-secondary, .theme-light .studio-button-secondary, .theme-dark .studio-button-secondary {
+  background: #FFFDF8 !important;
+  border: 1px solid rgba(116, 56, 255, 0.45) !important;
+  color: #5B21D6 !important;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(61, 28, 70, 0.08) !important;
+}
+.studio-button-secondary:hover:not(:disabled) { filter: none; background: #F3E9FF !important; }
+/* 输入: 实体暖白 */
+.app-shell input, .app-shell textarea, .app-shell select {
+  background: #FFFFFF; color: #29172F; border-color: rgba(41, 23, 47, 0.28);
+}
+.app-shell input::placeholder, .app-shell textarea::placeholder { color: #6E5578; }
+/* 导航: 珍珠哑光 + 电光紫当前项 */
+.nav-dock {
+  background: linear-gradient(175deg, #FFFDF8, #FFF4E7) !important;
+  border: 1px solid rgba(41, 23, 47, 0.14) !important;
+  box-shadow: 0 24px 64px rgba(75, 32, 100, 0.16) !important;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  color: #29172F;
+}
+.nav-brand-card, .theme-light .nav-brand-card, .theme-dark .nav-brand-card {
+  background: linear-gradient(150deg, #29172F, #3D1C46 58%, #7438FF 135%) !important;
+  border: 1px solid rgba(41, 23, 47, 0.4) !important;
+  color: #FFF4E7 !important;
+}
+.nav-brand-card .text-\[var\(--studio-text\)\] { color: #FFF4E7 !important; }
+.nav-brand-card .text-\[var\(--studio-muted\)\] { color: #E9DEFF !important; }
+.nav-item { color: #5B4368; border-radius: 18px; }
+.nav-item:hover { background: #F3E9FF !important; color: #29172F; }
+.nav-item-active {
+  background: linear-gradient(150deg, #7438FF, #9333EA) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 14px 32px rgba(116, 56, 255, 0.38) !important;
+}
+.nav-item-active .text-\[var\(--studio-text\)\],
+.nav-item-active .text-\[var\(--studio-muted\)\] { color: #FFFFFF !important; }
+.nav-badge, .theme-light .nav-badge, .theme-dark .nav-badge {
+  color: #5B21D6 !important; background: #F3E9FF !important;
+  border-color: rgba(116, 56, 255, 0.4) !important;
+}
+.nav-item-active .nav-badge { color: #2A0E04 !important; background: #FFC9B3 !important; border-color: transparent !important; }
+.app-chrome { background: rgba(255, 244, 231, 0.92); backdrop-filter: blur(14px); }
+.app-chrome__title {
+  background: linear-gradient(100deg, #7438FF, #D61C6E 58%, #C2410C);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* 导演台宇宙舞台: 深葡萄紫局部场景, 动态星空在内透出 */
+.director-brand-band.cosmic-stage, .theme-light .director-brand-band.cosmic-stage,
+.theme-dark .director-brand-band.cosmic-stage {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem;
+  padding: clamp(1.4rem, 4vw, 2.6rem);
+  border-radius: 30px;
+  background:
+    radial-gradient(34rem 18rem at 92% -30%, rgba(214, 28, 110, 0.5), transparent 62%),
+    radial-gradient(30rem 16rem at -6% -20%, rgba(116, 56, 255, 0.65), transparent 60%),
+    radial-gradient(22rem 12rem at 55% 130%, rgba(255, 99, 56, 0.42), transparent 62%),
+    linear-gradient(155deg, rgba(41, 23, 47, 0.94), rgba(61, 28, 70, 0.9)) !important;
+  border: 1px solid rgba(41, 23, 47, 0.5) !important;
+  box-shadow: 0 24px 64px rgba(75, 32, 100, 0.28) !important;
+  color: #FFF4E7 !important;
+}
+.cosmic-stage-eyebrow { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.3em; color: #B6F09C; }
+.cosmic-stage-title { margin-top: 0.6rem; font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800;
+  line-height: 1.05; letter-spacing: -0.03em; color: #FFF4E7; }
+.cosmic-stage-sub { margin-top: 0.8rem; max-width: 36rem; font-size: 15px; line-height: 1.7; color: #E9DEFF; }
+.cosmic-stage-entry { margin-top: 1.4rem; display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.cosmic-stage-input { flex: 1 1 18rem; min-height: 56px; border-radius: 18px; padding: 0 1.1rem;
+  font-size: 16px; background: #FFFFFF !important; color: #29172F !important;
+  border: 2px solid transparent !important; outline: none; }
+.cosmic-stage-input:focus { border-color: #7438FF !important; box-shadow: 0 0 0 4px rgba(116,56,255,0.35); }
+.cosmic-stage-cta { min-height: 56px; padding: 0 1.6rem; font-size: 16px; }
+.cosmic-stage-tools { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.cosmic-stage-tool { min-height: 44px; padding: 0.55rem 1rem; border-radius: 999px;
+  border: 1px solid rgba(255, 244, 231, 0.45); color: #FFF4E7; font-weight: 700; font-size: 13px;
+  background: rgba(255, 244, 231, 0.1); transition: transform 160ms ease, background 160ms ease; }
+.cosmic-stage-tool:hover { background: rgba(255, 244, 231, 0.22); }
+.cosmic-stage-tool:active { transform: scale(0.97); }
+.cosmic-monitor { align-self: start; border-radius: 24px; padding: 1.1rem;
+  background: rgba(255, 244, 231, 0.1); border: 1px solid rgba(255, 244, 231, 0.28);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.cosmic-monitor-eyebrow { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.26em; color: #FFC9B3; }
+.cosmic-monitor-grid { margin-top: 0.9rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.cosmic-monitor-grid strong { display: block; font-size: 1.35rem; font-weight: 800;
+  font-variant-numeric: tabular-nums; color: #FFF4E7; }
+.cosmic-monitor-grid span { font-size: 12px; color: #E9DEFF; }
+.cosmic-monitor-next { margin-top: 1rem; font-size: 13px; line-height: 1.6; color: #FFF4E7; }
+/* 六阶段星图: 舞台延续, 深葡萄紫局部 */
+.constellation {
+  background:
+    radial-gradient(28rem 14rem at 90% -40%, rgba(214, 28, 110, 0.4), transparent 62%),
+    radial-gradient(26rem 14rem at 4% -30%, rgba(116, 56, 255, 0.5), transparent 60%),
+    linear-gradient(155deg, rgba(41, 23, 47, 0.95), rgba(61, 28, 70, 0.92)) !important;
+  border: 1px solid rgba(41, 23, 47, 0.5) !important;
+  border-radius: 30px;
+  color: #FFF4E7 !important;
+}
+.constellation-node-label { color: #FFF4E7 !important; }
+.constellation-node-label small { color: #E9DEFF !important; }
+/* 老页面面/字翻回暖白工作室 */
+.app-shell .bg-white, .app-shell .bg-zinc-50, .app-shell .bg-zinc-100,
+.app-shell .bg-stone-50, .app-shell .bg-stone-100, .app-shell .bg-stone-200 {
+  background: #FFFDF8 !important; color: #29172F !important;
+}
+.app-shell .bg-zinc-950, .app-shell .bg-zinc-900, .app-shell .bg-zinc-800,
+.app-shell .bg-zinc-700, .app-shell .bg-zinc-600,
+.app-shell .bg-slate-950, .app-shell .bg-slate-900, .app-shell .bg-slate-800,
+.app-shell .bg-gray-950, .app-shell .bg-gray-900, .app-shell .bg-gray-800,
+.app-shell .bg-neutral-950, .app-shell .bg-neutral-900, .app-shell .bg-neutral-800 {
+  background: #29172F !important; color: #FFF4E7 !important;
+}
+.app-shell .bg-white\/90, .app-shell .bg-stone-100\/95, .app-shell .bg-stone-100\/90 {
+  background: #FFFDF8 !important; color: #29172F !important;
+}
+.app-shell .bg-white\/5, .app-shell .bg-white\/6, .app-shell .bg-white\/8,
+.app-shell .bg-white\/10, .app-shell .bg-white\/20 {
+  background: rgba(116, 56, 255, 0.1) !important; color: #29172F !important;
+}
+.app-shell .hover\:bg-zinc-700:hover, .app-shell .hover\:bg-zinc-600:hover,
+.app-shell .hover\:bg-zinc-800:hover, .app-shell .hover\:bg-white:hover {
+  background: #F3E9FF !important; color: #29172F !important;
+}
+.app-shell .text-zinc-100, .app-shell .text-zinc-200, .app-shell .text-zinc-300,
+.app-shell .text-slate-100, .app-shell .text-slate-200, .app-shell .text-slate-300,
+.app-shell .text-gray-100, .app-shell .text-gray-200, .app-shell .text-gray-300,
+.app-shell .text-white { color: #29172F !important; }
+.constellation .text-white, .cosmic-stage .text-white, .nav-brand-card .text-white { color: #FFF4E7 !important; }
+.app-shell .text-zinc-400, .app-shell .text-zinc-500, .app-shell .text-zinc-600,
+.app-shell .text-slate-400, .app-shell .text-gray-400, .app-shell .text-gray-500,
+.app-shell .text-stone-500, .app-shell .text-stone-600, .app-shell .text-stone-700 {
+  color: #5B4368 !important;
+}
+.app-shell .text-zinc-700, .app-shell .text-zinc-800, .app-shell .text-zinc-900,
+.app-shell .text-zinc-950, .app-shell .text-stone-900, .app-shell .text-stone-950,
+.app-shell .text-black { color: #29172F !important; }
+.app-shell .border-white\/6, .app-shell .border-white\/8, .app-shell .border-white\/10,
+.app-shell .border-white\/12, .app-shell .border-white\/15, .app-shell .border-white\/18,
+.app-shell .border-white\/20, .app-shell .border-zinc-800, .app-shell .border-zinc-700,
+.app-shell .border-zinc-600, .app-shell .border-zinc-500 {
+  border-color: rgba(41, 23, 47, 0.16) !important;
+}
+::selection { background: rgba(116, 56, 255, 0.32); color: #29172F; }
+/* 手机底部四导航: 导演台/工具/作品/我的 */
+.mobile-bottom-nav { display: none; }
+@media (max-width: 960px) {
+  .director-brand-band.cosmic-stage { grid-template-columns: minmax(0, 1fr); }
+  .app-main { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .mobile-bottom-nav {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem;
+    position: fixed; left: 0.7rem; right: 0.7rem; z-index: 50;
+    bottom: calc(0.6rem + env(safe-area-inset-bottom));
+    padding: 0.45rem; border-radius: 22px;
+    background: rgba(255, 253, 248, 0.94);
+    border: 1px solid rgba(41, 23, 47, 0.16);
+    box-shadow: 0 18px 44px rgba(75, 32, 100, 0.24);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .mobile-bottom-nav-item { min-height: 48px; border-radius: 16px; font-weight: 800;
+    font-size: 14px; color: #5B4368; transition: transform 160ms ease; }
+  .mobile-bottom-nav-item:active { transform: scale(0.97); }
+  .mobile-bottom-nav-item.is-active { background: linear-gradient(150deg, #7438FF, #9333EA); color: #FFFFFF; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-stage-tool, .mobile-bottom-nav-item, .studio-button-primary { transition: none !important; }
+}
+/* V14.1 六阶段手机横向轨道: 390 宽标签不重叠不裁切 (线上复验缺陷修复) */
+@media (max-width: 640px) {
+  .constellation-stage {
+    display: flex; gap: 0.4rem; height: auto;
+    overflow-x: auto; overflow-y: hidden;
+    padding: 0.9rem 0.4rem 0.7rem;
+    scroll-snap-type: x proximity; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .constellation-stage::-webkit-scrollbar { display: none; }
+  .constellation-svg { display: none; }
+  .constellation-node {
+    position: relative !important; left: auto !important; top: auto !important;
+    transform: none !important; flex: 0 0 104px; min-width: 104px;
+    scroll-snap-align: center;
+  }
+  .constellation-node-label { max-width: 104px; text-align: center; }
+  .constellation-node-label small { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+  .constellation-node-selected .planet-orb { transform: scale(1.12); }
+}

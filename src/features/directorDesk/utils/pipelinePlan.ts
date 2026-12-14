@@ -137,7 +137,9 @@ export type PipelineTargetView =
   | 'voiceStudio'
   | 'finalCut'
   | 'publishDesk'
-  | 'cliQueue';
+  | 'cliQueue'
+  | 'inspirationBlindbox'
+  | 'ugcRemake';
 
 export type PipelineSummary = {
   hasDigitalScript: boolean;

@@ -505,7 +505,7 @@ export function StudioSidebar({
             : 'home';
   const primaryNavItems: Array<{
     view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'ugcRemake' | 'cliQueue' | 'tutorials';
-    group: '创作' | '角色与声音' | '素材与系统';
+    group: '导演台' | '灵感创意' | '影像实验室' | '声音实验室' | '电影交付' | '素材星库' | '系统';
     label: string;
     description: string;
     countLabel: string;
@@ -514,7 +514,7 @@ export function StudioSidebar({
   }> = [
       {
         view: 'directorDesk',
-        group: '创作',
+        group: '导演台',
         label: '导演台',
         description: '流水线总览 · 下一步 · 预设开工',
         countLabel: '总览',
@@ -523,7 +523,7 @@ export function StudioSidebar({
       },
       {
         view: 'inspirationBlindbox',
-        group: '创作',
+        group: '灵感创意',
         label: '灵感盲盒',
         description: '意图入口 · 一键抽创作包 · 调口味',
         countLabel: '开局',
@@ -532,7 +532,7 @@ export function StudioSidebar({
       },
       {
         view: 'ugcRemake',
-        group: '创作',
+        group: '灵感创意',
         label: '爆款复刻台',
         description: '选场景 · 锁分镜 · 换钩子测3版',
         countLabel: '带货',
@@ -541,7 +541,7 @@ export function StudioSidebar({
       },
       {
         view: 'shotPrevis',
-        group: '创作',
+        group: '影像实验室',
         label: '长镜头预演',
         description: '白模排站位 · 镜头意图包',
         countLabel: '画面',
@@ -550,8 +550,8 @@ export function StudioSidebar({
       },
       {
         view: 'home',
-        group: '创作',
-        label: '项目',
+        group: '导演台',
+        label: '创作项目',
         description: '项目、分组与制作流程',
         countLabel: `${projectCount} 个项目`,
         icon: techIcon(NAV_TECH_ICON_BY_VIEW.home),
@@ -559,7 +559,7 @@ export function StudioSidebar({
       },
       {
         view: 'finalCut',
-        group: '创作',
+        group: '电影交付',
         label: '成片台',
         description: '本地拼剪 · 混音 · 导出 MP4',
         countLabel: '本地',
@@ -568,7 +568,7 @@ export function StudioSidebar({
       },
       {
         view: 'publishDesk',
-        group: '创作',
+        group: '电影交付',
         label: '发布台',
         description: '四平台发布包 · ZIP',
         countLabel: '分发',
@@ -577,7 +577,7 @@ export function StudioSidebar({
       },
       {
         view: 'imageCreation',
-        group: '创作',
+        group: '影像实验室',
         label: '图片制作',
         description: 'GPT Image 2 生图与参考图',
         countLabel: 'OpenAI',
@@ -586,7 +586,7 @@ export function StudioSidebar({
       },
       {
         view: 'weddingPhoto',
-        group: '创作',
+        group: '影像实验室',
         label: 'AI婚纱照',
         description: '双人照换风格 · 提示词与发布包',
         countLabel: '10 系列',
@@ -595,7 +595,7 @@ export function StudioSidebar({
       },
       {
         view: 'portraitLibrary',
-        group: '角色与声音',
+        group: '素材星库',
         label: '人像素材库',
         description: '平台公开、真人与虚拟人像',
         countLabel: '真人+虚拟',
@@ -604,7 +604,7 @@ export function StudioSidebar({
       },
       {
         view: 'characterLock',
-        group: '角色与声音',
+        group: '影像实验室',
         label: '角色锁定',
         description: 'FACE/BODY/HAIR 锁定卡 · Nano 优先',
         countLabel: '选角',
@@ -613,7 +613,7 @@ export function StudioSidebar({
       },
       {
         view: 'digitalHuman',
-        group: '角色与声音',
+        group: '影像实验室',
         label: '数字人',
         description: '拆台词 · 算积分 · 指令包',
         countLabel: '流水线',
@@ -622,7 +622,7 @@ export function StudioSidebar({
       },
       {
         view: 'voiceStudio',
-        group: '角色与声音',
+        group: '声音实验室',
         label: '配音',
         description: '拆句 · 字幕 · 任务包',
         countLabel: 'VoiceStudio',
@@ -631,7 +631,7 @@ export function StudioSidebar({
       },
       {
         view: 'soundLab',
-        group: '角色与声音',
+        group: '声音实验室',
         label: '声音拆解',
         description: '一个 beep 拼出整段声音',
         countLabel: '傅里叶',
@@ -640,7 +640,7 @@ export function StudioSidebar({
       },
       {
         view: 'bgmLibrary',
-        group: '角色与声音',
+        group: '声音实验室',
         label: 'BGM 素材库',
         description: '无盾牌曲目 · 帮我选 · 授权留证',
         countLabel: '60 首',
@@ -649,7 +649,7 @@ export function StudioSidebar({
       },
       {
         view: 'assetLibrary',
-        group: '素材与系统',
+        group: '素材星库',
         label: '我的素材',
         description: '所有项目中的图片与视频',
         countLabel: `${mediaCount} 项资产`,
@@ -658,7 +658,7 @@ export function StudioSidebar({
       },
       {
         view: 'cliQueue',
-        group: '素材与系统',
+        group: '系统',
         label: '任务队列',
         description: '本地排队与自动提交',
         countLabel: `${queueCount} 个任务`,
@@ -667,7 +667,7 @@ export function StudioSidebar({
       },
       {
         view: 'tutorials',
-        group: '素材与系统',
+        group: '系统',
         label: '教程',
         description: '自有教程与作品展示',
         countLabel: '本站',
@@ -696,7 +696,7 @@ export function StudioSidebar({
           </div>
           <div className="mt-3.5 flex items-center gap-2 text-xs font-semibold text-[var(--studio-muted)]">
             <span aria-hidden="true" className="nav-live-dot" />
-            AI导演工作台 · 意图到成片一条线
+            DIRECTOR STUDIO · 片场就绪
           </div>
         </div>
       </div>
@@ -710,7 +710,7 @@ export function StudioSidebar({
             <span aria-hidden="true" className="h-px flex-1 bg-[var(--studio-border)]" />
           </div>
           <div className="space-y-4">
-            {(['创作', '角色与声音', '素材与系统'] as const).map((group) => (
+            {(['导演台', '灵感创意', '影像实验室', '声音实验室', '电影交付', '素材星库', '系统'] as const).map((group) => (
               <div key={group} className="space-y-1">
                 <div className="flex items-center gap-2 px-1 pb-1 pt-2">
                   <span aria-hidden="true" className="nav-group-dot" />

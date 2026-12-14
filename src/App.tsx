@@ -1792,6 +1792,25 @@ export default function App() {
         </main>
       </div>
 
+      <nav className="mobile-bottom-nav" aria-label="手机主导航">
+        {([
+          { view: 'directorDesk', label: '导演台' },
+          { view: 'home', label: '工具' },
+          { view: 'finalCut', label: '作品' },
+          { view: 'assetLibrary', label: '我的' },
+        ] as const).map((item) => (
+          <button
+            key={item.view}
+            type="button"
+            aria-current={view === item.view ? 'page' : undefined}
+            className={view === item.view ? 'mobile-bottom-nav-item is-active' : 'mobile-bottom-nav-item'}
+            onClick={() => handleNavigatePrimaryView(item.view)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
       <StudioModal
         open={Boolean(pendingCliQueueRequest)}
         onClose={() => setPendingCliQueueRequest(null)}
