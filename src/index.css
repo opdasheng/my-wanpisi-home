@@ -2551,3 +2551,333 @@ input[type="range"]:active { filter: brightness(1.15); }
   .nav-item, .nav-chip { transition: none; }
   .nav-item:active, .nav-item:hover .nav-chip, .nav-item:active .nav-chip { transform: none; }
 }
+
+/* ===== V9 光子实验室 Photon Lab: bright pearl base, jumping colour =====
+   User verdict 2026-12-15: no more blue-black base. V9 flips the whole
+   workbench to a luminous pearl-white lab: glowing grid, drifting colour
+   aurora, glass panels, neon edges. Every hue is on stage at once —
+   electric violet, cyan, magenta, fire orange, gold, mint — each tool
+   keeps its own saturated gradient domain. Dark survives only as ink
+   text and small contrast chips, never as the base. Default theme is
+   this bright lab; the legacy dark toggle now lands on a lavender-pearl
+   variant of the same lab instead of the old blue-black sea. */
+:root,
+.theme-light,
+.theme-dark {
+  color-scheme: light;
+  --studio-signal: #FF8A00;
+  --studio-signal-ink: #FFFFFF;
+  --studio-fjord: #6D28D9;
+  --studio-mist: #7C6BD9;
+  --studio-foam: #FFFFFF;
+  --studio-ember: #FF5A2E;
+  --studio-gold: #F5A300;
+  --studio-dusk: #9333EA;
+  --studio-photon-violet: #7C3AED;
+  --studio-photon-cyan: #00A8D8;
+  --studio-photon-magenta: #E11D8F;
+  --studio-photon-orange: #FF6A00;
+  --studio-photon-gold: #FFB800;
+  --studio-photon-mint: #00B894;
+  --studio-gradient-sunset: linear-gradient(100deg, #2563EB 0%, #7C3AED 30%, #E11D8F 58%, #FF6A00 82%, #FFB800 100%);
+  --studio-gradient-fire: linear-gradient(115deg, #7C3AED 0%, #E11D8F 52%, #FF6A00 100%);
+  --studio-gradient-rainbow: linear-gradient(100deg, #00A8D8 0%, #2563EB 22%, #7C3AED 45%, #E11D8F 68%, #FF6A00 88%, #FFB800 100%);
+  --studio-radius-card: 20px;
+  --studio-radius-control: 14px;
+  --studio-bg: #FBF7FF;
+  --studio-bg-secondary: #FFFFFF;
+  --studio-bg-tertiary: #EFE9FF;
+  --studio-surface: rgba(255, 255, 255, 0.82);
+  --studio-surface-soft: rgba(255, 255, 255, 0.58);
+  --studio-surface-contrast: rgba(255, 255, 255, 0.96);
+  --studio-loading-bg: rgba(251, 247, 255, 0.82);
+  --studio-field: rgba(255, 255, 255, 0.92);
+  --studio-border: rgba(124, 58, 237, 0.18);
+  --studio-border-strong: rgba(124, 58, 237, 0.38);
+  --studio-text: #1D1440;
+  --studio-muted: #463A75;
+  --studio-dim: #5B4E8F;
+  --studio-placeholder: #6A5FA3;
+  --studio-select-bg: rgba(255, 255, 255, 0.95);
+  --studio-select-border: rgba(124, 58, 237, 0.26);
+  --studio-select-text: #1D1440;
+  --studio-select-highlight: rgba(225, 29, 143, 0.12);
+  --studio-select-panel-bg: rgba(255, 255, 255, 0.98);
+  --studio-select-panel-border: rgba(124, 58, 237, 0.3);
+  --studio-select-panel-shadow: 0 24px 56px rgba(124, 58, 237, 0.28);
+  --studio-select-option-text: #463A75;
+  --studio-select-option-hover-bg: rgba(124, 58, 237, 0.1);
+  --studio-select-option-hover-text: #1D1440;
+  --studio-select-option-selected-bg: rgba(225, 29, 143, 0.14);
+  --studio-select-option-selected-hover-bg: rgba(225, 29, 143, 0.2);
+  --studio-select-option-selected-text: #1D1440;
+  --studio-shadow: 0 28px 64px rgba(124, 58, 237, 0.2);
+  --studio-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 42px rgba(124, 58, 237, 0.14), 0 4px 18px rgba(225, 29, 143, 0.08);
+  --studio-chrome-bg: rgba(255, 255, 255, 0.82);
+  --studio-chrome-border: rgba(124, 58, 237, 0.18);
+  --studio-chrome-divider: rgba(124, 58, 237, 0.16);
+  --studio-chrome-highlight: rgba(225, 29, 143, 0.35);
+  --studio-chrome-pill-bg: rgba(255, 255, 255, 0.85);
+  --studio-accent-cyan-text: #00708C;
+  --studio-accent-cyan-bg: rgba(0, 200, 255, 0.14);
+  --studio-accent-cyan-border: rgba(0, 168, 216, 0.45);
+  --studio-accent-cyan-line: rgba(0, 168, 216, 0.7);
+  --studio-accent-sky-text: #0063C7;
+  --studio-accent-sky-bg: rgba(37, 99, 235, 0.12);
+  --studio-accent-sky-border: rgba(37, 99, 235, 0.42);
+  --studio-accent-sky-line: rgba(37, 99, 235, 0.68);
+  --studio-accent-amber-text: #9A4E04;
+  --studio-accent-amber-bg: rgba(255, 184, 0, 0.2);
+  --studio-accent-amber-border: rgba(245, 163, 0, 0.55);
+  --studio-accent-amber-line: rgba(255, 138, 0, 0.75);
+  --studio-accent-indigo-text: #4A2FB8;
+  --studio-accent-indigo-bg: rgba(124, 58, 237, 0.13);
+  --studio-accent-indigo-border: rgba(124, 58, 237, 0.45);
+  --studio-accent-indigo-line: rgba(147, 51, 234, 0.72);
+  --studio-accent-emerald-text: #047857;
+  --studio-accent-emerald-bg: rgba(0, 184, 148, 0.15);
+  --studio-accent-emerald-border: rgba(0, 184, 148, 0.5);
+  --studio-accent-red-text: #B91C1C;
+  --studio-accent-red-bg: rgba(255, 90, 46, 0.14);
+  --studio-accent-red-border: rgba(225, 29, 72, 0.48);
+  --studio-link: #6D28D9;
+  --studio-link-hover: #E11D8F;
+}
+/* legacy dark toggle: lavender-pearl lab, still bright, never blue-black */
+.theme-dark {
+  --studio-bg: #F3EEFF;
+  --studio-bg-secondary: #FBF8FF;
+  --studio-bg-tertiary: #E4DBFF;
+  --studio-surface: rgba(255, 255, 255, 0.78);
+  --studio-surface-contrast: rgba(252, 250, 255, 0.97);
+}
+
+/* --- Photon base: pearl white + six colour glows --- */
+body { background: var(--studio-bg); color: var(--studio-text); }
+.app-shell,
+.theme-light.app-shell,
+.theme-dark.app-shell {
+  background:
+    radial-gradient(54rem 36rem at 88% -12%, rgba(255, 106, 0, 0.3), transparent 62%),
+    radial-gradient(50rem 34rem at 4% -14%, rgba(147, 51, 234, 0.32), transparent 62%),
+    radial-gradient(44rem 32rem at -12% 86%, rgba(0, 200, 255, 0.3), transparent 62%),
+    radial-gradient(40rem 30rem at 98% 90%, rgba(225, 29, 143, 0.26), transparent 62%),
+    radial-gradient(34rem 26rem at 52% 112%, rgba(0, 224, 178, 0.24), transparent 62%),
+    radial-gradient(30rem 22rem at 64% -8%, rgba(255, 184, 0, 0.3), transparent 62%),
+    linear-gradient(180deg, #FFFFFF 0%, #FBF7FF 48%, #F3F0FF 100%);
+}
+/* glowing lab grid + drifting aurora sheet */
+.app-shell::before,
+.theme-light.app-shell::before,
+.theme-dark.app-shell::before {
+  opacity: 0.9;
+  background:
+    radial-gradient(38% 30% at 20% 16%, rgba(147, 51, 234, 0.3), transparent 68%),
+    radial-gradient(34% 28% at 84% 12%, rgba(255, 106, 0, 0.32), transparent 68%),
+    radial-gradient(30% 26% at 70% 80%, rgba(225, 29, 143, 0.26), transparent 68%),
+    radial-gradient(36% 30% at 12% 86%, rgba(0, 200, 255, 0.3), transparent 68%),
+    radial-gradient(28% 24% at 48% 46%, rgba(255, 184, 0, 0.2), transparent 68%),
+    linear-gradient(rgba(124, 58, 237, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 168, 216, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+/* coloured particles + flowing light tracks */
+.app-shell::after,
+.theme-light.app-shell::after,
+.theme-dark.app-shell::after {
+  opacity: 0.65;
+  background:
+    radial-gradient(2.5px 2.5px at 12% 22%, rgba(124, 58, 237, 0.95), transparent 60%),
+    radial-gradient(2px 2px at 28% 64%, rgba(255, 138, 0, 0.95), transparent 60%),
+    radial-gradient(2.5px 2.5px at 44% 14%, rgba(225, 29, 143, 0.95), transparent 60%),
+    radial-gradient(2px 2px at 58% 82%, rgba(0, 168, 216, 0.95), transparent 60%),
+    radial-gradient(2.5px 2.5px at 72% 34%, rgba(255, 106, 0, 0.95), transparent 60%),
+    radial-gradient(2px 2px at 86% 58%, rgba(0, 184, 148, 0.95), transparent 60%),
+    radial-gradient(2px 2px at 93% 18%, rgba(37, 99, 235, 0.9), transparent 60%),
+    radial-gradient(2.5px 2.5px at 6% 78%, rgba(255, 184, 0, 0.95), transparent 60%),
+    linear-gradient(112deg, transparent 40%, rgba(0, 200, 255, 0.16) 47%, rgba(124, 58, 237, 0.18) 52%, rgba(225, 29, 143, 0.16) 57%, rgba(255, 138, 0, 0.14) 62%, transparent 69%),
+    linear-gradient(96deg, transparent 60%, rgba(0, 224, 178, 0.14) 67%, rgba(255, 184, 0, 0.16) 73%, transparent 81%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 220% 220%, 240% 240%;
+}
+.studio-orb { opacity: 0.42; }
+.studio-orb-1 { background: rgba(147, 51, 234, 0.5); }
+.studio-orb-2 { background: rgba(255, 106, 0, 0.45); }
+.studio-orb-3 { background: rgba(0, 200, 255, 0.45); }
+.theme-light .studio-orb, .theme-dark .studio-orb { opacity: 0.42; }
+
+/* --- Glass panels with neon edges --- */
+.studio-panel {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.68));
+  border-color: var(--studio-border);
+  box-shadow: var(--studio-panel-shadow);
+  backdrop-filter: blur(14px) saturate(1.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+}
+.studio-panel-soft,
+.theme-light .studio-panel-soft,
+.theme-dark .studio-panel-soft {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(243, 238, 255, 0.5));
+}
+.studio-panel-contrast { background: var(--studio-surface-contrast); }
+@media (hover: hover) and (pointer: fine) {
+  .studio-panel:hover {
+    border-color: rgba(225, 29, 143, 0.42);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 22px 48px rgba(124, 58, 237, 0.2), 0 6px 22px rgba(225, 29, 143, 0.14);
+  }
+  .studio-spotlight::after {
+    background:
+      radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(255, 255, 255, 0.55), transparent 55%),
+      radial-gradient(600px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(147, 51, 234, 0.16), transparent 70%),
+      radial-gradient(760px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(255, 138, 0, 0.12), transparent 78%);
+  }
+}
+.studio-modal-overlay,
+.theme-light .studio-modal-overlay,
+.theme-dark .studio-modal-overlay {
+  background:
+    radial-gradient(circle at top, rgba(225, 29, 143, 0.18), transparent 32%),
+    rgba(59, 7, 100, 0.38);
+}
+
+/* --- Sidebar: white glass, rainbow seam, saturated chips --- */
+.app-sidebar,
+.theme-light .app-sidebar,
+.theme-dark .app-sidebar {
+  border-right: 1px solid rgba(124, 58, 237, 0.22);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(250, 246, 255, 0.55) 55%, rgba(240, 253, 250, 0.6));
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 18px 0 44px rgba(124, 58, 237, 0.12);
+}
+.app-chrome { background: var(--studio-chrome-bg); backdrop-filter: blur(16px) saturate(1.5); }
+.app-chrome__title { background: var(--studio-gradient-rainbow); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nav-brand-card,
+.theme-light .nav-brand-card,
+.theme-dark .nav-brand-card {
+  border: 1px solid rgba(225, 29, 143, 0.4);
+  background:
+    radial-gradient(18rem 10rem at 92% -30%, rgba(255, 106, 0, 0.55), transparent 65%),
+    radial-gradient(16rem 10rem at -10% -20%, rgba(147, 51, 234, 0.55), transparent 65%),
+    radial-gradient(14rem 9rem at 55% 135%, rgba(0, 200, 255, 0.45), transparent 65%),
+    radial-gradient(12rem 8rem at 20% 120%, rgba(255, 184, 0, 0.5), transparent 65%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.96), rgba(250, 245, 255, 0.92));
+  background-size: 160% 160%, 160% 160%, 160% 160%, 160% 160%, 100% 100%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 42px rgba(124, 58, 237, 0.24), 0 0 36px rgba(225, 29, 143, 0.18);
+}
+.nav-item:hover { background: color-mix(in srgb, var(--nav-a) 14%, rgba(255, 255, 255, 0.75)); }
+.nav-item-active {
+  border-color: color-mix(in srgb, var(--nav-a) 62%, transparent);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--nav-a) 24%, rgba(255, 255, 255, 0.9)), color-mix(in srgb, var(--nav-b) 16%, rgba(255, 255, 255, 0.85)) 58%, rgba(255, 255, 255, 0.8));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 14px 32px color-mix(in srgb, var(--nav-a) 34%, transparent);
+}
+.nav-badge,
+.theme-light .nav-badge,
+.theme-dark .nav-badge {
+  color: color-mix(in srgb, var(--nav-a) 82%, #1D1440);
+  background: color-mix(in srgb, var(--nav-a) 16%, rgba(255, 255, 255, 0.85));
+  border-color: color-mix(in srgb, var(--nav-a) 52%, transparent);
+}
+.nav-group-dot { background: var(--studio-gradient-rainbow); box-shadow: 0 0 12px rgba(225, 29, 143, 0.7); }
+
+/* --- Director band + titles: rainbow glass --- */
+.director-brand-band,
+.theme-light .director-brand-band,
+.theme-dark .director-brand-band {
+  border: 1px solid rgba(124, 58, 237, 0.36);
+  background:
+    radial-gradient(26rem 14rem at 94% -40%, rgba(255, 106, 0, 0.5), transparent 65%),
+    radial-gradient(24rem 14rem at -6% -30%, rgba(147, 51, 234, 0.5), transparent 65%),
+    radial-gradient(20rem 12rem at 52% 145%, rgba(0, 200, 255, 0.42), transparent 65%),
+    radial-gradient(18rem 11rem at 78% 130%, rgba(225, 29, 143, 0.4), transparent 65%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.95), rgba(250, 246, 255, 0.9));
+  background-size: 160% 160%, 160% 160%, 160% 160%, 160% 160%, 100% 100%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 22px 50px rgba(124, 58, 237, 0.22), 0 0 40px rgba(225, 29, 143, 0.14);
+}
+.director-brand-title { background: var(--studio-gradient-rainbow); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.studio-eyebrow, .flowline-eyebrow,
+.theme-light .studio-eyebrow, .theme-light .flowline-eyebrow,
+.theme-dark .studio-eyebrow, .theme-dark .flowline-eyebrow { color: #6D28D9; font-weight: 700; }
+.studio-page-title { color: var(--studio-text); }
+
+/* --- Buttons: rainbow primary, glass secondary --- */
+.studio-button-primary {
+  background: var(--studio-gradient-fire);
+  background-size: 200% 200%;
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 30px rgba(225, 29, 143, 0.42), 0 4px 16px rgba(124, 58, 237, 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-button-primary:hover:not(:disabled) {
+    background: var(--studio-gradient-fire);
+    background-size: 200% 200%;
+    filter: brightness(1.07) saturate(1.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 14px 38px rgba(225, 29, 143, 0.52), 0 6px 20px rgba(255, 106, 0, 0.4);
+  }
+}
+.studio-button-secondary,
+.theme-light .studio-button-secondary,
+.theme-dark .studio-button-secondary {
+  border-color: rgba(124, 58, 237, 0.36);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(243, 238, 255, 0.85));
+  color: var(--studio-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 22px rgba(124, 58, 237, 0.14);
+}
+::selection, .theme-light ::selection, .theme-dark ::selection { background: rgba(225, 29, 143, 0.32); color: #1D1440; }
+input[type="range"] { accent-color: #E11D8F; }
+
+/* --- Legacy dark-island utilities flipped to the bright lab ---
+   Unlayered rules beat Tailwind's layered utilities. Old pages used
+   bg-zinc-950/900/800 as dark panels with light text; on the pearl base
+   those become white/lavender glass with ink text. */
+.bg-zinc-950, .bg-zinc-900, .bg-slate-950, .bg-slate-900, .bg-gray-950, .bg-gray-900, .bg-neutral-950, .bg-neutral-900 {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(246, 242, 255, 0.88));
+  color: #1D1440;
+}
+.bg-zinc-800, .bg-slate-800, .bg-gray-800, .bg-neutral-800 {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(237, 231, 255, 0.92));
+  color: #1D1440;
+}
+.bg-zinc-700, .bg-zinc-600, .bg-slate-700, .bg-gray-700, .bg-neutral-700 {
+  background: linear-gradient(150deg, rgba(237, 231, 255, 0.98), rgba(255, 231, 246, 0.95));
+  color: #1D1440;
+}
+.hover\:bg-zinc-700:hover, .hover\:bg-zinc-600:hover, .hover\:bg-zinc-800:hover {
+  background: linear-gradient(150deg, rgba(221, 214, 254, 0.98), rgba(251, 207, 232, 0.95));
+  color: #1D1440;
+}
+.text-zinc-100, .text-zinc-200, .text-slate-100, .text-slate-200, .text-gray-100, .text-gray-200 { color: #1D1440; }
+.text-zinc-300, .text-slate-300, .text-gray-300 { color: #342A63; }
+.text-zinc-400, .text-slate-400, .text-gray-400 { color: #463A75; }
+.text-zinc-500, .text-slate-500, .text-gray-500 { color: #52458A; }
+.text-zinc-600, .text-slate-600, .text-gray-600 { color: #5B4E8F; }
+.border-zinc-800, .border-zinc-700, .border-slate-800, .border-slate-700, .border-gray-800, .border-gray-700 {
+  border-color: rgba(124, 58, 237, 0.22);
+}
+.border-zinc-600, .border-zinc-500 { border-color: rgba(124, 58, 237, 0.36); }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell::before, .app-shell::after, .studio-orb,
+  .nav-brand-card, .director-brand-band, .director-brand-title,
+  .app-chrome__title, .studio-button-primary, .nav-live-dot { animation: none !important; }
+}
+
+/* V9 legibility guards: white text / white-alpha fills that assumed dark
+   panels become ink / violet tint on the pearl base. Rainbow primary
+   buttons keep white text. Splash (over moon video) is untouched. */
+.bg-zinc-950 .text-white:not(.studio-button-primary),
+.bg-zinc-900 .text-white:not(.studio-button-primary),
+.bg-zinc-800 .text-white:not(.studio-button-primary),
+.bg-zinc-700 .text-white:not(.studio-button-primary),
+.bg-zinc-600 .text-white:not(.studio-button-primary),
+.app-shell .bg-white\/5, .app-shell .bg-white\/6, .app-shell .bg-white\/8, .app-shell .bg-white\/10 {
+  color: #1D1440;
+}
+.app-shell .bg-white\/5, .app-shell .bg-white\/6, .app-shell .bg-white\/8, .app-shell .bg-white\/10 {
+  background: linear-gradient(150deg, rgba(124, 58, 237, 0.14), rgba(225, 29, 143, 0.1));
+}
+.app-shell .border-white\/6, .app-shell .border-white\/8, .app-shell .border-white\/10,
+.app-shell .border-white\/12, .app-shell .border-white\/15, .app-shell .border-white\/18,
+.app-shell .border-white\/20 {
+  border-color: rgba(124, 58, 237, 0.28);
+}

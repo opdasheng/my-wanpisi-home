@@ -121,7 +121,7 @@ function Root() {
               : undefined
           }
         >
-          <Suspense fallback={<div style={{background: '#0F1F2E', minHeight: '100vh'}} />}>
+          <Suspense fallback={<div style={{background: 'linear-gradient(180deg,#FFFFFF,#F3EEFF)', minHeight: '100vh'}} />}>
             <App />
           </Suspense>
         </AppErrorBoundary>
@@ -130,7 +130,7 @@ function Root() {
       {!mountApp && !showSplash ? (
         // 极慢网络下用户已点进入、工作台 chunk 还没到：深色底等待，
         // 与开屏背景同色，不闪白、不黑屏。
-        <div style={{background: '#0F1F2E', minHeight: '100vh'}} />
+        <div style={{background: 'linear-gradient(180deg,#FFFFFF,#F3EEFF)', minHeight: '100vh'}} />
       ) : null}
     </>
   );

@@ -87,8 +87,8 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
     height: ENTER_BUTTON_HEIGHT_PX,
     minHeight: ENTER_BUTTON_HEIGHT_PX,
     minWidth: ENTER_BUTTON_MIN_WIDTH_PX,
-    backgroundColor: '#FFB454',
-    boxShadow: '0 0 0 1px rgba(255, 180, 84, 0.35)',
+    backgroundImage: 'linear-gradient(100deg, #7C3AED 0%, #E11D8F 52%, #FF6A00 100%)',
+    boxShadow: '0 12px 36px rgba(225, 29, 143, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.45) inset',
     transform: `translate3d(${(pointerX - 50) * 0.02}px, ${(pointerY - 50) * 0.02}px, 0)`,
   };
   const titleText = STARTUP_TITLE.slice(0, titleCharCount);
@@ -411,7 +411,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
               onClick={handleEnterClick}
               disabled={!showEnterButton || isExiting}
               style={buttonStyle}
-              className={`group relative z-30 inline-flex cursor-pointer touch-manipulation select-none appearance-none items-center justify-center overflow-hidden rounded-full px-10 text-base font-semibold active:scale-[0.98] text-[#0F1F2E] transition duration-200 ease-out hover:bg-[#FFC478] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB454]/80 ${showEnterButton && !isExiting ? 'pointer-events-auto' : 'pointer-events-none'}`}
+              className={`group relative z-30 inline-flex cursor-pointer touch-manipulation select-none appearance-none items-center justify-center overflow-hidden rounded-full px-10 text-base font-semibold active:scale-[0.98] text-white transition duration-200 ease-out hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E11D8F]/80 ${showEnterButton && !isExiting ? 'pointer-events-auto' : 'pointer-events-none'}`}
               aria-label="进入 OneFlow"
             >
               <span className="relative block">开始创作</span>

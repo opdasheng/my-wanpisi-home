@@ -185,7 +185,7 @@ export default function App() {
   const [useMockMode] = useState(shouldStartInMockMode);
   const [view, setView] = useState<View>('directorDesk');
   const [isReinitializingAppDatabase, setIsReinitializingAppDatabase] = useState(false);
-  const { themeMode, setThemeMode, isThemeModeLoaded } = useThemeModeStorage('dark', isReinitializingAppDatabase);
+  const { themeMode, setThemeMode, isThemeModeLoaded } = useThemeModeStorage('light', isReinitializingAppDatabase);
   const { apiSettings, setApiSettings, isApiSettingsLoaded } = useApiSettingsStorage(isReinitializingAppDatabase);
   const { modelInvocationLogs } = useModelInvocationLogs();
   const [idea, setIdea] = useState('');

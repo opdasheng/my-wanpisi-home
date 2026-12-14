@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import type { WorkspaceThemeMode } from '../../../components/studio/WorkspaceViews.tsx';
 import { loadPersistedAppState, savePersistedAppState } from '../services/appStateStore.ts';
 
-const THEME_MODE_STATE_KEY = 'ui_theme_mode';
+const THEME_MODE_STATE_KEY = 'ui_theme_mode_v9';
 
-export function useThemeModeStorage(defaultThemeMode: WorkspaceThemeMode = 'dark', suspendPersistence = false) {
+export function useThemeModeStorage(defaultThemeMode: WorkspaceThemeMode = 'light', suspendPersistence = false) {
   const [themeMode, setThemeMode] = useState<WorkspaceThemeMode>(defaultThemeMode);
   const [isThemeModeLoaded, setIsThemeModeLoaded] = useState(false);
 
