@@ -534,8 +534,6 @@ export function StudioSidebar({
               ? 'weddingPhoto'
               : view === 'bgmLibrary'
                 ? 'bgmLibrary'
-                : view === 'finalCut'
-                  ? 'finalCut'
                   : view === 'publishDesk'
                     ? 'publishDesk'
                     : view === 'cliQueue'
@@ -550,7 +548,7 @@ export function StudioSidebar({
     description: string;
     countLabel: string;
     icon: LucideIcon;
-    hue: [string, string];
+    hue?: [string, string];
   }> = [
       {
         view: 'directorDesk',
@@ -773,7 +771,7 @@ export function StudioSidebar({
                   animate={{ opacity: 1, y: 0 }}
                   transition={reduceMotion ? { duration: 0 } : { delay: staggerIndex * 0.035, duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                   whileTap={reduceMotion ? undefined : { scale: 0.975 }}
-                  style={{ '--nav-a': item.hue[0], '--nav-b': item.hue[1] } as CSSProperties}
+                  style={{ '--nav-a': item.hue?.[0] ?? '#FFB454', '--nav-b': item.hue?.[1] ?? '#FF5A2E' } as CSSProperties}
                   className={cx(
                     'nav-item group flex min-h-[52px] w-full items-center gap-3 px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]',
                     isActive ? 'nav-item-active text-[var(--studio-text)]' : 'text-[var(--studio-muted)] hover:text-[var(--studio-text)]',

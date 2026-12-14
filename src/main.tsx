@@ -1,4 +1,4 @@
-import {StrictMode, Suspense, useEffect, useRef, useState} from 'react';
+import {StrictMode, Suspense, useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {AppErrorBoundary} from './features/app/components/AppErrorBoundary.tsx';
 import {StartupSplash} from './features/app/components/StartupSplash.tsx';
@@ -13,7 +13,6 @@ import './index.css';
  * 预加载走 importWithRetry：发版后旧 chunk 失效会在开屏阶段就自动重试/
  * 刷新恢复，而不是等用户点击时才没反应。
  */
-const App = lazyWithRetry(() => import('./App.tsx'));
 
 // 与 App.tsx 内的 STARTUP_SPLASH_SESSION_KEY 保持一致：App 靠它决定自己
 // 还要不要再显示一层开屏。改这里必须同步改 App.tsx，反之亦然。
@@ -43,29 +42,48 @@ function Root() {
   const [showSplash, setShowSplash] = useState(shouldShowStartupSplash);
   // 本会话已看过开屏：直接挂工作台；否则等预加载完成再挂到开屏底下。
   const [mountApp, setMountApp] = useState(() => !shouldShowStartupSplash());
+  // 工作台挂载尝试序号：崩溃后点「开始创作」递增，换一个新的 lazy
+  // 组件重新导入/挂载（React.lazy 会缓存失败结果，不换组件重试无效）。
+  const [attempt, setAttempt] = useState(0);
+  // 工作台在开屏底下挂载崩溃：开屏保持可用，不整页替换成兜底页。
+  const [appCrashed, setAppCrashed] = useState(false);
   const showSplashRef = useRef(showSplash);
   showSplashRef.current = showSplash;
+
+  const App = useMemo(
+    () => lazyWithRetry(() => import('./App.tsx')),
+    // attempt 变化时必须换新 lazy 组件，见上方注释。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [attempt],
+  );
 
   useEffect(() => {
     if (!showSplashRef.current) {
       return;
     }
     let cancelled = false;
-    void importWithRetry(() => import('./App.tsx')).then(() => {
-      if (cancelled) {
-        return;
-      }
-      // 先置位再挂 App，App 读到已看过开屏就不会再叠一层自己的开屏；
-      // 挂载后若用户还没点进入就撤掉置位，保持「没点进入、刷新还要看
-      // 开屏」的原有语义。用户点进入时 onEnter 会重新置位。
-      setSplashDismissedFlag(true);
-      setMountApp(true);
-      window.setTimeout(() => {
-        if (showSplashRef.current) {
-          setSplashDismissedFlag(false);
+    // 预加载失败不刷新、不弹窗、不禁用按钮：开屏照常可点，
+    // 用户点进入时 lazy 导入会再试一次。旧逻辑预加载走自动刷新，
+    // chunk 持续失败时会「刷新→弹窗→刷新」循环且进不了工作台。
+    void importWithRetry(() => import('./App.tsx'), {reloadOnFailure: false})
+      .then(() => {
+        if (cancelled) {
+          return;
         }
-      }, 0);
-    });
+        // 先置位再挂 App，App 读到已看过开屏就不会再叠一层自己的开屏；
+        // 挂载后若用户还没点进入就撤掉置位，保持「没点进入、刷新还要看
+        // 开屏」的原有语义。用户点进入时 onEnter 会重新置位。
+        setSplashDismissedFlag(true);
+        setMountApp(true);
+        window.setTimeout(() => {
+          if (showSplashRef.current) {
+            setSplashDismissedFlag(false);
+          }
+        }, 0);
+      })
+      .catch(() => {
+        // 预加载失败保持开屏可点，进入时重试；不在此打扰用户。
+      });
     return () => {
       cancelled = true;
     };
@@ -76,15 +94,37 @@ function Root() {
   const handleEnter = () => {
     setSplashDismissedFlag(true);
     setShowSplash(false);
+    if (appCrashed) {
+      // 底下预挂载的工作台崩过：换新 lazy 组件重新挂载，而不是
+      // 把用户送进已经崩掉的树或兜底页。
+      setAppCrashed(false);
+      setAttempt((value) => value + 1);
+    }
     setMountApp(true);
   };
 
   return (
     <>
       {mountApp ? (
-        <Suspense fallback={<div style={{background: '#0F1F2E', minHeight: '100vh'}} />}>
-          <App />
-        </Suspense>
+        <AppErrorBoundary
+          resetKey={attempt}
+          onRetry={() => setAttempt((value) => value + 1)}
+          onError={() => {
+            if (showSplashRef.current) {
+              setAppCrashed(true);
+            }
+          }}
+          fallback={
+            showSplash
+              ? // 开屏还在：工作台崩溃不替换开屏，按钮照常可点重试。
+                () => null
+              : undefined
+          }
+        >
+          <Suspense fallback={<div style={{background: '#0F1F2E', minHeight: '100vh'}} />}>
+            <App />
+          </Suspense>
+        </AppErrorBoundary>
       ) : null}
       {showSplash ? <StartupSplash onEnter={handleEnter} /> : null}
       {!mountApp && !showSplash ? (

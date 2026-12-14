@@ -159,7 +159,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
     }
 
     video.muted = true;
-    void video.play().catch(() => {
+    void video.play()?.catch(() => {
       // Autoplay refused: keep the poster, no black layer.
     });
 
@@ -258,7 +258,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
     video.muted = false;
     video.volume = 1;
     setIsMuted(false);
-    void video.play().catch(() => {
+    void video.play()?.catch(() => {
       video.muted = true;
       video.volume = 0;
       setIsMuted(true);

@@ -20,7 +20,7 @@ function getGeminiConfig() {
   return loadApiSettings().gemini;
 }
 
-function getRuntimeEnv() {
+function getRuntimeEnv(): Record<string, string | undefined> {
   const viteEnv = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env || {};
   const processEnv = typeof globalThis !== 'undefined' && 'process' in globalThis
     ? ((globalThis as typeof globalThis & { process?: { env?: Record<string, string | undefined> } }).process?.env || {})
