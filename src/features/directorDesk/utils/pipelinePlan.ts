@@ -15,6 +15,12 @@ import {
   type DigitalHumanRoute,
 } from '../../digitalHuman/utils/digitalHumanPlan.ts';
 import {
+  buildCharacterLockAcceptance,
+  buildCharacterLockSteps,
+  parseCharacterLockPlan,
+  type CharacterLockPlanState,
+} from '../../characterLock/utils/characterLockPlan.ts';
+import {
   VOICE_PRESETS,
   buildVoiceSegments,
   getVoicePreset,
@@ -23,6 +29,9 @@ import {
 
 export const DIGITAL_HUMAN_STORAGE_KEY = 'oneflow-digital-human-v1';
 export const VOICE_STUDIO_STORAGE_KEY = 'oneflow-voice-studio-v1';
+export { CHARACTER_LOCK_STORAGE_KEY } from '../../characterLock/utils/characterLockPlan.ts';
+export { parseCharacterLockPlan };
+export type { CharacterLockPlanState } from '../../characterLock/utils/characterLockPlan.ts';
 
 export type DigitalHumanPlanState = {
   characterName: string;
@@ -123,6 +132,7 @@ export type PipelineStageStatus = 'empty' | 'ready' | 'done';
 export type PipelineTargetView =
   | 'home'
   | 'portraitLibrary'
+  | 'characterLock'
   | 'digitalHuman'
   | 'voiceStudio'
   | 'finalCut'
@@ -146,16 +156,36 @@ export type PipelineSummary = {
   voiceSegmentCount: number;
   voiceDurationSeconds: number;
   voicePresetLabel: string;
+  /** 角色锁定真实进度：empty 未开始 / active 进行中 / locked 清单全勾完。 */
+  characterLockStatus: 'empty' | 'active' | 'locked';
+  characterLockName: string;
+  characterLockDone: number;
+  characterLockTotal: number;
   stageStatus: Record<PipelineStageId, PipelineStageStatus>;
 };
 
 export function summarizePipeline(input: {
   digital: DigitalHumanPlanState;
   voice: VoicePlanState;
+  characterLock?: CharacterLockPlanState;
   projectCount: number;
   queueCount: number;
 }): PipelineSummary {
   const { digital, voice } = input;
+  const characterLock = input.characterLock ?? parseCharacterLockPlan(null);
+  const lockSteps = buildCharacterLockSteps(characterLock.tierId, characterLock.routeId);
+  const lockAcceptance = buildCharacterLockAcceptance(characterLock.tierId);
+  const characterLockTotal = lockSteps.length + lockAcceptance.length;
+  const characterLockDone =
+    lockSteps.filter((step) => characterLock.checkedStepIds.includes(step.id)).length +
+    lockAcceptance.filter((item) => characterLock.checkedAcceptanceIds.includes(item.id)).length;
+  const characterLockName = characterLock.characterName.trim();
+  const characterLockStatus: PipelineSummary['characterLockStatus'] =
+    characterLockTotal > 0 && characterLockDone === characterLockTotal
+      ? 'locked'
+      : characterLockDone > 0 || characterLockName
+        ? 'active'
+        : 'empty';
   const digitalScript = digital.script.trim();
   const voiceScript = voice.script.trim();
   const segments = splitScript(digital.script, digital.route);
@@ -194,9 +224,18 @@ export function summarizePipeline(input: {
     voiceSegmentCount: voiceSegments.length,
     voiceDurationSeconds: totalDurationSeconds(voiceSegments),
     voicePresetLabel: preset.label,
+    characterLockStatus,
+    characterLockName,
+    characterLockDone,
+    characterLockTotal,
     stageStatus: {
       intent: hasDigitalScript || hasVoiceScript ? 'done' : 'empty',
-      casting: digital.characterName.trim() ? 'done' : hasDigitalScript ? 'ready' : 'empty',
+      casting:
+        characterLockStatus === 'locked' || digital.characterName.trim()
+          ? 'done'
+          : characterLockStatus === 'active' || hasDigitalScript
+            ? 'ready'
+            : 'empty',
       visual: segments.length > 0 ? 'ready' : 'empty',
       voice: voiceSegments.length > 0 ? 'ready' : 'empty',
       edit:

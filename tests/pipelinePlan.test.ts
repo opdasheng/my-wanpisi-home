@@ -13,6 +13,11 @@ import {
   recommendNextStep,
   summarizePipeline,
 } from '../src/features/directorDesk/utils/pipelinePlan.ts';
+import {
+  EMPTY_CHARACTER_LOCK_PLAN,
+  buildCharacterLockAcceptance,
+  buildCharacterLockSteps,
+} from '../src/features/characterLock/utils/characterLockPlan.ts';
 
 test('parse plans falls back safely on dirty data', () => {
   const digital = parseDigitalHumanPlan({ script: 42, route: 'nope', checkedStepIds: ['a', 1] });
@@ -120,4 +125,50 @@ test('handoffScriptToVoice replaces script but keeps voice settings', () => {
   assert.equal(next.script, '新台词。');
   assert.equal(next.presetId, 'zh-calm-male');
   assert.equal(handoffScriptToVoice('   ', current), current);
+});
+
+
+test('summarizePipeline reports character lock progress from real checklist ids', () => {
+  const base = {
+    digital: EMPTY_DIGITAL_HUMAN_PLAN,
+    voice: EMPTY_VOICE_PLAN,
+    projectCount: 0,
+    queueCount: 0,
+  };
+
+  const empty = summarizePipeline({ ...base, characterLock: EMPTY_CHARACTER_LOCK_PLAN });
+  assert.equal(empty.characterLockStatus, 'empty');
+  assert.equal(empty.characterLockDone, 0);
+  assert.ok(empty.characterLockTotal > 0);
+  assert.equal(empty.stageStatus.casting, 'empty');
+
+  const steps = buildCharacterLockSteps('face', 'nano');
+  const acceptance = buildCharacterLockAcceptance('face');
+  const active = summarizePipeline({
+    ...base,
+    characterLock: {
+      ...EMPTY_CHARACTER_LOCK_PLAN,
+      characterName: '测试角色',
+      checkedStepIds: [steps[0].id, steps[1].id, 'not-a-real-step'],
+      checkedAcceptanceIds: [acceptance[0].id],
+    },
+  });
+  assert.equal(active.characterLockStatus, 'active');
+  assert.equal(active.characterLockDone, 3);
+  assert.equal(active.characterLockTotal, steps.length + acceptance.length);
+  assert.equal(active.characterLockName, '测试角色');
+  assert.equal(active.stageStatus.casting, 'ready');
+
+  const locked = summarizePipeline({
+    ...base,
+    characterLock: {
+      ...EMPTY_CHARACTER_LOCK_PLAN,
+      characterName: '测试角色',
+      checkedStepIds: steps.map((step) => step.id),
+      checkedAcceptanceIds: acceptance.map((item) => item.id),
+    },
+  });
+  assert.equal(locked.characterLockStatus, 'locked');
+  assert.equal(locked.characterLockDone, locked.characterLockTotal);
+  assert.equal(locked.stageStatus.casting, 'done');
 });

@@ -54,6 +54,7 @@ export function isProjectDetailView(view: WorkspaceView) {
     && view !== 'cliQueue'
     && view !== 'groupDetail'
     && view !== 'tutorials'
+    && view !== 'characterLock'
     && view !== 'digitalHuman'
     && view !== 'voiceStudio'
     && view !== 'bgmLibrary'

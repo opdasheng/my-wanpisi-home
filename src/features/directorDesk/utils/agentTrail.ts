@@ -55,12 +55,26 @@ export function deriveAgentTrail(input: {
     },
     {
       id: 'casting',
-      status: summary.characterName ? 'done' : hasScript ? 'active' : 'todo',
-      detail: summary.characterName
-        ? `角色：${summary.characterName}`
-        : hasScript
-          ? '角色还没定名，去人像素材库选或用本人定妆照'
-          : '先有台词，再定谁出镜',
+      status:
+        summary.characterLockStatus === 'locked'
+          ? 'done'
+          : summary.characterLockStatus === 'active'
+            ? 'active'
+            : summary.characterName
+              ? 'done'
+              : hasScript
+                ? 'active'
+                : 'todo',
+      detail:
+        summary.characterLockStatus === 'locked'
+          ? `角色已锁定${summary.characterLockName ? `：${summary.characterLockName}` : ''}（清单 ${summary.characterLockDone}/${summary.characterLockTotal}）`
+          : summary.characterLockStatus === 'active'
+            ? `角色锁定进行中${summary.characterLockName ? `：${summary.characterLockName}` : ''}（清单 ${summary.characterLockDone}/${summary.characterLockTotal}）`
+            : summary.characterName
+              ? `角色：${summary.characterName}，还没做锁定卡`
+              : hasScript
+                ? '角色还没定，去角色锁定锁一张脸，或从人像素材库选'
+                : '先有台词，再定谁出镜',
       blocker: null,
     },
     {

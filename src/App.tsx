@@ -62,6 +62,7 @@ const ApiConfigWorkspace = lazyWithRetry(async () => ({ default: (await import('
 const InfiniteCanvasWorkspace = lazyWithRetry(async () => ({ default: (await import('./features/infiniteCanvas/components/InfiniteCanvasWorkspace.tsx')).InfiniteCanvasWorkspace }));
 
 const TutorialsWorkspace = lazyWithRetry(() => import('./features/tutorials/components/TutorialsWorkspace.tsx'));
+const CharacterLockWorkspace = lazyWithRetry(() => import('./features/characterLock/components/CharacterLockWorkspace.tsx'));
 const DigitalHumanWorkspace = lazyWithRetry(() => import('./features/digitalHuman/components/DigitalHumanWorkspace.tsx'));
 const VoiceStudioWorkspace = lazyWithRetry(() => import('./features/voiceStudio/components/VoiceStudioWorkspace.tsx'));
 const DirectorDeskWorkspace = lazyWithRetry(() => import('./features/directorDesk/components/DirectorDeskWorkspace.tsx'));
@@ -985,7 +986,7 @@ export default function App() {
     }
   };
 
-  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => {
+  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => {
     setSelectedGroupId(null);
 
     if (targetView === 'home') {
@@ -1332,6 +1333,18 @@ export default function App() {
           )}
         >
           <TutorialsWorkspace onBack={() => setView('directorDesk')} />
+        </Suspense>
+      )
+    : view === 'characterLock'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              角色锁定加载中…
+            </div>
+          )}
+        >
+          <CharacterLockWorkspace onBack={() => setView('directorDesk')} onSendToDigitalHuman={() => setView('digitalHuman')} />
         </Suspense>
       )
     : view === 'digitalHuman'

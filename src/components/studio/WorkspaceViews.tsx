@@ -23,6 +23,7 @@ import {
   Rocket,
   Plus,
   Settings2,
+  ScanFace,
   ScanLine,
   Scissors,
   Sun,
@@ -45,6 +46,7 @@ export type WorkspaceView =
   | 'imageCreation'
   | 'assetLibrary'
   | 'portraitLibrary'
+  | 'characterLock'
   | 'cliQueue'
   | 'groupDetail'
   | 'input'
@@ -301,6 +303,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-sky',
         badgeLabel: 'Pipeline',
       };
+    case 'characterLock':
+      return {
+        eyebrow: 'Character Lock',
+        title: '角色锁定',
+        description: 'FACE / BODY / HAIR 参考卡，默认 Nano Banana 3',
+        icon: ScanFace,
+        chipClassName: 'studio-accent-chip-cyan',
+        badgeLabel: 'Character',
+      };
     case 'digitalHuman':
       return {
         eyebrow: 'Digital Human Pipeline',
@@ -398,7 +409,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => void;
+  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -436,7 +447,7 @@ export function StudioSidebar({
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
 
-  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials' =
+  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials' =
     view === 'directorDesk'
       ? 'directorDesk'
       : view === 'imageCreation'
@@ -445,6 +456,8 @@ export function StudioSidebar({
       ? 'assetLibrary'
       : view === 'portraitLibrary'
         ? 'portraitLibrary'
+        : view === 'characterLock'
+          ? 'characterLock'
         : view === 'digitalHuman'
           ? 'digitalHuman'
           : view === 'voiceStudio'
@@ -461,7 +474,7 @@ export function StudioSidebar({
             ? 'tutorials'
             : 'home';
   const primaryNavItems: Array<{
-    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials';
+    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials';
     group: '创作' | '角色与声音' | '素材与系统';
     label: string;
     description: string;
@@ -515,6 +528,14 @@ export function StudioSidebar({
         description: '平台公开、真人与虚拟人像',
         countLabel: '真人+虚拟',
         icon: Users,
+      },
+      {
+        view: 'characterLock',
+        group: '角色与声音',
+        label: '角色锁定',
+        description: 'FACE/BODY/HAIR 锁定卡 · Nano 优先',
+        countLabel: '选角',
+        icon: ScanFace,
       },
       {
         view: 'digitalHuman',

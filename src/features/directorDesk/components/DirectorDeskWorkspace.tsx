@@ -29,14 +29,17 @@ import {
 import { FlowlineMark } from '../../../components/studio/FlowlineBrand.tsx';
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import {
+  CHARACTER_LOCK_STORAGE_KEY,
   DIGITAL_HUMAN_STORAGE_KEY,
   PIPELINE_TEMPLATES,
   VOICE_STUDIO_STORAGE_KEY,
   applyPipelineTemplate,
+  parseCharacterLockPlan,
   parseDigitalHumanPlan,
   parseVoicePlan,
   recommendNextStep,
   summarizePipeline,
+  type CharacterLockPlanState,
   type DigitalHumanPlanState,
   type PipelineStageId,
   type PipelineStageStatus,
@@ -75,10 +78,19 @@ function readPlan<T>(key: string, parse: (raw: unknown) => T, fallback: T): T {
   }
 }
 
-function loadPlans(): { digital: DigitalHumanPlanState; voice: VoicePlanState } {
+function loadPlans(): {
+  digital: DigitalHumanPlanState;
+  voice: VoicePlanState;
+  characterLock: CharacterLockPlanState;
+} {
   return {
     digital: readPlan(DIGITAL_HUMAN_STORAGE_KEY, parseDigitalHumanPlan, parseDigitalHumanPlan(null)),
     voice: readPlan(VOICE_STUDIO_STORAGE_KEY, parseVoicePlan, parseVoicePlan(null)),
+    characterLock: readPlan(
+      CHARACTER_LOCK_STORAGE_KEY,
+      parseCharacterLockPlan,
+      parseCharacterLockPlan(null),
+    ),
   };
 }
 
@@ -123,8 +135,8 @@ const STAGE_META: Array<{
   {
     id: 'casting',
     label: '选角',
-    description: '谁出镜先定下来，角色是能复用的资产。人像素材库里挑，或用本人定妆照。',
-    target: 'portraitLibrary',
+    description: '谁出镜先定下来，再把这张脸锁死成能复用的资产。参考照从人像素材库挑，或用本人定妆照。',
+    target: 'characterLock',
     icon: Users,
   },
   {
@@ -376,7 +388,7 @@ export default function DirectorDeskWorkspace({
     } catch {
       // localStorage 不可用时仍更新内存状态并跳转，工具页会再尝试保存。
     }
-    setPlans(next);
+    setPlans((prev) => ({ ...prev, ...next }));
     // Brief success state before navigating, so the fill is visible and
     // double-clicks cannot re-apply.
     setApplyingTemplateId(templateId);
