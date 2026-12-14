@@ -3412,3 +3412,77 @@ body {
   .cosmos-energy-fill, .studio-button-primary { animation: none !important; }
   .planet-orb, .nav-item, .studio-button-primary, .planet-badge-btn { transition: none !important; }
 }
+
+/* ============================================================
+   V13 动态宇宙背景 (用户 2026-12-15 点名「先把背景换成动态的宇宙」)
+   Canvas 真动态星空/星云/彗星/星球在 CosmosBackground.tsx;
+   这里把底色让给画布, 文字与玻璃翻成深空可读层。
+   深邃紫罗兰星云夜空, 非死蓝黑平底, 非灰, 非 pastel 糖果。
+   ============================================================ */
+.cosmos-bg-canvas {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+}
+.app-shell, .theme-light.app-shell, .theme-dark.app-shell {
+  background: linear-gradient(160deg, #2A0A4A 0%, #3B0F5E 42%, #57124F 74%, #1E2A6E 100%);
+  --studio-bg: #2A0A4A;
+  --studio-bg-secondary: #3B0F5E;
+  --studio-bg-tertiary: #4A1668;
+  --studio-text: #FBF7FF;
+  --studio-muted: #E4D8FF;
+  --studio-dim: #C4B0EA;
+  --studio-surface: rgba(43, 16, 84, 0.62);
+  --studio-surface-soft: rgba(59, 20, 110, 0.5);
+  --studio-surface-contrast: rgba(38, 12, 76, 0.88);
+  --studio-border: rgba(232, 207, 138, 0.34);
+  --studio-chrome-bg: rgba(32, 10, 66, 0.72);
+  color: var(--studio-text);
+}
+/* 旧静态光晕/网格/粒子层退役, 动态画布接管 */
+.app-shell::before, .app-shell::after,
+.theme-light.app-shell::before, .theme-light.app-shell::after,
+.theme-dark.app-shell::before, .theme-dark.app-shell::after {
+  display: none !important;
+}
+.studio-orb { display: none !important; }
+.pointer-aurora-orb { mix-blend-mode: screen; }
+/* 玻璃面板: 深空玻璃 + 金箔边, 保可读 */
+.studio-panel, .theme-light .studio-panel, .theme-dark .studio-panel {
+  background: linear-gradient(160deg, rgba(52, 22, 102, 0.72), rgba(34, 12, 72, 0.58));
+  border: 1px solid rgba(232, 207, 138, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 24px 54px rgba(10, 2, 32, 0.5);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  color: var(--studio-text);
+}
+.studio-panel-soft, .theme-light .studio-panel-soft, .theme-dark .studio-panel-soft {
+  background: linear-gradient(160deg, rgba(64, 28, 122, 0.55), rgba(40, 16, 86, 0.42));
+  color: var(--studio-text);
+}
+.nav-dock {
+  background: linear-gradient(175deg, rgba(46, 18, 96, 0.78), rgba(30, 10, 66, 0.72)) !important;
+  border: 1px solid rgba(232, 207, 138, 0.36) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 30px 70px rgba(8, 2, 28, 0.55) !important;
+  backdrop-filter: blur(18px) saturate(1.45);
+  -webkit-backdrop-filter: blur(18px) saturate(1.45);
+  color: var(--studio-text);
+}
+.nav-brand-card {
+  background: linear-gradient(150deg, rgba(88, 28, 135, 0.66), rgba(131, 24, 67, 0.5)) !important;
+  color: #FBF7FF !important;
+}
+.app-chrome { background: rgba(32, 10, 66, 0.72); backdrop-filter: blur(16px) saturate(1.4); }
+.cosmos-quest, .cosmos-quest-main, .constellation-detail {
+  background: linear-gradient(155deg, rgba(56, 24, 110, 0.86), rgba(66, 18, 84, 0.78)) !important;
+  color: #FBF7FF !important;
+}
+.constellation-node-label { color: #FBF7FF; text-shadow: 0 1px 8px rgba(20,4,48,0.9); }
+.constellation-node-label small { color: #D8C8FF; }
+.app-shell input, .app-shell textarea, .app-shell select {
+  background: rgba(30, 12, 66, 0.66);
+  color: #FBF7FF;
+  border-color: rgba(196, 181, 253, 0.4);
+}
+.app-shell input::placeholder, .app-shell textarea::placeholder { color: rgba(216, 200, 255, 0.62); }
+@media (prefers-reduced-motion: reduce) {
+  .cosmos-bg-canvas { animation: none !important; }
+}
