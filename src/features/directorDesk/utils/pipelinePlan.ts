@@ -125,6 +125,8 @@ export type PipelineTargetView =
   | 'portraitLibrary'
   | 'digitalHuman'
   | 'voiceStudio'
+  | 'finalCut'
+  | 'publishDesk'
   | 'cliQueue';
 
 export type PipelineSummary = {

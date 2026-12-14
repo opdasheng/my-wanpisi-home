@@ -5,7 +5,7 @@ import { Brief, Asset, Shot, Project, ProjectType, ModelSourceId, PromptLanguage
 import type { SeedanceDraft, SeedanceOverlayTemplateId } from './features/seedance/types.ts';
 import { generateBriefWithModel } from './services/modelService';
 import { Key } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { defaultApiSettings, DEFAULT_MODEL_ROLE_META, formatConfiguredModelDisplay, formatModelPricing, getDefaultModelSource, getModelBillingRule, getModelPricingLabel, getModelRoleFromSourceId, getPricedModelEntries, getProviderDisplayLabel, getProviderModelCatalog, getProviderPromptLanguageCatalog, getUsdToCnyExchangeRate, resolveModelSource, type ModelProviderId, type ModelRole } from './services/apiConfig';
 import {
   MOCK_API_DEFAULT_PORT,
@@ -65,6 +65,8 @@ const TutorialsWorkspace = lazyWithRetry(() => import('./features/tutorials/comp
 const DigitalHumanWorkspace = lazyWithRetry(() => import('./features/digitalHuman/components/DigitalHumanWorkspace.tsx'));
 const VoiceStudioWorkspace = lazyWithRetry(() => import('./features/voiceStudio/components/VoiceStudioWorkspace.tsx'));
 const DirectorDeskWorkspace = lazyWithRetry(() => import('./features/directorDesk/components/DirectorDeskWorkspace.tsx'));
+const FinalCutWorkspace = lazyWithRetry(() => import('./features/finalCut/components/FinalCutWorkspace.tsx'));
+const PublishDeskWorkspace = lazyWithRetry(() => import('./features/publishDesk/components/PublishDeskWorkspace.tsx'));
 import { useApiSettingsStorage } from './features/apiConfig/hooks/useApiSettingsStorage.ts';
 import { ImagePreviewModal } from './components/modals/ImagePreviewModal.tsx';
 import { SeedanceErrorModal, type SeedanceErrorModalAction, type SeedanceErrorModalPayload, type SeedanceErrorModalState } from './components/modals/SeedanceErrorModal.tsx';
@@ -157,6 +159,7 @@ function shouldStartInMockMode(): boolean {
 }
 
 export default function App() {
+  const prefersReducedMotion = useReducedMotion();
   const [hasKey, setHasKey] = useState<boolean | null>(null);
   const [showStartupSplash, setShowStartupSplash] = useState(() => {
     if (typeof window === 'undefined') {
@@ -981,7 +984,7 @@ export default function App() {
     }
   };
 
-  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'cliQueue' | 'tutorials') => {
+  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => {
     setSelectedGroupId(null);
 
     if (targetView === 'home') {
@@ -1354,6 +1357,30 @@ export default function App() {
           <VoiceStudioWorkspace onBack={() => setView('directorDesk')} />
         </Suspense>
       )
+    : view === 'finalCut'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              成片台加载中…
+            </div>
+          )}
+        >
+          <FinalCutWorkspace onBack={() => setView('directorDesk')} />
+        </Suspense>
+      )
+    : view === 'publishDesk'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              发布台加载中…
+            </div>
+          )}
+        >
+          <PublishDeskWorkspace onBack={() => setView('directorDesk')} />
+        </Suspense>
+      )
     : view === 'imageCreation'
       ? (
         <ImageCreationWorkspace
@@ -1648,13 +1675,12 @@ export default function App() {
                 />
               </div>
             ) : null}
-            <AnimatePresence mode="wait">
+            {/* V3: entry-only transition, no exit unmount delay; pages keep their own state */}
               <motion.div
                 key={view}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.18, ease: 'easeOut' }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: 'easeOut' }}
               >
                 <Suspense
                   fallback={(
@@ -1666,7 +1692,6 @@ export default function App() {
                   {currentWorkspace}
                 </Suspense>
               </motion.div>
-            </AnimatePresence>
           </div>
         </main>
       </div>

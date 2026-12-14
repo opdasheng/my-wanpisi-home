@@ -370,6 +370,16 @@ export function TutorialsWorkspace({ onBack }: TutorialsWorkspaceProps) {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <section className="mt-10 rounded-[var(--studio-radius-card,16px)] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-5">
+          <p className="flowline-eyebrow">Open Source Credits</p>
+          <h2 className="mt-2 text-base font-semibold text-[var(--studio-text)]">开源致谢</h2>
+          <p className="mt-2 text-sm leading-6 text-[var(--studio-muted)]">
+            OneFlow 基于开源项目 Tapdance 二次开发。成片台本地剪辑使用 mediabunny（MPL-2.0），
+            配音波形使用 wavesurfer.js（BSD-3-Clause），制作包 ZIP 使用 fflate（MIT）。
+            这些库都在你的浏览器本地运行，感谢开源作者。
+          </p>
+        </section>
       </div>
     </StudioPage>
   );

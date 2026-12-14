@@ -19,6 +19,7 @@ import {
   PanelsTopLeft,
   PersonStanding,
   PlaySquare,
+  Rocket,
   Plus,
   Settings2,
   ScanLine,
@@ -35,6 +36,7 @@ import {
 import type { Project, ProjectType } from '../../types.ts';
 import { getProjectGroupImageAssets, type ProjectGroupSummary } from '../../services/projectGroups.ts';
 import { StudioMetricCard, StudioModal, StudioPage, StudioPageHeader, StudioPanel, StudioSelect, cx } from './StudioPrimitives.tsx';
+import { FlowlineLockup } from './FlowlineBrand.tsx';
 import { buildWorkspaceTelemetry, type WorkspaceTelemetryStats } from '../../features/app/utils/workspaceTelemetry.ts';
 
 export type WorkspaceView =
@@ -59,7 +61,9 @@ export type WorkspaceView =
   | 'tutorials'
   | 'digitalHuman'
   | 'voiceStudio'
-  | 'directorDesk';
+  | 'directorDesk'
+  | 'finalCut'
+  | 'publishDesk';
 
 export type WorkspaceThemeMode = 'light' | 'dark';
 export type WorkspaceHomeViewMode = 'projects' | 'groups';
@@ -313,6 +317,24 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Voice',
       };
+    case 'finalCut':
+      return {
+        eyebrow: 'Final Cut',
+        title: '成片台',
+        description: '浏览器本地拼剪、混音、导出 MP4，不上传服务器',
+        icon: Scissors,
+        chipClassName: 'studio-accent-chip-amber',
+        badgeLabel: 'Final Cut',
+      };
+    case 'publishDesk':
+      return {
+        eyebrow: 'Publish Desk',
+        title: '发布台',
+        description: '四平台标题、标签、AI 声明与制作包 ZIP',
+        icon: Rocket,
+        chipClassName: 'studio-accent-chip-sky',
+        badgeLabel: 'Publish',
+      };
     case 'tutorials':
       return {
         eyebrow: 'OneFlow Guide',
@@ -365,7 +387,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'cliQueue' | 'tutorials') => void;
+  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -403,7 +425,7 @@ export function StudioSidebar({
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
 
-  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'cliQueue' | 'tutorials' =
+  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials' =
     view === 'directorDesk'
       ? 'directorDesk'
       : view === 'imageCreation'
@@ -416,13 +438,17 @@ export function StudioSidebar({
           ? 'digitalHuman'
           : view === 'voiceStudio'
             ? 'voiceStudio'
+          : view === 'finalCut'
+            ? 'finalCut'
+          : view === 'publishDesk'
+            ? 'publishDesk'
         : view === 'cliQueue'
           ? 'cliQueue'
           : view === 'tutorials'
             ? 'tutorials'
             : 'home';
   const primaryNavItems: Array<{
-    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'cliQueue' | 'tutorials';
+    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'digitalHuman' | 'voiceStudio' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials';
     group: '创作' | '角色与声音' | '素材与系统';
     label: string;
     description: string;
@@ -444,6 +470,22 @@ export function StudioSidebar({
         description: '项目、分组与制作流程',
         countLabel: `${projectCount} 个项目`,
         icon: Clapperboard,
+      },
+      {
+        view: 'finalCut',
+        group: '创作',
+        label: '成片台',
+        description: '本地拼剪 · 混音 · 导出 MP4',
+        countLabel: '本地',
+        icon: Scissors,
+      },
+      {
+        view: 'publishDesk',
+        group: '创作',
+        label: '发布台',
+        description: '四平台发布包 · ZIP',
+        countLabel: '分发',
+        icon: Rocket,
       },
       {
         view: 'imageCreation',
@@ -507,32 +549,35 @@ export function StudioSidebar({
     <aside className="app-sidebar flex h-full w-[19rem] shrink-0 flex-col overflow-y-auto">
       <div className="px-4 pt-4">
         <StudioPanel className="overflow-hidden p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="text-[0.8rem] font-bold tracking-[0.35em] uppercase text-[var(--studio-muted)]">
-                OneFlow
-              </div>
-              <div className="mt-1 text-2xl font-bold tracking-tight text-[var(--studio-text)]">
-                AI导演工作台
-              </div>
-            </div>
-            <div className="flex h-[52px] w-[52px] items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] overflow-hidden">
-              <img src="./assets/tapdance_logo.png" alt="OneFlow Logo" className="h-12 w-12 object-contain scale-[1.5]" />
-            </div>
+          <div className="text-[var(--studio-text)]">
+            <FlowlineLockup size={52} showEnglish />
+          </div>
+          <div className="mt-3 flex items-center gap-2 text-[11px] font-medium text-[var(--studio-muted)]">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--studio-signal,#FFB454)]"
+            />
+            AI导演工作台 · 意图到成片一条线
           </div>
         </StudioPanel>
       </div>
 
       <div className="px-4 pt-4">
         <StudioPanel className="space-y-2 p-3" tone="soft">
-          <div className="px-1">
-            <div className="studio-eyebrow">Navigation</div>
+          <div className="flex items-center gap-2 px-1">
+            <span className="flowline-eyebrow font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-[var(--studio-dim)]">
+              Navigation
+            </span>
+            <span aria-hidden="true" className="h-px flex-1 bg-[var(--studio-border)]" />
           </div>
           <div className="space-y-4">
             {(['创作', '角色与声音', '素材与系统'] as const).map((group) => (
               <div key={group} className="space-y-1">
-                <div className="px-1 pb-0.5 text-[10px] font-bold tracking-[0.2em] text-[var(--studio-dim)]">
-                  {group}
+                <div className="flex items-center gap-2 px-1 pb-0.5 pt-1">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--studio-dim)]">
+                    {group}
+                  </span>
+                  <span aria-hidden="true" className="h-px flex-1 bg-[var(--studio-border)]" />
                 </div>
                 {primaryNavItems.filter((item) => item.group === group).map((item) => {
               const Icon = item.icon;
@@ -544,31 +589,49 @@ export function StudioSidebar({
                   onClick={() => onNavigate(item.view)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cx(
-                    'group flex w-full items-start gap-3 rounded-[0.75rem] border px-3 py-3 text-left transition-colors duration-200 ease-out',
+                    'group relative flex min-h-[40px] w-full items-start gap-3 overflow-hidden rounded-[var(--studio-radius-control,0.75rem)] border px-3 py-3 text-left transition duration-200 ease-out hover:translate-x-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]',
                     isActive
-                      ? 'border-white/[0.12] bg-white/[0.06] text-[var(--studio-text)]'
-                      : 'border-transparent bg-transparent text-[var(--studio-muted)] hover:border-white/10 hover:bg-white/[0.045] hover:text-[var(--studio-text)]',
+                      ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_30%,transparent)] bg-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_13%,transparent)] text-[var(--studio-text)]'
+                      : 'border-transparent bg-transparent text-[var(--studio-muted)] hover:border-[var(--studio-border)] hover:bg-[color-mix(in_srgb,var(--studio-fjord,#3A617E)_10%,transparent)] hover:text-[var(--studio-text)]',
                   )}
                 >
+                  {isActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-y-2 left-0 w-[2px] rounded-full"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, var(--studio-signal, #FFB454), var(--studio-fjord, #3A617E))',
+                      }}
+                    />
+                  ) : null}
                   <span
                     className={cx(
                       'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border transition-colors',
                       isActive
-                        ? 'border-white/[0.12] bg-white/[0.06] text-[var(--studio-text)]'
-                        : 'border-white/10 bg-white/[0.04] text-[var(--studio-dim)] group-hover:text-[var(--studio-text)]',
+                        ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_32%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord,#3A617E)_18%,transparent)] text-[var(--studio-text)]'
+                        : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)] group-hover:text-[var(--studio-text)]',
                     )}
                   >
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1 pt-0.5">
                     <span className="flex items-center justify-between gap-3">
-                      <span className="truncate text-sm font-semibold text-[var(--studio-text)]">{item.label}</span>
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span className="truncate text-sm font-semibold text-[var(--studio-text)]">{item.label}</span>
+                        {isActive ? (
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--studio-signal,#FFB454)]"
+                          />
+                        ) : null}
+                      </span>
                       <span
                         className={cx(
                           'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
                           isActive
-                            ? 'border-white/[0.12] bg-white/[0.06] text-[var(--studio-text)]'
-                            : 'border-white/10 bg-white/[0.03] text-[var(--studio-dim)]',
+                            ? 'border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_38%,transparent)] bg-[color-mix(in_srgb,var(--studio-signal,#FFB454)_12%,transparent)] text-[var(--studio-text)]'
+                            : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)]',
                         )}
                       >
                         {item.countLabel}
@@ -617,7 +680,7 @@ export function StudioSidebar({
             <span className="flex items-center gap-2">
               API 配置
               {isMockModeEnabled ? (
-                <span className="rounded-full border border-[rgba(139,147,255,0.28)] bg-[#1d2042] px-2 py-0.5 text-[10px] font-semibold text-[#8b93ff]">
+                <span className="rounded-full border border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_36%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord,#3A617E)_22%,transparent)] px-2 py-0.5 text-[10px] font-semibold text-[var(--studio-text)]">
                   MOCK
                 </span>
               ) : null}
@@ -1133,9 +1196,9 @@ export function HomeWorkspace({
                     <div className={cx(
                       'absolute right-[-2.35rem] top-4 z-20 w-32 rotate-45 border py-1 text-center text-[11px] font-semibold',
                       projectType === 'fast-video'
-                        ? 'border-[rgba(139,147,255,0.28)] bg-[#1d2042] text-[#8b93ff]'
+                        ? 'border-[var(--studio-accent-indigo-border)] bg-[var(--studio-accent-indigo-bg)] text-[var(--studio-accent-indigo-text)]'
                         : projectType === 'video-edit'
-                          ? 'border-[rgba(139,147,255,0.28)] bg-[#1d2042] text-[#8b93ff]'
+                          ? 'border-[var(--studio-accent-indigo-border)] bg-[var(--studio-accent-indigo-bg)] text-[var(--studio-accent-indigo-text)]'
                         : 'border-white/30 bg-zinc-100 text-zinc-950',
                     )}>
                       {copy.cornerBadge}
@@ -1169,7 +1232,7 @@ export function HomeWorkspace({
               onClick={() => void openExternalUrl(FRAMEPRICE_WEBSITE_URL)}
               className="group relative overflow-hidden rounded-[1rem] border border-white/[0.08] bg-white/[0.02] p-6 text-left transition-colors duration-200 ease-out hover:border-white/[0.16] hover:bg-white/[0.04]"
             >
-              <div className="absolute right-[-2.35rem] top-4 z-20 w-32 rotate-45 border border-white/[0.12] bg-[#17181a] py-1 text-center text-[11px] font-semibold text-[#e6e7e9]">
+              <div className="absolute right-[-2.35rem] top-4 z-20 w-32 rotate-45 border border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_30%,transparent)] bg-[#0F1F2E] py-1 text-center text-[11px] font-semibold text-[var(--studio-foam,#EDF3F7)]">
                 比价
               </div>
 
@@ -1419,7 +1482,7 @@ export function HomeWorkspace({
                 {group.previewImages.length > 0 ? (
                   <div className="grid grid-cols-2 gap-2">
                     {group.previewImages.map((imageUrl, index) => (
-                      <div key={`${group.id}-${index}`} className="overflow-hidden rounded-2xl border border-white/10 bg-black/10 aspect-video">
+                      <div key={`${group.id}-${index}`} className="overflow-hidden rounded-2xl border border-[var(--studio-border)] bg-[rgba(15,31,46,0.12)] aspect-video">
                         <img src={imageUrl} alt={`${group.name}-${index + 1}`} className="h-full w-full object-cover" />
                       </div>
                     ))}
@@ -1427,7 +1490,7 @@ export function HomeWorkspace({
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
                     {Array.from({ length: 4 }, (_, index) => (
-                      <div key={`${group.id}-placeholder-${index}`} className="flex aspect-video items-center justify-center rounded-2xl border border-dashed border-white/10 bg-black/10 text-[10px] text-[var(--studio-dim)]">
+                      <div key={`${group.id}-placeholder-${index}`} className="flex aspect-video items-center justify-center rounded-2xl border border-dashed border-[var(--studio-border)] bg-[rgba(15,31,46,0.12)] text-[10px] text-[var(--studio-dim)]">
                         暂无截图
                       </div>
                     ))}
@@ -1523,7 +1586,7 @@ export function GroupDetailWorkspace({
               key={`${selectedGroup.id}-detail-${index}`}
               type="button"
               onClick={() => onPreviewImage(imageUrl)}
-              className="overflow-hidden rounded-[1.4rem] border border-white/10 bg-black/10 text-left shadow-[0_18px_40px_rgba(2,6,23,0.14)]"
+              className="overflow-hidden rounded-[1.4rem] border border-[var(--studio-border)] bg-[rgba(15,31,46,0.12)] text-left shadow-[0_18px_40px_rgba(2,6,23,0.14)]"
             >
               <img src={imageUrl} alt={`${selectedGroup.name}-${index + 1}`} className="aspect-video h-full w-full object-cover" />
             </button>
@@ -1548,9 +1611,9 @@ export function GroupDetailWorkspace({
                   key={image.id}
                   type="button"
                   onClick={() => onPreviewImage(image.imageUrl)}
-                  className="overflow-hidden rounded-[1.35rem] border border-white/10 bg-black/10 text-left transition-transform duration-300 hover:-translate-y-0.5"
+                  className="overflow-hidden rounded-[1.35rem] border border-[var(--studio-border)] bg-[rgba(15,31,46,0.12)] text-left transition-transform duration-300 hover:-translate-y-0.5"
                 >
-                  <div className="aspect-square overflow-hidden bg-black/10">
+                  <div className="aspect-square overflow-hidden bg-[rgba(15,31,46,0.12)]">
                     <img src={image.imageUrl} alt={image.title} className="h-full w-full object-cover" />
                   </div>
                   <div className="space-y-1 p-3">
@@ -1562,7 +1625,7 @@ export function GroupDetailWorkspace({
               ))}
             </div>
           ) : (
-            <div className="mt-6 rounded-[1.4rem] border border-dashed border-white/10 bg-black/8 px-6 py-12 text-center text-sm text-[var(--studio-muted)]">
+            <div className="mt-6 rounded-[1.4rem] border border-dashed border-[var(--studio-border)] bg-[rgba(15,31,46,0.08)] px-6 py-12 text-center text-sm text-[var(--studio-muted)]">
               当前分组还没有已生成图片。
             </div>
           )}

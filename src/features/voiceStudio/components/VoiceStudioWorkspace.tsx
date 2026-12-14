@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
+import VoiceWaveform, { type VoiceWaveformHandle } from './VoiceWaveform.tsx';
 import {
   VOICE_PRESETS,
   VOICE_PROVIDERS,
@@ -172,7 +173,11 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
   const [state, setState] = useState<PersistedState>(loadPersistedState);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [audioPreview, setAudioPreview] = useState<{ url: string; name: string; duration: number | null } | null>(null);
+  const [activeSegmentIndex, setActiveSegmentIndex] = useState<number | null>(null);
   const audioInputRef = useRef<HTMLInputElement | null>(null);
+  const waveformRef = useRef<VoiceWaveformHandle | null>(null);
+  const audioPreviewRef = useRef<typeof audioPreview>(null);
+  audioPreviewRef.current = audioPreview;
 
   useEffect(() => {
     try {
@@ -192,12 +197,11 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
 
   useEffect(
     () => () => {
-      if (audioPreview) {
-        URL.revokeObjectURL(audioPreview.url);
+      // 只在卸载时回收当前 object URL；换文件时在 handleAudioFile 里先回收旧的。
+      if (audioPreviewRef.current) {
+        URL.revokeObjectURL(audioPreviewRef.current.url);
       }
     },
-    // 只在卸载时回收当前 object URL；换文件时在 handleAudioFile 里先回收旧的。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
@@ -244,12 +248,11 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
     if (!file) {
       return;
     }
-    setAudioPreview((prev) => {
-      if (prev) {
-        URL.revokeObjectURL(prev.url);
-      }
-      return { url: URL.createObjectURL(file), name: file.name, duration: null };
-    });
+    if (audioPreviewRef.current) {
+      URL.revokeObjectURL(audioPreviewRef.current.url);
+    }
+    setActiveSegmentIndex(null);
+    setAudioPreview({ url: URL.createObjectURL(file), name: file.name, duration: null });
   };
 
   const licenseChipClass =
@@ -542,14 +545,18 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
                 <h2 className="text-base font-semibold text-[var(--studio-text)]">音频回拖试听</h2>
               </div>
               <p className="text-xs leading-5 text-[var(--studio-dim)]">
-                本地配好的 mp3/wav 导入进来试听，核对真实时长和字幕估算差多少。文件只在浏览器里播放，不上传。
+                本地配好的 mp3/wav 导入进来，波形上按句标注，点句段或分段表里的句子只播这一句，核对真实时长和字幕估算差多少。文件只在浏览器里播放，不上传。
               </p>
               <input
                 ref={audioInputRef}
                 type="file"
                 accept="audio/mpeg,audio/wav,audio/x-wav,.mp3,.wav"
                 className="hidden"
-                onChange={(event) => handleAudioFile(event.target.files?.[0] ?? null)}
+                onChange={(event) => {
+                  handleAudioFile(event.target.files?.[0] ?? null);
+                  // 清空 value，同一文件再次选择也能触发导入。
+                  event.target.value = '';
+                }}
               />
               <button
                 type="button"
@@ -569,18 +576,18 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
                         : '读取时长中…'}
                     </span>
                   </div>
-                  <audio
-                    controls
-                    src={audioPreview.url}
-                    className="w-full"
-                    onLoadedMetadata={(event) => {
-                      const duration = event.currentTarget.duration;
+                  <VoiceWaveform
+                    ref={waveformRef}
+                    url={audioPreview.url}
+                    segments={segments}
+                    onDurationChange={(duration) =>
                       setAudioPreview((prev) =>
                         prev && prev.url === audioPreview.url
                           ? { ...prev, duration: Number.isFinite(duration) ? duration : null }
                           : prev,
-                      );
-                    }}
+                      )
+                    }
+                    onActiveSegmentChange={setActiveSegmentIndex}
                   />
                 </div>
               ) : null}
@@ -630,24 +637,47 @@ export default function VoiceStudioWorkspace({ onBack }: VoiceStudioWorkspacePro
                 <>
                   <div className="space-y-2">
                     {segments.map((segment) => (
-                      <motion.div
+                      <motion.button
                         key={`${segment.index}-${segment.text}`}
+                        type="button"
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.2, ease: 'easeOut', delay: Math.min(segment.index, 6) * 0.03 }}
-                        className="min-w-0 rounded-[0.75rem] border border-white/[0.08] bg-white/[0.02] px-3.5 py-3"
+                        onClick={() => {
+                          if (audioPreview) {
+                            waveformRef.current?.playSegment(segment.index);
+                          }
+                        }}
+                        aria-label={
+                          audioPreview
+                            ? `播放第 ${segment.index + 1} 句`
+                            : `第 ${segment.index + 1} 句（导入音频后可点播）`
+                        }
+                        title={audioPreview ? '点这里只播这一句' : '导入音频后，点这里只播这一句'}
+                        className={cx(
+                          'min-h-11 w-full min-w-0 rounded-[0.75rem] border px-3.5 py-3 text-left transition-colors duration-200 ease-out',
+                          activeSegmentIndex === segment.index && audioPreview
+                            ? 'border-[var(--studio-accent-amber-border)] bg-[var(--studio-accent-amber-bg)]'
+                            : 'border-white/[0.08] bg-white/[0.02]',
+                          audioPreview && 'cursor-pointer hover:border-[var(--studio-border-strong)]',
+                        )}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--studio-dim)]">
-                          <span className="font-semibold text-[var(--studio-muted)]">第 {segment.index + 1} 句</span>
-                          <span className="font-mono">
+                        <span className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--studio-dim)]">
+                          <span className="font-semibold text-[var(--studio-muted)]">
+                            第 {segment.index + 1} 句
+                            {audioPreview ? (
+                              <span className="ml-2 font-normal text-[var(--studio-accent-amber-text)]">▶ 播本句</span>
+                            ) : null}
+                          </span>
+                          <span className="font-mono tabular-nums">
                             {formatClock(segment.startSeconds)} → {formatClock(segment.endSeconds)} ·{' '}
                             {segment.durationSeconds.toFixed(1)}s · {segment.units} {segment.unitLabel}
                           </span>
-                        </div>
-                        <p className="mt-1.5 break-words text-sm leading-6 text-[var(--studio-text)]" dir="auto">
+                        </span>
+                        <span className="mt-1.5 block break-words text-sm leading-6 text-[var(--studio-text)]" dir="auto">
                           {segment.text}
-                        </p>
-                      </motion.div>
+                        </span>
+                      </motion.button>
                     ))}
                   </div>
                   <div>

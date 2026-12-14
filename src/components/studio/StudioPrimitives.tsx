@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 type ClassValue = string | false | null | undefined;
 
@@ -38,11 +38,12 @@ type StudioPageProps = {
 };
 
 export function StudioPage({ children, className }: StudioPageProps) {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: 'easeOut' }}
+      transition={{ duration: reduceMotion ? 0 : 0.25, ease: 'easeOut' }}
       className={cx('studio-page', className)}
     >
       {children}
@@ -476,10 +477,10 @@ type StudioMetricCardProps = {
 export function StudioMetricCard({ label, value, detail, className, compact = false }: StudioMetricCardProps) {
   return (
     <StudioPanel className={cx(compact ? 'min-w-[9rem] px-4 py-3' : 'min-w-[10rem] px-4 py-4', className)} tone="soft">
-      <div className={cx('uppercase tracking-[0.24em] text-[var(--studio-muted)]', compact ? 'text-[10px]' : 'text-[11px]')}>
+      <div className={cx('font-mono uppercase tracking-[0.18em] text-[var(--studio-muted)]', compact ? 'text-[10px]' : 'text-[11px]')}>
         {label}
       </div>
-      <div className={cx('font-semibold text-[var(--studio-text)]', compact ? 'mt-2 text-xl leading-none' : 'mt-3 text-2xl')}>
+      <div className={cx('font-semibold tabular-nums text-[var(--studio-text)]', compact ? 'mt-2 text-xl leading-none' : 'mt-3 text-2xl')}>
         {value}
       </div>
       {detail ? (

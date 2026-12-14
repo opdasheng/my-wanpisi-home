@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   AudioLines,
+  Check,
   Clapperboard,
   Film,
   Lightbulb,
@@ -14,6 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+import { FlowlineMark } from '../../../components/studio/FlowlineBrand.tsx';
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import {
   DIGITAL_HUMAN_STORAGE_KEY,
@@ -96,15 +98,15 @@ const STAGE_META: Array<{
   {
     id: 'edit',
     label: '成片',
-    description: '片段回项目里拼、剪、加字幕。制作包里的验收清单逐段勾完再拼。',
-    target: 'home',
+    description: '片段进成片台本地拼剪：排序、掐头去尾、混配音，浏览器里直接导出 MP4。',
+    target: 'finalCut',
     icon: Scissors,
   },
   {
     id: 'publish',
     label: '发布',
-    description: '成片进任务队列排队提交，发布前标注 AI 生成。分发是流水线的最后一公里。',
-    target: 'cliQueue',
+    description: '发布台生成四平台标题、标签与 AI 声明，复制去发布。分发是流水线的最后一公里。',
+    target: 'publishDesk',
     icon: Rocket,
   },
 ];
@@ -115,13 +117,163 @@ const STATUS_LABEL: Record<PipelineStageStatus, string> = {
   done: '已就绪',
 };
 
+/** Node centres on the 600-wide flowline; x positions double as the
+ *  centres of a 6-column label grid underneath (8.3% / 25% / … / 91.7%). */
+const FLOWLINE_NODES: Array<{ x: number; y: number }> = [
+  { x: 50, y: 36 },
+  { x: 150, y: 24 },
+  { x: 250, y: 40 },
+  { x: 350, y: 24 },
+  { x: 450, y: 40 },
+  { x: 550, y: 30 },
+];
+
+const FLOWLINE_PATH =
+  'M14 40 C30 40, 40 38, 50 36 C84 29, 116 22, 150 24 C184 26, 216 38, 250 40 ' +
+  'C284 42, 316 26, 350 24 C384 22, 416 38, 450 40 C484 42, 516 33, 550 30 ' +
+  'C564 29, 576 29, 586 30';
+
+function FlowlineProgress({
+  stageStatus,
+}: {
+  stageStatus: Record<PipelineStageId, PipelineStageStatus>;
+}) {
+  const doneCount = STAGE_META.filter((stage) => stageStatus[stage.id] === 'done').length;
+  return (
+    <div
+      role="img"
+      aria-label={`流水线进度：六个阶段中 ${doneCount} 个已就绪。${STAGE_META.map(
+        (stage) => `${stage.label}${STATUS_LABEL[stageStatus[stage.id]]}`,
+      ).join('，')}`}
+    >
+      <svg viewBox="0 0 600 56" className="h-auto w-full" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="director-flowline-gradient" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="var(--studio-fjord, #3A617E)" />
+            <stop offset="55%" stopColor="var(--studio-mist, #A3BED0)" />
+            <stop offset="100%" stopColor="var(--studio-signal, #FFB454)" />
+          </linearGradient>
+        </defs>
+        <path
+          d={FLOWLINE_PATH}
+          fill="none"
+          stroke="var(--studio-border-strong)"
+          strokeWidth="2"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
+        <path
+          d={FLOWLINE_PATH}
+          fill="none"
+          stroke="url(#director-flowline-gradient)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray="5 7"
+          className="flowline-animated-line"
+        />
+        {STAGE_META.map((stage, index) => {
+          const node = FLOWLINE_NODES[index];
+          const status = stageStatus[stage.id];
+          return (
+            <g key={stage.id}>
+              {status !== 'empty' ? (
+                <circle
+                  cx={node.x}
+                  cy={node.y}
+                  r="12"
+                  fill={
+                    status === 'done'
+                      ? 'var(--studio-signal, #FFB454)'
+                      : 'var(--studio-mist, #A3BED0)'
+                  }
+                  opacity="0.18"
+                />
+              ) : null}
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r="7"
+                fill={
+                  status === 'done'
+                    ? 'var(--studio-signal, #FFB454)'
+                    : status === 'ready'
+                      ? 'var(--studio-mist, #A3BED0)'
+                      : 'var(--studio-surface-contrast)'
+                }
+                stroke={
+                  status === 'done'
+                    ? 'var(--studio-signal, #FFB454)'
+                    : status === 'ready'
+                      ? 'var(--studio-fjord, #3A617E)'
+                      : 'var(--studio-dim)'
+                }
+                strokeWidth="2"
+              />
+              {status === 'done' ? (
+                <circle
+                  cx={node.x}
+                  cy={node.y}
+                  r="2.4"
+                  fill="var(--studio-signal-ink, #0F1F2E)"
+                />
+              ) : status === 'ready' ? (
+                <circle cx={node.x} cy={node.y} r="2.4" fill="var(--studio-fjord, #3A617E)" />
+              ) : null}
+            </g>
+          );
+        })}
+      </svg>
+      <div className="grid grid-cols-6" aria-hidden="true">
+        {STAGE_META.map((stage) => {
+          const status = stageStatus[stage.id];
+          return (
+            <span
+              key={stage.id}
+              className={cx(
+                'truncate text-center text-[11px] font-medium',
+                status === 'done'
+                  ? 'text-[var(--studio-text)]'
+                  : status === 'ready'
+                    ? 'text-[var(--studio-muted)]'
+                    : 'text-[var(--studio-dim)]',
+              )}
+            >
+              {stage.label}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Fjord washes for the three preset cards, lightening across the row,
+ *  each with a faint amber tail-light. */
+const TEMPLATE_WASHES = [
+  'linear-gradient(135deg, rgba(58, 97, 126, 0.22), rgba(58, 97, 126, 0.03) 55%, rgba(255, 180, 84, 0.10))',
+  'linear-gradient(135deg, rgba(58, 97, 126, 0.15), rgba(58, 97, 126, 0.02) 55%, rgba(255, 180, 84, 0.07))',
+  'linear-gradient(135deg, rgba(58, 97, 126, 0.09), rgba(58, 97, 126, 0.01) 55%, rgba(255, 180, 84, 0.05))',
+];
+
 export default function DirectorDeskWorkspace({
   projectCount,
   queueCount,
   onNavigate,
 }: DirectorDeskWorkspaceProps) {
   const [plans, setPlans] = useState(loadPlans);
+  const [applyingTemplateId, setApplyingTemplateId] = useState<string | null>(null);
   const templatesRef = useRef<HTMLDivElement | null>(null);
+  const applyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(
+    () => () => {
+      if (applyTimerRef.current) {
+        clearTimeout(applyTimerRef.current);
+      }
+    },
+    [],
+  );
 
   const summary = useMemo(
     () => summarizePipeline({ ...plans, projectCount, queueCount }),
@@ -139,6 +291,9 @@ export default function DirectorDeskWorkspace({
   };
 
   const handleApplyTemplate = (templateId: string) => {
+    if (applyingTemplateId) {
+      return;
+    }
     const template = PIPELINE_TEMPLATES.find((item) => item.id === templateId);
     if (!template) {
       return;
@@ -151,7 +306,12 @@ export default function DirectorDeskWorkspace({
       // localStorage 不可用时仍更新内存状态并跳转，工具页会再尝试保存。
     }
     setPlans(next);
-    onNavigate('digitalHuman');
+    // Brief success state before navigating, so the fill is visible and
+    // double-clicks cannot re-apply.
+    setApplyingTemplateId(templateId);
+    applyTimerRef.current = setTimeout(() => {
+      onNavigate('digitalHuman');
+    }, 450);
   };
 
   const progressStats: Array<{ label: string; value: string; hint: string }> = hasAnyScript
@@ -186,24 +346,51 @@ export default function DirectorDeskWorkspace({
   return (
     <StudioPage className="studio-page-wide">
       <div className="space-y-6">
-        <div className="min-w-0 max-w-3xl">
-          <p className="studio-eyebrow">Director Desk</p>
-          <h1 className="studio-page-title">导演台</h1>
-          <p className="studio-page-description">
-            一条视频从想法到发布就这一条流水线：意图 → 选角 → 画面 → 声音 → 成片 →
-            发布。工具都挂在这条线上，点任意阶段直达，不用在侧边栏里猜先干嘛。
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 max-w-3xl">
+            <p className="flowline-eyebrow font-mono text-[11px] font-semibold uppercase tracking-[0.32em] text-[var(--studio-dim)]">
+              OneFlow · Flowline
+            </p>
+            <h1 className="studio-page-title mt-2">一句话，一条片。</h1>
+            <p
+              className="mt-1 font-mono text-[11px] uppercase text-[var(--studio-dim)]"
+              style={{ letterSpacing: '0.22em' }}
+            >
+              One sentence. One film.
+            </p>
+            <p className="studio-page-description mt-3">
+              导演台：一条视频从想法到发布就这一条流水线：意图 → 选角 → 画面 → 声音 →
+              成片 → 发布。工具都挂在这条线上，点任意阶段直达，不用在侧边栏里猜先干嘛。
+            </p>
+          </div>
+          <FlowlineMark
+            size={96}
+            className="mt-2 hidden shrink-0 text-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_70%,var(--studio-fjord,#3A617E))] sm:block"
+          />
         </div>
+
+        <StudioPanel className="px-5 pb-4 pt-5" tone="soft">
+          <FlowlineProgress stageStatus={summary.stageStatus} />
+        </StudioPanel>
 
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
-          <StudioPanel className="p-5" tone="soft">
+          <StudioPanel
+            className="border-l-[3px] border-l-[var(--studio-signal,#FFB454)] p-5"
+            tone="soft"
+            style={{
+              backgroundImage:
+                'linear-gradient(115deg, color-mix(in srgb, var(--studio-fjord, #3A617E) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-signal, #FFB454) 9%, transparent))',
+            }}
+          >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0 max-w-2xl">
-                <p className="studio-eyebrow">下一步</p>
+                <p className="flowline-eyebrow font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--studio-dim)]">
+                  下一步 · Next
+                </p>
                 <h2 className="mt-1 text-lg font-semibold text-[var(--studio-text)]">
                   {nextStep.title}
                 </h2>
@@ -235,27 +422,46 @@ export default function DirectorDeskWorkspace({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25, delay: index * 0.04, ease: 'easeOut' }}
-                className="group min-w-0 rounded-[0.9rem] border border-white/[0.08] bg-white/[0.02] p-4 text-left transition-colors duration-200 ease-out hover:border-white/[0.14] hover:bg-white/[0.045]"
+                whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                className="group min-w-0 rounded-[var(--studio-radius-card,16px)] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-4 text-left transition-[border-color,box-shadow] duration-200 ease-out hover:border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_42%,transparent)] hover:shadow-[var(--studio-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]"
               >
                 <span className="flex items-center justify-between gap-3">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[var(--studio-dim)] group-hover:text-[var(--studio-text)]">
-                    <Icon className="h-4 w-4" />
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--studio-dim)]">
+                    {String(index + 1).padStart(2, '0')}
                   </span>
                   <span
                     className={cx(
                       'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
                       status === 'done'
-                        ? 'border-white/[0.16] bg-white/[0.08] text-[var(--studio-text)]'
-                        : 'border-white/10 bg-white/[0.03] text-[var(--studio-dim)]',
+                        ? 'border-[var(--studio-signal,#FFB454)] bg-[var(--studio-signal,#FFB454)] text-[var(--studio-signal-ink,#0F1F2E)]'
+                        : status === 'ready'
+                          ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_48%,transparent)] bg-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_16%,transparent)] text-[var(--studio-text)]'
+                          : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)]',
                     )}
                   >
                     {STATUS_LABEL[status]}
                   </span>
                 </span>
-                <span className="mt-3 block text-sm font-semibold text-[var(--studio-text)]">
-                  {index + 1}. {stage.label}
+                <span className="mt-3 flex items-center gap-2.5">
+                  <span
+                    className={cx(
+                      'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border transition-colors',
+                      status === 'done'
+                        ? 'border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_45%,transparent)] bg-[color-mix(in_srgb,var(--studio-signal,#FFB454)_14%,transparent)] text-[var(--studio-text)]'
+                        : status === 'ready'
+                          ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_40%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord,#3A617E)_16%,transparent)] text-[var(--studio-text)]'
+                          : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)] group-hover:text-[var(--studio-text)]',
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--studio-text)]">
+                    {stage.label}
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--studio-dim)] transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:text-[var(--studio-text)]" />
                 </span>
-                <span className="mt-1 block text-xs leading-5 text-[var(--studio-muted)]">
+                <span className="mt-2 block text-xs leading-5 text-[var(--studio-muted)]">
                   {stage.description}
                 </span>
               </motion.button>
@@ -274,15 +480,15 @@ export default function DirectorDeskWorkspace({
                 {progressStats.map((stat) => (
                   <div
                     key={stat.label}
-                    className="min-w-0 rounded-[0.75rem] border border-white/[0.08] bg-black/20 p-3.5"
+                    className="min-w-0 rounded-[var(--studio-radius-card,16px)] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-3.5"
                   >
-                    <div className="text-[11px] font-semibold text-[var(--studio-dim)]">
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--studio-dim)]">
                       {stat.label}
                     </div>
-                    <div className="mt-1 truncate text-xl font-bold text-[var(--studio-text)]">
+                    <div className="mt-1 truncate text-xl font-bold tabular-nums text-[var(--studio-text)]">
                       {stat.value}
                     </div>
-                    <div className="mt-0.5 truncate text-[11px] text-[var(--studio-muted)]">
+                    <div className="mt-0.5 truncate text-[11px] tabular-nums text-[var(--studio-muted)]">
                       {stat.hint}
                     </div>
                   </div>
@@ -312,27 +518,55 @@ export default function DirectorDeskWorkspace({
               套餐、已用积分和配音引擎设置保留。
             </p>
             <div className="mt-4 grid gap-3 lg:grid-cols-3">
-              {PIPELINE_TEMPLATES.map((template) => (
-                <div
-                  key={template.id}
-                  className="flex min-w-0 flex-col rounded-[0.75rem] border border-white/[0.08] bg-black/20 p-4"
-                >
-                  <h3 className="text-sm font-semibold text-[var(--studio-text)]">
-                    {template.label}
-                  </h3>
-                  <p className="mt-1 flex-1 text-xs leading-5 text-[var(--studio-muted)]">
-                    {template.description}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => handleApplyTemplate(template.id)}
-                    className="studio-button studio-button-secondary mt-4 self-start px-3 py-1.5 text-xs"
+              {PIPELINE_TEMPLATES.map((template, index) => {
+                const isApplying = applyingTemplateId === template.id;
+                return (
+                  <motion.div
+                    key={template.id}
+                    whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                    style={{ backgroundImage: TEMPLATE_WASHES[index % TEMPLATE_WASHES.length] }}
+                    className="relative flex min-w-0 flex-col overflow-hidden rounded-[var(--studio-radius-card,16px)] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-4 transition-shadow duration-200 ease-out hover:shadow-[var(--studio-shadow)]"
                   >
-                    用这条开工
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-1 top-1 select-none font-mono text-6xl font-bold leading-none text-[var(--studio-fjord,#3A617E)] opacity-[0.10]"
+                    >
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <h3 className="relative text-sm font-semibold text-[var(--studio-text)]">
+                      {template.label}
+                    </h3>
+                    <p className="relative mt-1 flex-1 text-xs leading-5 text-[var(--studio-muted)]">
+                      {template.description}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleApplyTemplate(template.id)}
+                      disabled={applyingTemplateId !== null}
+                      aria-live="polite"
+                      className={cx(
+                        'studio-button relative mt-4 self-start px-3 py-1.5 text-xs disabled:cursor-default',
+                        isApplying
+                          ? 'border-[var(--studio-signal,#FFB454)] bg-[var(--studio-signal,#FFB454)] font-semibold text-[var(--studio-signal-ink,#0F1F2E)]'
+                          : 'studio-button-secondary disabled:opacity-50',
+                      )}
+                    >
+                      {isApplying ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          已填好，正在打开…
+                        </>
+                      ) : (
+                        <>
+                          用这条开工
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </>
+                      )}
+                    </button>
+                  </motion.div>
+                );
+              })}
             </div>
             <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-[var(--studio-dim)]">
               <ListOrdered className="mt-0.5 h-3.5 w-3.5 shrink-0" />

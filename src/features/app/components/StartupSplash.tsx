@@ -7,6 +7,8 @@ import {
 } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 
+import { FlowlineLockup } from '../../../components/studio/FlowlineBrand.tsx';
+
 type StartupSplashProps = {
   onEnter: () => void;
 };
@@ -74,12 +76,12 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
 
   const ambientGlowStyle: CSSProperties = {
     backgroundImage:
-      'linear-gradient(180deg, rgba(10, 10, 10, 0.35) 0%, rgba(10, 10, 10, 0) 28%, rgba(10, 10, 10, 0) 55%, rgba(10, 10, 10, 0.66) 100%)',
+      'linear-gradient(180deg, rgba(15, 31, 46, 0.35) 0%, rgba(15, 31, 46, 0) 28%, rgba(15, 31, 46, 0) 55%, rgba(15, 31, 46, 0.66) 100%)',
   };
 
   const buttonStyle: CSSProperties = {
-    backgroundColor: '#f7f8f8',
-    boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.18)',
+    backgroundColor: '#FFB454',
+    boxShadow: '0 0 0 1px rgba(255, 180, 84, 0.35)',
     transform: `translate3d(${(pointerX - 50) * 0.02}px, ${(pointerY - 50) * 0.02}px, 0)`,
   };
   const titleText = STARTUP_TITLE.slice(0, titleCharCount);
@@ -289,7 +291,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 min-h-screen overflow-hidden bg-[#0a0a0a] text-[#f7f8f8]"
+      className="fixed inset-0 z-50 min-h-screen overflow-hidden bg-[#0F1F2E] text-[#EDF3F7]"
       style={splashStyle}
       onPointerDown={handleSplashPointerDown}
       onPointerMove={handlePointerMove}
@@ -343,14 +345,16 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
           the text container below spans the whole viewport and comes
           later in the DOM, so at equal z-index it covered this bar and
           swallowed taps on the sound button. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b border-white/[0.08] px-6 sm:px-10">
-        <div className="text-sm font-semibold tracking-[0.08em] text-[#f7f8f8]">OneFlow</div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b border-[#A3BED0]/15 px-6 sm:px-10">
+        <div className="text-[#EDF3F7]">
+          <FlowlineLockup size={42} />
+        </div>
         <button
           type="button"
           data-sound-toggle="true"
           onClick={() => void handleToggleMuted()}
           disabled={isExiting}
-          className="pointer-events-auto relative inline-flex h-10 min-h-[40px] items-center gap-2 rounded-full border border-[#26272b] bg-[#17181a]/80 px-4 text-[13px] font-medium text-[#e6e7e9] transition duration-200 ease-out hover:bg-[#1f2023] hover:text-[#f7f8f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:bg-[#26272b]"
+          className="pointer-events-auto relative inline-flex h-10 min-h-[40px] items-center gap-2 rounded-full border border-[#3A617E]/60 bg-[rgba(15,31,46,0.72)] px-4 text-[13px] font-medium text-[#EDF3F7] transition duration-200 ease-out hover:bg-[rgba(58,97,126,0.45)] hover:text-[#EDF3F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB454]/70 active:bg-[rgba(58,97,126,0.55)]"
           aria-pressed={!isMuted}
           aria-label={isMuted ? '开启视频声音' : '关闭视频声音'}
         >
@@ -368,25 +372,26 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
           className="flex min-h-screen w-full max-w-4xl flex-col"
         >
           <div className="mt-[12vh] text-center sm:mt-[13vh] lg:mt-[11vh]">
-            <div className={`text-[0.72rem] font-medium uppercase tracking-[0.32em] text-[#8a8f98] transition-all duration-700 sm:text-[0.82rem] ${showTitleCompanions ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}>
+            <div className={`text-[0.72rem] font-medium uppercase tracking-[0.32em] text-[#A3BED0] transition-all duration-700 sm:text-[0.82rem] ${showTitleCompanions ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}>
+              <span aria-hidden="true" className="mr-3 inline-block h-1.5 w-1.5 rounded-full bg-[#FFB454] align-middle" />
               Dance with your imagination
             </div>
             <h1
-              className="mt-4 min-h-[1.05em] scale-x-[0.78] whitespace-nowrap text-[clamp(3rem,9vw,8.25rem)] font-semibold leading-none tracking-[0.06em] text-white/92 sm:scale-x-100 sm:tracking-[0.12em]"
+              className="mt-4 min-h-[1.05em] scale-x-[0.78] whitespace-nowrap text-[clamp(3rem,9vw,8.25rem)] font-semibold leading-none tracking-[0.06em] text-[#EDF3F7] sm:scale-x-100 sm:tracking-[0.12em]"
               aria-label={STARTUP_TITLE}
             >
               <span aria-hidden="true">{titleText}</span>
               <span
                 aria-hidden="true"
-                className={`ml-2 inline-block h-[0.76em] w-[0.045em] translate-y-[0.08em] bg-white/80 transition-opacity duration-300 ${hasFinishedTitle ? 'opacity-0' : 'opacity-100 animate-pulse'}`}
+                className={`ml-2 inline-block h-[0.76em] w-[0.045em] translate-y-[0.08em] bg-[#FFB454] transition-opacity duration-300 ${hasFinishedTitle ? 'opacity-0' : 'opacity-100 animate-pulse'}`}
               />
             </h1>
             <div className={`mt-6 transition-all duration-700 ${showTitleCompanions ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
               <div className="text-xl font-semibold tracking-[-0.01em] sm:text-2xl">
-                <span className="text-[#f7f8f8]">从一个想法，</span>
-                <span className="text-[#8a8f98]">跳到一支成片</span>
+                <span className="text-[#EDF3F7]">从一个想法，</span>
+                <span className="text-[#A3BED0]">跳到一支成片</span>
               </div>
-              <div className="mt-3 text-sm font-normal tracking-[0.08em] text-[#8a8f98]">
+              <div className="mt-3 text-sm font-normal tracking-[0.08em] text-[#A3BED0]">
                 集成 Seedance 2.0 的 AI 导演工作台
               </div>
             </div>
@@ -399,7 +404,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
               onClick={handleEnterClick}
               disabled={!showEnterButton || isExiting}
               style={buttonStyle}
-              className={`group relative inline-flex h-9 appearance-none items-center justify-center overflow-hidden rounded-full px-5 text-sm font-medium text-[#0a0a0a] transition duration-200 ease-out hover:bg-[#e6e7e9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${showEnterButton && !isExiting ? 'pointer-events-auto' : 'pointer-events-none'}`}
+              className={`group relative inline-flex h-9 appearance-none items-center justify-center overflow-hidden rounded-full px-5 text-sm font-semibold text-[#0F1F2E] transition duration-200 ease-out hover:bg-[#FFC478] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB454]/80 ${showEnterButton && !isExiting ? 'pointer-events-auto' : 'pointer-events-none'}`}
               aria-label="进入 OneFlow"
             >
               <span className="relative block">开始创作</span>

@@ -162,7 +162,7 @@ export function CanvasPortraitPicker({ onSelect }: Props) {
                     type="button"
                     disabled={!imageUrl}
                     onClick={() => onSelect(item, imageUrl)}
-                    className="group relative block aspect-[3/4] w-full appearance-none overflow-hidden rounded-2xl border border-[var(--studio-border)] bg-[#17181a] text-left transition-colors enabled:hover:border-[var(--studio-accent-cyan-border)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="group relative block aspect-[3/4] w-full appearance-none overflow-hidden rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface-contrast)] text-left transition-colors enabled:hover:border-[var(--studio-accent-cyan-border)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {imageUrl ? (
                       // Absolutely positioned so visibility never depends on
