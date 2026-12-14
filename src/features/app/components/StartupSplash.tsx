@@ -411,10 +411,10 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
               onClick={handleEnterClick}
               disabled={!showEnterButton || isExiting}
               style={buttonStyle}
-              className={`group relative z-30 inline-flex cursor-pointer touch-manipulation select-none appearance-none items-center justify-center overflow-hidden rounded-full px-10 text-base font-semibold active:scale-[0.98] text-white transition duration-200 ease-out hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E11D8F]/80 ${showEnterButton && !isExiting ? 'pointer-events-auto' : 'pointer-events-none'}`}
+              className={`group planet-badge-btn relative z-30 inline-flex cursor-pointer touch-manipulation select-none appearance-none items-center justify-center overflow-hidden rounded-full px-10 text-base font-semibold active:scale-[0.98] text-white transition duration-200 ease-out hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E11D8F]/80 ${showEnterButton && !isExiting ? 'pointer-events-auto' : 'pointer-events-none'}`}
               aria-label="进入 OneFlow"
             >
-              <span className="relative block">开始创作</span>
+              <span aria-hidden="true" className="planet-badge-orb" /><span className="relative block tracking-[0.18em]">开始创作</span><span aria-hidden="true" className="planet-badge-ring" />
             </button>
           </div>
         </div>

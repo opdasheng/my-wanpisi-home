@@ -299,15 +299,15 @@ export default function DirectorDeskWorkspace({
         <div className="director-brand-band flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 max-w-3xl">
             <p className="flowline-eyebrow font-mono text-[11px] font-semibold uppercase tracking-[0.32em] text-[var(--studio-dim)]">
-              OneFlow · Flowline
+              ONEFLOW · MAISON DU FILM · 星球工坊
             </p>
-            <h1 className="studio-page-title director-brand-title mt-2">一句话，一条片。</h1>
+            <h1 className="studio-page-title director-brand-title cosmos-display mt-2">一句话，一条片。</h1>
             <div aria-hidden="true" className="mt-4 h-[4px] w-32 rounded-full" style={{ background: 'var(--studio-gradient-sunset)' }} />
             <p
               className="mt-1 font-mono text-[11px] uppercase text-[var(--studio-dim)]"
               style={{ letterSpacing: '0.22em' }}
             >
-              One sentence. One film.
+              ONE SENTENCE. ONE FILM. ONE ORBIT.
             </p>
             <p className="studio-page-description mt-3">
               导演台：一条视频从想法到发布就这一条流水线：意图 → 选角 → 画面 → 声音 →
@@ -329,7 +329,7 @@ export default function DirectorDeskWorkspace({
         />
 
         <StudioPanel
-          className="approval-live border-l-[3px] border-l-[var(--studio-signal)] p-5"
+          className="approval-live cosmos-quest-main border-l-[3px] border-l-[var(--studio-signal)] p-5"
           tone="soft"
           style={{
             backgroundImage:
@@ -347,7 +347,7 @@ export default function DirectorDeskWorkspace({
             >
               <div className="min-w-0 max-w-2xl">
                 <p className="flowline-eyebrow font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--studio-dim)]">
-                  待你批准 · Approval
+                  主线任务 · MAIN QUEST · 待你批准
                 </p>
                 <h2 className="mt-1 text-lg font-semibold text-[var(--studio-text)]">
                   {approvalCard.title}

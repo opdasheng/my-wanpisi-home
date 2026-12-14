@@ -3246,3 +3246,169 @@ button:hover > .tech-icon .ti-dot {
     animation: none !important;
   }
 }
+
+/* ===== V12 星球宇宙 × 奢侈品 Cosmos Luxe =====
+   公式: 苹果交互质感 × 先锋时装色彩 × 游戏可玩性 × 奢侈品欲望感。
+   明亮星云/珍珠星尘表达宇宙, 蓝黑底与灰继续禁用。 */
+:root {
+  --cosmos-gold: #C9A227;
+  --cosmos-gold-soft: #E8CF8A;
+  --cosmos-lemon: #D9E021;
+  --cosmos-cobalt: #1D4ED8;
+  --cosmos-pearl: #FFF9F2;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-soft: cubic-bezier(0.22, 1.36, 0.36, 1);
+}
+.cosmos-display {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  letter-spacing: 0.04em;
+}
+/* 全站底: 珍珠星云 + 星尘 (覆盖 V9 网格感, 更像秀场星空幕布) */
+body {
+  background:
+    radial-gradient(52rem 30rem at 8% -12%, rgba(217,224,33,0.20), transparent 62%),
+    radial-gradient(48rem 28rem at 96% -8%, rgba(225,29,143,0.20), transparent 62%),
+    radial-gradient(44rem 26rem at 50% 118%, rgba(124,58,237,0.20), transparent 62%),
+    linear-gradient(165deg, #FFF9F2 0%, #FDF4FF 46%, #EFF6FF 100%) !important;
+}
+/* 星图容器: 珠宝盒金箔描边 + 星云 */
+.constellation {
+  border: 1px solid rgba(201,162,39,0.55) !important;
+  background:
+    radial-gradient(30rem 16rem at 10% -20%, rgba(217,224,33,0.22), transparent 65%),
+    radial-gradient(28rem 15rem at 90% -15%, rgba(225,29,143,0.20), transparent 65%),
+    radial-gradient(24rem 14rem at 55% 125%, rgba(29,78,216,0.16), transparent 65%),
+    linear-gradient(160deg, rgba(255,249,242,0.96), rgba(253,244,255,0.88)) !important;
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,0.6),
+    0 34px 80px rgba(124,58,237,0.22), 0 10px 30px rgba(201,162,39,0.22) !important;
+}
+.cosmos-comet {
+  position: absolute; top: 12%; left: -12%; width: 130px; height: 2px; border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #E8CF8A, #fff);
+  transform: rotate(-14deg); opacity: 0; pointer-events: none;
+  animation: cosmos-comet 9s ease-in-out infinite;
+}
+@keyframes cosmos-comet {
+  0%, 72% { opacity: 0; translate: 0 0; }
+  78% { opacity: 0.95; }
+  92%, 100% { opacity: 0; translate: 68vw 9vh; }
+}
+/* HUD: 能量 / 星级 / 成就 */
+.cosmos-hud {
+  position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem;
+  align-items: flex-end; justify-content: space-between; padding: 1.1rem 1.25rem 0.25rem;
+}
+.cosmos-eyebrow { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 800; letter-spacing: 0.42em; color: var(--cosmos-gold); }
+.cosmos-hud-title { font-family: "Songti SC","Noto Serif SC",Georgia,serif; font-size: 1.45rem; font-weight: 800; letter-spacing: 0.06em; color: var(--studio-text); }
+.cosmos-hud-right { display: flex; flex-direction: column; gap: 0.45rem; align-items: flex-end; }
+.cosmos-energy { display: flex; align-items: center; gap: 0.55rem; }
+.cosmos-energy-label { font-size: 11px; font-weight: 800; letter-spacing: 0.18em; color: var(--studio-muted); }
+.cosmos-energy-track { width: 118px; height: 9px; border-radius: 999px; overflow: hidden;
+  background: rgba(124,58,237,0.14); box-shadow: inset 0 1px 3px rgba(76,29,149,0.25); }
+.cosmos-energy-fill { display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #7C3AED, #E11D8F, #F97316, #EAB308);
+  background-size: 200% 100%; animation: cosmos-silk 4s ease-in-out infinite alternate;
+  transition: width 0.9s var(--spring-soft); }
+@keyframes cosmos-silk { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.cosmos-energy-num { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 800; color: var(--studio-text); }
+.cosmos-stars { letter-spacing: 2px; font-size: 14px; }
+.cosmos-star { color: rgba(201,162,39,0.28); }
+.cosmos-star-on { color: #EAB308; text-shadow: 0 0 8px rgba(234,179,8,0.75); }
+.cosmos-achievements { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
+.cosmos-badge { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; padding: 0.22rem 0.55rem;
+  border-radius: 999px; border: 1px dashed rgba(201,162,39,0.5); color: var(--studio-dim);
+  background: rgba(255,255,255,0.55); }
+.cosmos-badge-on { border-style: solid; color: #854D0E;
+  background: linear-gradient(120deg, #FEF3C7, #FDE68A);
+  box-shadow: 0 4px 14px rgba(201,162,39,0.35), inset 0 1px 0 #fff; }
+/* 星球本体 */
+.planet-orb {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; color: #fff; flex: none;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,0.95), rgba(255,255,255,0.12) 34%, transparent 55%),
+    radial-gradient(circle at 50% 50%, var(--planet-a) 0%, var(--planet-b) 58%, var(--planet-c) 100%);
+  box-shadow:
+    inset -12px -14px 26px rgba(30,10,60,0.42),
+    inset 6px 8px 18px rgba(255,255,255,0.5),
+    0 18px 38px color-mix(in srgb, var(--planet-b) 52%, transparent),
+    0 0 0 1px rgba(255,255,255,0.65);
+  transition: transform 0.55s var(--spring), box-shadow 0.35s ease, filter 0.35s ease;
+  animation: planet-float 5.2s ease-in-out infinite;
+}
+@keyframes planet-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.planet-bands { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; pointer-events: none;
+  background: repeating-linear-gradient(168deg, transparent 0 9px, rgba(255,255,255,0.16) 9px 12px, transparent 12px 21px);
+  mix-blend-mode: overlay; }
+.planet-ring { position: absolute; left: 50%; top: 50%; width: 168%; height: 46%;
+  transform: translate(-50%,-50%) rotate(var(--planet-tilt));
+  border-radius: 999px; border: 2.5px solid var(--planet-ring);
+  border-top-color: color-mix(in srgb, var(--planet-ring) 35%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--planet-ring) 65%, transparent);
+  pointer-events: none; }
+.planet-moon { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--planet-a) 60%, var(--planet-b));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--planet-b) 70%, transparent);
+  animation: planet-moon-bob 3.4s ease-in-out infinite; pointer-events: none; }
+@keyframes planet-moon-bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+.planet-icon { position: relative; z-index: 1; display: inline-flex; filter: drop-shadow(0 2px 6px rgba(30,10,60,0.45)); }
+.planet-orb-dim { filter: saturate(0.72) brightness(1.06); }
+.planet-orb-lit { box-shadow:
+    inset -12px -14px 26px rgba(30,10,60,0.35), inset 6px 8px 18px rgba(255,255,255,0.55),
+    0 0 0 2px rgba(232,207,138,0.95), 0 0 34px rgba(234,179,8,0.65),
+    0 20px 42px color-mix(in srgb, var(--planet-b) 55%, transparent); }
+.constellation-node:hover .planet-orb, .constellation-node:focus-visible .planet-orb { transform: scale(1.14) rotate(-3deg); }
+.constellation-node:active .planet-orb { transform: scale(0.9); transition-duration: 0.12s; }
+.constellation-node-selected .planet-orb { transform: scale(1.2);
+  box-shadow: inset -12px -14px 26px rgba(30,10,60,0.4), inset 6px 8px 18px rgba(255,255,255,0.55),
+    0 0 0 3px #fff, 0 0 0 5px var(--cosmos-gold-soft),
+    0 24px 50px color-mix(in srgb, var(--planet-b) 60%, transparent); }
+.constellation-node-ring { display: none; }
+/* 任务卡: 珠宝盒 */
+.cosmos-quest, .cosmos-quest-main {
+  border: 1px solid rgba(201,162,39,0.55) !important;
+  background:
+    linear-gradient(155deg, rgba(255,249,242,0.97), rgba(253,244,255,0.9)) !important;
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,0.7),
+    0 26px 56px rgba(124,58,237,0.20), 0 8px 22px rgba(201,162,39,0.20) !important;
+}
+/* 主按钮: 金属徽章 + 丝绸流动 */
+.studio-button-primary {
+  background-image: linear-gradient(100deg, #7C3AED, #E11D8F 38%, #F97316 72%, #EAB308) !important;
+  background-size: 220% 100% !important;
+  animation: cosmos-silk 5s ease-in-out infinite alternate;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -2px 6px rgba(90,40,0,0.28),
+    0 14px 34px rgba(225,29,143,0.38), 0 0 0 1px rgba(232,207,138,0.8) !important;
+  transition: transform 0.45s var(--spring), filter 0.25s ease !important;
+}
+.studio-button-primary:active { transform: scale(0.94); transition-duration: 0.1s !important; }
+/* 导航: 金箔细边 + 弹簧 */
+.nav-item { transition: transform 0.45s var(--spring), background 0.3s ease, box-shadow 0.3s ease !important; }
+.nav-item:active { transform: scale(0.96); }
+.nav-brand-card { border: 1px solid rgba(201,162,39,0.55) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 16px 36px rgba(124,58,237,0.20), 0 4px 16px rgba(201,162,39,0.25) !important; }
+/* 落地开始创作: 星球徽章 (位置/尺寸不回退, 只加星球与环) */
+.planet-badge-btn { overflow: visible !important; gap: 0.6rem;
+  box-shadow: 0 16px 44px rgba(225,29,143,0.55), 0 0 0 1px rgba(232,207,138,0.9) inset,
+    0 0 34px rgba(234,179,8,0.4) !important;
+  transition: transform 0.5s var(--spring), filter 0.25s ease !important; }
+.planet-badge-btn:active { transform: scale(0.93); }
+.planet-badge-orb { width: 26px; height: 26px; border-radius: 999px; flex: none; position: relative;
+  background: radial-gradient(circle at 32% 26%, #fff, #FBCFE8 32%, #E11D8F 62%, #831843);
+  box-shadow: inset -5px -6px 10px rgba(60,5,40,0.45), 0 0 16px rgba(225,29,143,0.8);
+  animation: planet-float 3.6s ease-in-out infinite; }
+.planet-badge-ring { position: absolute; left: 50%; top: 50%; width: 112%; height: 58%;
+  transform: translate(-50%,-50%) rotate(-9deg); border-radius: 999px; pointer-events: none;
+  border: 1.5px solid rgba(232,207,138,0.85); border-top-color: rgba(232,207,138,0.25); }
+@media (max-width: 640px) {
+  .planet-orb { scale: 0.82; }
+  .cosmos-hud { padding: 0.9rem 0.9rem 0; }
+  .cosmos-hud-right { align-items: flex-start; }
+  .cosmos-achievements { justify-content: flex-start; }
+  .cosmos-energy-track { width: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planet-orb, .planet-moon, .planet-badge-orb, .cosmos-comet,
+  .cosmos-energy-fill, .studio-button-primary { animation: none !important; }
+  .planet-orb, .nav-item, .studio-button-primary, .planet-badge-btn { transition: none !important; }
+}
