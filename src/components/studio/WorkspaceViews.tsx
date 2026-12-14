@@ -12,6 +12,7 @@ import {
   FileText,
   Film,
   Gauge,
+  Heart,
   ListOrdered,
   Image as ImageIcon,
   LayoutDashboard,
@@ -64,6 +65,7 @@ export type WorkspaceView =
   | 'tutorials'
   | 'digitalHuman'
   | 'voiceStudio'
+  | 'weddingPhoto'
   | 'bgmLibrary'
   | 'directorDesk'
   | 'finalCut'
@@ -321,6 +323,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-cyan',
         badgeLabel: 'Digital Human',
       };
+    case 'weddingPhoto':
+      return {
+        eyebrow: 'AI Wedding Photo',
+        title: 'AI 婚纱照',
+        description: '双人照换 10 种婚纱风格，组合提示词与发布包',
+        icon: Heart,
+        chipClassName: 'studio-accent-chip-amber',
+        badgeLabel: 'Wedding',
+      };
     case 'voiceStudio':
       return {
         eyebrow: 'Voice Studio',
@@ -409,7 +420,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => void;
+  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -447,7 +458,7 @@ export function StudioSidebar({
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
 
-  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials' =
+  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'cliQueue' | 'tutorials' =
     view === 'directorDesk'
       ? 'directorDesk'
       : view === 'imageCreation'
@@ -462,19 +473,21 @@ export function StudioSidebar({
           ? 'digitalHuman'
           : view === 'voiceStudio'
             ? 'voiceStudio'
-            : view === 'bgmLibrary'
-              ? 'bgmLibrary'
-              : view === 'finalCut'
-                ? 'finalCut'
-                : view === 'publishDesk'
-                  ? 'publishDesk'
-                  : view === 'cliQueue'
-                    ? 'cliQueue'
+            : view === 'weddingPhoto'
+              ? 'weddingPhoto'
+              : view === 'bgmLibrary'
+                ? 'bgmLibrary'
+                : view === 'finalCut'
+                  ? 'finalCut'
+                  : view === 'publishDesk'
+                    ? 'publishDesk'
+                    : view === 'cliQueue'
+                      ? 'cliQueue'
           : view === 'tutorials'
             ? 'tutorials'
             : 'home';
   const primaryNavItems: Array<{
-    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials';
+    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'cliQueue' | 'tutorials';
     group: '创作' | '角色与声音' | '素材与系统';
     label: string;
     description: string;
@@ -520,6 +533,14 @@ export function StudioSidebar({
         description: 'GPT Image 2 生图与参考图',
         countLabel: 'OpenAI',
         icon: ImageIcon,
+      },
+      {
+        view: 'weddingPhoto',
+        group: '创作',
+        label: 'AI婚纱照',
+        description: '双人照换风格 · 提示词与发布包',
+        countLabel: '10 系列',
+        icon: Heart,
       },
       {
         view: 'portraitLibrary',

@@ -57,6 +57,7 @@ export function isProjectDetailView(view: WorkspaceView) {
     && view !== 'characterLock'
     && view !== 'digitalHuman'
     && view !== 'voiceStudio'
+    && view !== 'weddingPhoto'
     && view !== 'bgmLibrary'
     && view !== 'directorDesk'
     && view !== 'finalCut'

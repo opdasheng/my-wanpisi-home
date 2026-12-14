@@ -65,6 +65,7 @@ const TutorialsWorkspace = lazyWithRetry(() => import('./features/tutorials/comp
 const CharacterLockWorkspace = lazyWithRetry(() => import('./features/characterLock/components/CharacterLockWorkspace.tsx'));
 const DigitalHumanWorkspace = lazyWithRetry(() => import('./features/digitalHuman/components/DigitalHumanWorkspace.tsx'));
 const VoiceStudioWorkspace = lazyWithRetry(() => import('./features/voiceStudio/components/VoiceStudioWorkspace.tsx'));
+const WeddingPhotoWorkspace = lazyWithRetry(() => import('./features/weddingPhoto/components/WeddingPhotoWorkspace.tsx'));
 const DirectorDeskWorkspace = lazyWithRetry(() => import('./features/directorDesk/components/DirectorDeskWorkspace.tsx'));
 const BgmLibraryWorkspace = lazyWithRetry(() => import('./features/bgmLibrary/components/BgmLibraryWorkspace.tsx'));
 const FinalCutWorkspace = lazyWithRetry(() => import('./features/finalCut/components/FinalCutWorkspace.tsx'));
@@ -986,7 +987,7 @@ export default function App() {
     }
   };
 
-  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'cliQueue' | 'tutorials') => {
+  const handleNavigatePrimaryView = (targetView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'cliQueue' | 'tutorials') => {
     setSelectedGroupId(null);
 
     if (targetView === 'home') {
@@ -1369,6 +1370,18 @@ export default function App() {
           )}
         >
           <VoiceStudioWorkspace onBack={() => setView('directorDesk')} />
+        </Suspense>
+      )
+    : view === 'weddingPhoto'
+      ? (
+        <Suspense
+          fallback={(
+            <div className="flex h-full items-center justify-center text-sm text-[var(--studio-muted)]">
+              AI 婚纱照加载中…
+            </div>
+          )}
+        >
+          <WeddingPhotoWorkspace onBack={() => setView('directorDesk')} />
         </Suspense>
       )
     : view === 'bgmLibrary'
