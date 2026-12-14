@@ -31,6 +31,7 @@ import {
   Table2,
   TimerReset,
   Video,
+  Waves,
   X,
   Users,
   type LucideIcon,
@@ -65,6 +66,7 @@ export type WorkspaceView =
   | 'tutorials'
   | 'digitalHuman'
   | 'voiceStudio'
+  | 'soundLab'
   | 'weddingPhoto'
   | 'bgmLibrary'
   | 'directorDesk'
@@ -341,6 +343,15 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Voice',
       };
+    case 'soundLab':
+      return {
+        eyebrow: 'Sound Lab',
+        title: '声音拆解',
+        description: '把声音拆成正弦小音，再一片一片叠回去',
+        icon: Waves,
+        chipClassName: 'studio-accent-chip-cyan',
+        badgeLabel: 'Sound',
+      };
     case 'bgmLibrary':
       return {
         eyebrow: 'BGM Library',
@@ -420,7 +431,7 @@ type StudioSidebarProps = {
   themeMode: WorkspaceThemeMode;
   queueCount: number;
   isMockModeEnabled?: boolean;
-  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'cliQueue' | 'tutorials') => void;
+  onNavigate: (view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'cliQueue' | 'tutorials') => void;
   onThemeModeChange: (mode: WorkspaceThemeMode) => void;
   onOpenApiConfig: () => void;
 };
@@ -458,7 +469,7 @@ export function StudioSidebar({
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
 
-  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'cliQueue' | 'tutorials' =
+  const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'cliQueue' | 'tutorials' =
     view === 'directorDesk'
       ? 'directorDesk'
       : view === 'imageCreation'
@@ -473,6 +484,8 @@ export function StudioSidebar({
           ? 'digitalHuman'
           : view === 'voiceStudio'
             ? 'voiceStudio'
+            : view === 'soundLab'
+              ? 'soundLab'
             : view === 'weddingPhoto'
               ? 'weddingPhoto'
               : view === 'bgmLibrary'
@@ -487,7 +500,7 @@ export function StudioSidebar({
             ? 'tutorials'
             : 'home';
   const primaryNavItems: Array<{
-    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'cliQueue' | 'tutorials';
+    view: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'cliQueue' | 'tutorials';
     group: '创作' | '角色与声音' | '素材与系统';
     label: string;
     description: string;
@@ -573,6 +586,14 @@ export function StudioSidebar({
         description: '拆句 · 字幕 · 任务包',
         countLabel: 'VoiceStudio',
         icon: AudioLines,
+      },
+      {
+        view: 'soundLab',
+        group: '角色与声音',
+        label: '声音拆解',
+        description: '一个 beep 拼出整段声音',
+        countLabel: '傅里叶',
+        icon: Waves,
       },
       {
         view: 'bgmLibrary',
