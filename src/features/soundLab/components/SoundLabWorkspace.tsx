@@ -9,7 +9,7 @@ import {
   Play,
   Upload,
   Waves,
-} from 'lucide-react';
+} from '../../../components/studio/techIconShim.tsx';
 
 import { StudioMetricCard, StudioPage, StudioPageHeader, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import {

@@ -1,6 +1,6 @@
 // Ported from NiegeIP infinite-canvas.
 import { useState } from 'react'
-import { AudioLines, FileText, Hand, MousePointer2, Image, LayoutGrid, Map, Minus, PanelLeft, Plus, RotateCcw, Video, Waypoints, X } from 'lucide-react'
+import { AudioLines, FileText, Hand, MousePointer2, Image, LayoutGrid, Map, Minus, PanelLeft, Plus, RotateCcw, Video, Waypoints, X } from '../../../components/studio/techIconShim.tsx'
 import type { CanvasNode, CanvasViewport } from '../types.ts'
 import { DEFAULT_CANVAS_VIEWPORT } from '../types.ts'
 import { fitCanvasViewport } from '../utils/canvas.utils.ts'

@@ -1,6 +1,6 @@
 import { getSeedanceApiModelKeyForModelSourceId } from '../../seedance/modelVersions.ts';
 import { useRef, useState } from 'react';
-import { AudioLines, FileText, Image as ImageIcon, LoaderCircle, Maximize2, Minimize2, Plus, Settings2, Sparkles, Video, X } from 'lucide-react';
+import { AudioLines, FileText, Image as ImageIcon, LoaderCircle, Maximize2, Minimize2, Plus, Settings2, Sparkles, Video, X } from '../../../components/studio/techIconShim.tsx';
 import type { ApiSettings, ModelSourceId, VisualAspectRatio } from '../../../types.ts';
 import type { CanvasNode, CanvasVideoGenerationConfig } from '../types.ts';
 import { getDefaultModelSource, getFlowOverrideOptions } from '../../../services/apiConfig.ts';

@@ -3179,3 +3179,70 @@ input[type="range"] { accent-color: #E11D8F; }
   .constellation-detail, .studio-panel { transition: none; }
   .pointer-aurora { display: none; }
 }
+
+/* ===== V11 专属科技图标：描边自绘 + 电路节点脉冲 + 轨道环 + 辉光呼吸 =====
+   回应「符号不够科技」：图标不再是通用符号，悬停/点按时描边自己画出来，
+   节点圆点点亮脉冲，星图图标带旋转轨道环，当前项辉光呼吸。 */
+.tech-icon { overflow: visible; flex-shrink: 0; }
+.tech-icon .ti-path { stroke-dasharray: 100; stroke-dashoffset: 0; }
+.tech-icon .ti-dot {
+  fill: currentColor; stroke: none;
+  transform-box: fill-box; transform-origin: center;
+}
+.tech-icon .ti-orbit {
+  transform-box: fill-box; transform-origin: center;
+  animation: ti-orbit-spin 14s linear infinite;
+}
+.tech-icon .ti-frame { transition: opacity 0.25s ease; }
+@keyframes ti-orbit-spin { to { transform: rotate(360deg); } }
+@keyframes ti-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ti-dot-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.9); opacity: 0.55; }
+}
+@keyframes ti-breathe {
+  0%, 100% { filter: drop-shadow(0 0 1px currentColor); }
+  50% { filter: drop-shadow(0 0 6px currentColor); }
+}
+/* 悬停/点按/聚焦：描边自绘 + 节点点亮（导航、星图、卡片、按钮通用） */
+.nav-item:hover .tech-icon .ti-path,
+.nav-item:active .tech-icon .ti-path,
+.nav-item:focus-visible .tech-icon .ti-path,
+.constellation-node:hover .tech-icon .ti-path,
+.constellation-node:active .tech-icon .ti-path,
+.constellation-node:focus-visible .tech-icon .ti-path,
+button:hover > .tech-icon .ti-path,
+button:active > .tech-icon .ti-path,
+.group:hover .tech-icon .ti-path {
+  animation: ti-draw 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-item:hover .tech-icon .ti-dot,
+.constellation-node:hover .tech-icon .ti-dot,
+.group:hover .tech-icon .ti-dot,
+button:hover > .tech-icon .ti-dot {
+  animation: ti-dot-pulse 0.9s ease-in-out infinite;
+}
+/* 当前项：辉光呼吸 + 节点常亮脉冲 */
+.tech-icon-active { animation: ti-breathe 2.6s ease-in-out infinite; }
+.tech-icon-active .ti-dot { animation: ti-dot-pulse 1.8s ease-in-out infinite; }
+.nav-item:hover .tech-icon .ti-frame,
+.constellation-node:hover .tech-icon .ti-frame { opacity: 1; }
+/* 星图节点图标放大一档，轨道环在小屏不溢出 */
+.constellation-node-core .tech-icon { width: 30px; height: 30px; }
+@media (max-width: 640px) {
+  .constellation-node-core .tech-icon { width: 26px; height: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tech-icon .ti-orbit, .tech-icon-active, .tech-icon-active .ti-dot,
+  .nav-item:hover .tech-icon .ti-path, .nav-item:active .tech-icon .ti-path,
+  .constellation-node:hover .tech-icon .ti-path, .constellation-node:active .tech-icon .ti-path,
+  button:hover > .tech-icon .ti-path, button:active > .tech-icon .ti-path,
+  .group:hover .tech-icon .ti-path,
+  .nav-item:hover .tech-icon .ti-dot, .constellation-node:hover .tech-icon .ti-dot,
+  .group:hover .tech-icon .ti-dot, button:hover > .tech-icon .ti-dot {
+    animation: none !important;
+  }
+}

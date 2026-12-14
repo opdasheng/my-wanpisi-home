@@ -1,4 +1,4 @@
-import { ExternalLink, RefreshCw } from 'lucide-react';
+import { ExternalLink, RefreshCw } from '../../../components/studio/techIconShim.tsx';
 
 import type { SeedanceHealth } from '../types/fastTypes.ts';
 

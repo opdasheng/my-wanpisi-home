@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Video } from 'lucide-react';
+import { Video } from '../../../components/studio/techIconShim.tsx';
 import { motion } from 'motion/react';
 
 import type { Project } from '../../../types.ts';

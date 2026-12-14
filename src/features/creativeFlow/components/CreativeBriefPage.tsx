@@ -1,6 +1,6 @@
 import type { ChangeEvent, Dispatch, ReactNode, SetStateAction } from 'react';
 
-import { Eye, FileText, Film, Image as ImageIcon, Package, Plus, Trash2, Upload, Users } from 'lucide-react';
+import { Eye, FileText, Film, Image as ImageIcon, Package, Plus, Trash2, Upload, Users } from '../../../components/studio/techIconShim.tsx';
 import { motion } from 'motion/react';
 
 import { StudioSelect } from '../../../components/studio/StudioPrimitives.tsx';

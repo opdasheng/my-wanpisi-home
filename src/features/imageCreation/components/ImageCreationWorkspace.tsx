@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
-import { AlertTriangle, CheckCircle2, Clock3, DollarSign, Image as ImageIcon, RefreshCw, Sparkles, Upload, Users, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock3, DollarSign, Image as ImageIcon, RefreshCw, Sparkles, Upload, Users, X } from '../../../components/studio/techIconShim.tsx';
 
 import { StudioModal, StudioPage, StudioPanel, StudioSelect, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import type { ProjectGroupImageAsset } from '../../../services/projectGroups.ts';

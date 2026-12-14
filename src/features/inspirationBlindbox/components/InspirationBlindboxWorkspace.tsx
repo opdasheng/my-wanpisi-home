@@ -17,7 +17,7 @@ Sparkles,
 Star,
 Trash2,
 X,
-} from 'lucide-react';
+} from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPanel, cx} from '../../../components/studio/StudioPrimitives.tsx';
 import { DIGITAL_HUMAN_STORAGE_KEY} from '../../directorDesk/utils/pipelinePlan.ts';

@@ -5,7 +5,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX } from '../../../components/studio/techIconShim.tsx';
 
 import { FlowlineLockup } from '../../../components/studio/FlowlineBrand.tsx';
 import {

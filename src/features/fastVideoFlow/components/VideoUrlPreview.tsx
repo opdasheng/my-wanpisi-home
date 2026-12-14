@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Play, Pause, Volume2, VolumeX, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, AlertCircle, CheckCircle2 } from '../../../components/studio/techIconShim.tsx';
 
 /** Validation constraints from Seedance API spec */
 export const VIDEO_REFERENCE_CONSTRAINTS = {

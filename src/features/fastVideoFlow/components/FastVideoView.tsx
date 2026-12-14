@@ -1,7 +1,7 @@
 import { isSeedance25 } from '../../seedance/capabilities.ts';
 import { SEEDANCE_API_MODEL_KEYS, getSeedanceApiModelDefinition } from '../../seedance/modelVersions.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent as ReactClipboardEvent, type KeyboardEvent as ReactKeyboardEvent, type LucideIcon, type ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, Circle, Clock3, Image as ImageIcon, Play, Plus, RefreshCw, ScanText, Search, Video, Volume2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, Clock3, Image as ImageIcon, Play, Plus, RefreshCw, ScanText, Search, Video, Volume2, X } from '../../../components/studio/techIconShim.tsx';
 import { motion } from 'motion/react';
 
 import type { FastSceneDraft, FastVideoInput, FastVideoPromptDraft, SeedanceHealth, SeedanceTask } from '../types/fastTypes.ts';

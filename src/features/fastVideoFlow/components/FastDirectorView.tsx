@@ -16,7 +16,7 @@ import {
   UserRound,
   Video,
   X,
-} from 'lucide-react';
+} from '../../../components/studio/techIconShim.tsx';
 
 import type {
   FastDirectorCamera,

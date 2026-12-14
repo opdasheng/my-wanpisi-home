@@ -1,49 +1,11 @@
 import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from 'react';
-import {
-  Activity,
-  Archive,
-  ArrowLeft,
-  ArrowUpRight,
-  AudioLines,
-  BookOpen,
-  Boxes,
-  CircleDollarSign,
-  Clapperboard,
-  Database,
-  FileText,
-  Film,
-  Flame,
-  Gauge,
-  Gift,
-  Heart,
-  ListOrdered,
-  Image as ImageIcon,
-  LayoutDashboard,
-  Moon,
-  Music,
-  PanelsTopLeft,
-  PersonStanding,
-  PlaySquare,
-  Rocket,
-  Plus,
-  Settings2,
-  ScanFace,
-  ScanLine,
-  Scissors,
-  Sun,
-  Table2,
-  TimerReset,
-  Video,
-  Waves,
-  X,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
 
 import type { Project, ProjectType } from '../../types.ts';
 import { getProjectGroupImageAssets, type ProjectGroupSummary } from '../../services/projectGroups.ts';
 import { StudioMetricCard, StudioModal, StudioPage, StudioPageHeader, StudioPanel, StudioSelect, cx } from './StudioPrimitives.tsx';
 import { FlowlineMark } from './FlowlineBrand.tsx';
+import { TechIcon, techIcon, type TechIconComponent } from './TechIcons.tsx';
+import { NAV_TECH_ICON_BY_VIEW } from './techIconPaths.ts';
 import { motion, useReducedMotion } from 'motion/react';
 import { buildWorkspaceTelemetry, type WorkspaceTelemetryStats } from '../../features/app/utils/workspaceTelemetry.ts';
 
@@ -94,7 +56,7 @@ export type WorkspaceCreateProjectDraft = {
 type NavItem = {
   view: WorkspaceView;
   label: string;
-  icon: LucideIcon;
+  icon: TechIconComponent;
 };
 
 type SupportedWorkspaceProjectType = 'creative-video' | 'fast-video' | 'video-edit' | 'infinite-canvas';
@@ -133,7 +95,7 @@ const PROJECT_META: Record<SupportedWorkspaceProjectType, {
   label: string;
   subtitle: string;
   eyebrow: string;
-  icon: LucideIcon;
+  icon: TechIconComponent;
   chipClassName: string;
   accentTextClassName: string;
   activeNavClassName: string;
@@ -144,7 +106,7 @@ const PROJECT_META: Record<SupportedWorkspaceProjectType, {
     label: '创意视频',
     subtitle: '故事、资产、分镜与生成',
     eyebrow: 'Creative Workflow',
-    icon: Clapperboard,
+    icon: techIcon('clapper'),
     chipClassName: 'studio-accent-chip-cyan',
     accentTextClassName: 'studio-accent-text-cyan',
     activeNavClassName: 'studio-accent-chip-cyan shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
@@ -155,7 +117,7 @@ const PROJECT_META: Record<SupportedWorkspaceProjectType, {
     label: '极速视频',
     subtitle: 'Seedance 快速执行链路',
     eyebrow: 'Fast Workflow',
-    icon: PlaySquare,
+    icon: techIcon('fastPlay'),
     chipClassName: 'studio-accent-chip-sky',
     accentTextClassName: 'studio-accent-text-sky',
     activeNavClassName: 'studio-accent-chip-sky shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
@@ -166,7 +128,7 @@ const PROJECT_META: Record<SupportedWorkspaceProjectType, {
     label: '编辑视频',
     subtitle: '局部新增、移除与替换',
     eyebrow: 'Edit Workflow',
-    icon: Scissors,
+    icon: techIcon('editCut'),
     chipClassName: 'studio-accent-chip-indigo',
     accentTextClassName: 'studio-accent-text-indigo',
     activeNavClassName: 'studio-accent-chip-indigo shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
@@ -177,7 +139,7 @@ const PROJECT_META: Record<SupportedWorkspaceProjectType, {
     label: '无限画布',
     subtitle: '自由编排文字、图片、音频与视频',
     eyebrow: 'Infinite Canvas',
-    icon: PanelsTopLeft,
+    icon: techIcon('canvasNodes'),
     chipClassName: 'studio-accent-chip-emerald',
     accentTextClassName: 'studio-accent-text-emerald',
     activeNavClassName: 'studio-accent-chip-emerald shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
@@ -188,23 +150,23 @@ const PROJECT_META: Record<SupportedWorkspaceProjectType, {
 
 const NAV_ITEMS_BY_PROJECT: Record<SupportedWorkspaceProjectType, NavItem[]> = {
   'creative-video': [
-    { view: 'input', label: '创意输入', icon: LayoutDashboard },
-    { view: 'brief', label: '创意简报与资产', icon: FileText },
-    { view: 'shots', label: '分镜列表', icon: Film },
-    { view: 'timeline', label: '时间线预览', icon: PlaySquare },
-    { view: 'videos', label: '视频生成', icon: Video },
+    { view: 'input', label: '创意输入', icon: techIcon('intent') },
+    { view: 'brief', label: '创意简报与资产', icon: techIcon('briefDoc') },
+    { view: 'shots', label: '分镜列表', icon: techIcon('storyboard') },
+    { view: 'timeline', label: '时间线预览', icon: techIcon('fastPlay') },
+    { view: 'videos', label: '视频生成', icon: techIcon('videoCam') },
   ],
   'fast-video': [
-    { view: 'fastInput', label: '极速输入', icon: LayoutDashboard },
-    { view: 'fastStoryboard', label: '分镜确认', icon: PanelsTopLeft },
-    { view: 'fastDirector', label: '3D 预演', icon: ScanLine },
-    { view: 'fastVideo', label: '视频生成', icon: Video },
+    { view: 'fastInput', label: '极速输入', icon: techIcon('intent') },
+    { view: 'fastStoryboard', label: '分镜确认', icon: techIcon('canvasNodes') },
+    { view: 'fastDirector', label: '3D 预演', icon: techIcon('scanCube') },
+    { view: 'fastVideo', label: '视频生成', icon: techIcon('videoCam') },
   ],
   'video-edit': [
-    { view: 'videoEdit', label: '编辑视频', icon: Scissors },
+    { view: 'videoEdit', label: '编辑视频', icon: techIcon('editCut') },
   ],
   'infinite-canvas': [
-    { view: 'infiniteCanvas', label: '无限画布', icon: PanelsTopLeft },
+    { view: 'infiniteCanvas', label: '无限画布', icon: techIcon('canvasNodes') },
   ],
 };
 
@@ -235,7 +197,7 @@ export type WorkspaceSurfaceMeta = {
   eyebrow: string;
   title: string;
   description: string;
-  icon: LucideIcon;
+  icon: TechIconComponent;
   chipClassName: string;
   badgeLabel: string;
 };
@@ -247,7 +209,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Workspace',
         title: '视频制作',
         description: '项目、分组与多工作流调度',
-        icon: Clapperboard,
+        icon: techIcon('clapper'),
         chipClassName: 'studio-accent-chip-sky',
         badgeLabel: 'Workspace',
       };
@@ -256,7 +218,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Library',
         title: '资产库',
         description: '统一管理图片、视频和可复用素材',
-        icon: Archive,
+        icon: techIcon('vault'),
         chipClassName: 'studio-accent-chip-cyan',
         badgeLabel: 'Assets',
       };
@@ -265,7 +227,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Image Creation',
         title: '图片制作',
         description: '使用 GPT Image 2 生成可复用图片资产',
-        icon: ImageIcon,
+        icon: techIcon('pixel'),
         chipClassName: 'studio-accent-chip-emerald',
         badgeLabel: 'Images',
       };
@@ -274,7 +236,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Library',
         title: '人像素材库',
         description: '浏览平台公开、真人与虚拟人像资产',
-        icon: Users,
+        icon: techIcon('avatarMatrix'),
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Portraits',
       };
@@ -283,7 +245,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Local Queue',
         title: '任务队列',
         description: '管理本地排队与自动提交',
-        icon: ListOrdered,
+        icon: techIcon('queue'),
         chipClassName: 'studio-accent-chip-sky',
         badgeLabel: 'Queue',
       };
@@ -292,7 +254,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Collection',
         title: '项目分组',
         description: '按系列查看和整理关联项目',
-        icon: Table2,
+        icon: techIcon('matrix'),
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Groups',
       };
@@ -301,7 +263,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'System',
         title: 'API 配置',
         description: '同步模型、密钥和调用环境',
-        icon: Settings2,
+        icon: techIcon('gearApi'),
         chipClassName: 'studio-accent-chip-indigo',
         badgeLabel: 'Config',
       };
@@ -310,7 +272,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Director Desk',
         title: '导演台',
         description: '意图 → 选角 → 画面 → 声音 → 成片 → 发布，一条流水线走完',
-        icon: LayoutDashboard,
+        icon: techIcon('core'),
         chipClassName: 'studio-accent-chip-sky',
         badgeLabel: 'Pipeline',
       };
@@ -319,7 +281,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Character Lock',
         title: '角色锁定',
         description: 'FACE / BODY / HAIR 参考卡，默认 Nano Banana 3',
-        icon: ScanFace,
+        icon: techIcon('faceScan'),
         chipClassName: 'studio-accent-chip-cyan',
         badgeLabel: 'Character',
       };
@@ -328,7 +290,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Digital Human Pipeline',
         title: '数字人流水线',
         description: '拆台词、算积分、生成 Flow 与 Colab 指令包',
-        icon: PersonStanding,
+        icon: techIcon('hologram'),
         chipClassName: 'studio-accent-chip-cyan',
         badgeLabel: 'Digital Human',
       };
@@ -337,7 +299,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'AI Wedding Photo',
         title: 'AI 婚纱照',
         description: '双人照换 10 种婚纱风格，组合提示词与发布包',
-        icon: Heart,
+        icon: techIcon('rings'),
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Wedding',
       };
@@ -346,7 +308,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Voice Studio',
         title: '配音工作台',
         description: '拆句、算时长、出字幕和 voice_job 任务包',
-        icon: AudioLines,
+        icon: techIcon('spectrum'),
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Voice',
       };
@@ -355,7 +317,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Sound Lab',
         title: '声音拆解',
         description: '把声音拆成正弦小音，再一片一片叠回去',
-        icon: Waves,
+        icon: techIcon('fourier'),
         chipClassName: 'studio-accent-chip-cyan',
         badgeLabel: 'Sound',
       };
@@ -364,7 +326,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'BGM Library',
         title: 'BGM 素材库',
         description: '60 首无 Content ID 盾牌曲目，选好去 Pixabay 原页下载',
-        icon: Music,
+        icon: techIcon('waveChip'),
         chipClassName: 'studio-accent-chip-emerald',
         badgeLabel: 'BGM',
       };
@@ -373,7 +335,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Final Cut',
         title: '成片台',
         description: '浏览器本地拼剪、混音、导出 MP4，不上传服务器',
-        icon: Scissors,
+        icon: techIcon('filmChip'),
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Final Cut',
       };
@@ -382,7 +344,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Publish Desk',
         title: '发布台',
         description: '四平台标题、标签、AI 声明与制作包 ZIP',
-        icon: Rocket,
+        icon: techIcon('signal'),
         chipClassName: 'studio-accent-chip-sky',
         badgeLabel: 'Publish',
       };
@@ -391,7 +353,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Inspiration Blindbox',
         title: '灵感盲盒',
         description: '意图阶段入口：一键抽创作包、Keep/Skip 调口味、灵感信与礼物卡',
-        icon: Gift,
+        icon: techIcon('blindbox'),
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Blindbox',
       };
@@ -400,7 +362,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'UGC Remake Desk',
         title: '爆款复刻台',
         description: '选已验证场景、锁死分镜、只换钩子测 3 版',
-        icon: Flame,
+        icon: techIcon('fission'),
         chipClassName: 'studio-accent-chip-amber',
         badgeLabel: 'Remake',
       };
@@ -409,7 +371,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'Shot Previs',
         title: '长镜头预演',
         description: '画面阶段子工具：方块白模排站位运镜，导出镜头意图包',
-        icon: Boxes,
+        icon: techIcon('aperture'),
         chipClassName: 'studio-accent-chip-sky',
         badgeLabel: 'Previs',
       };
@@ -418,7 +380,7 @@ export function getWorkspaceSurfaceMeta(view: WorkspaceView, project: Project): 
         eyebrow: 'OneFlow Guide',
         title: '使用教程',
         description: '自有教程与作品展示，从快速上手到画布编排',
-        icon: BookOpen,
+        icon: techIcon('terminal'),
         chipClassName: 'studio-accent-chip-emerald',
         badgeLabel: 'Guide',
       };
@@ -547,7 +509,7 @@ export function StudioSidebar({
     label: string;
     description: string;
     countLabel: string;
-    icon: LucideIcon;
+    icon: TechIconComponent;
     hue?: [string, string];
   }> = [
       {
@@ -556,7 +518,7 @@ export function StudioSidebar({
         label: '导演台',
         description: '流水线总览 · 下一步 · 预设开工',
         countLabel: '总览',
-        icon: LayoutDashboard,
+        icon: techIcon('core'),
         hue: ['#E85D04', '#D97706'],
       },
       {
@@ -565,7 +527,7 @@ export function StudioSidebar({
         label: '灵感盲盒',
         description: '意图入口 · 一键抽创作包 · 调口味',
         countLabel: '开局',
-        icon: Gift,
+        icon: techIcon('blindbox'),
         hue: ['#F59E0B', '#E11D63'],
       },
       {
@@ -574,7 +536,7 @@ export function StudioSidebar({
         label: '爆款复刻台',
         description: '选场景 · 锁分镜 · 换钩子测3版',
         countLabel: '带货',
-        icon: Flame,
+        icon: techIcon('fission'),
         hue: ['#FF5A2E', '#E11D63'],
       },
       {
@@ -583,7 +545,7 @@ export function StudioSidebar({
         label: '长镜头预演',
         description: '白模排站位 · 镜头意图包',
         countLabel: '画面',
-        icon: Boxes,
+        icon: techIcon('aperture'),
         hue: ['#0EA5E9', '#7C3AED'],
       },
       {
@@ -592,7 +554,7 @@ export function StudioSidebar({
         label: '项目',
         description: '项目、分组与制作流程',
         countLabel: `${projectCount} 个项目`,
-        icon: Clapperboard,
+        icon: techIcon(NAV_TECH_ICON_BY_VIEW.home),
         hue: ['#6D28D9', '#9333EA'],
       },
       {
@@ -601,7 +563,7 @@ export function StudioSidebar({
         label: '成片台',
         description: '本地拼剪 · 混音 · 导出 MP4',
         countLabel: '本地',
-        icon: Scissors,
+        icon: techIcon(NAV_TECH_ICON_BY_VIEW.finalCut),
         hue: ['#DC2626', '#EA580C'],
       },
       {
@@ -610,7 +572,7 @@ export function StudioSidebar({
         label: '发布台',
         description: '四平台发布包 · ZIP',
         countLabel: '分发',
-        icon: Rocket,
+        icon: techIcon('signal'),
         hue: ['#B45309', '#A16207'],
       },
       {
@@ -619,7 +581,7 @@ export function StudioSidebar({
         label: '图片制作',
         description: 'GPT Image 2 生图与参考图',
         countLabel: 'OpenAI',
-        icon: ImageIcon,
+        icon: techIcon('pixel'),
         hue: ['#C026D3', '#7C3AED'],
       },
       {
@@ -628,7 +590,7 @@ export function StudioSidebar({
         label: 'AI婚纱照',
         description: '双人照换风格 · 提示词与发布包',
         countLabel: '10 系列',
-        icon: Heart,
+        icon: techIcon('rings'),
         hue: ['#E11D63', '#D97706'],
       },
       {
@@ -637,7 +599,7 @@ export function StudioSidebar({
         label: '人像素材库',
         description: '平台公开、真人与虚拟人像',
         countLabel: '真人+虚拟',
-        icon: Users,
+        icon: techIcon('avatarMatrix'),
         hue: ['#0284C7', '#0891B2'],
       },
       {
@@ -646,7 +608,7 @@ export function StudioSidebar({
         label: '角色锁定',
         description: 'FACE/BODY/HAIR 锁定卡 · Nano 优先',
         countLabel: '选角',
-        icon: ScanFace,
+        icon: techIcon('faceScan'),
         hue: ['#6D28D9', '#2563EB'],
       },
       {
@@ -655,7 +617,7 @@ export function StudioSidebar({
         label: '数字人',
         description: '拆台词 · 算积分 · 指令包',
         countLabel: '流水线',
-        icon: PersonStanding,
+        icon: techIcon('hologram'),
         hue: ['#E63E21', '#DB2777'],
       },
       {
@@ -664,7 +626,7 @@ export function StudioSidebar({
         label: '配音',
         description: '拆句 · 字幕 · 任务包',
         countLabel: 'VoiceStudio',
-        icon: AudioLines,
+        icon: techIcon('spectrum'),
         hue: ['#B45309', '#A16207'],
       },
       {
@@ -673,7 +635,7 @@ export function StudioSidebar({
         label: '声音拆解',
         description: '一个 beep 拼出整段声音',
         countLabel: '傅里叶',
-        icon: Waves,
+        icon: techIcon('fourier'),
         hue: ['#0891B2', '#6D28D9'],
       },
       {
@@ -682,7 +644,7 @@ export function StudioSidebar({
         label: 'BGM 素材库',
         description: '无盾牌曲目 · 帮我选 · 授权留证',
         countLabel: '60 首',
-        icon: Music,
+        icon: techIcon('waveChip'),
         hue: ['#7C3AED', '#0891B2'],
       },
       {
@@ -691,7 +653,7 @@ export function StudioSidebar({
         label: '我的素材',
         description: '所有项目中的图片与视频',
         countLabel: `${mediaCount} 项资产`,
-        icon: Archive,
+        icon: techIcon('vault'),
         hue: ['#059669', '#0284C7'],
       },
       {
@@ -700,7 +662,7 @@ export function StudioSidebar({
         label: '任务队列',
         description: '本地排队与自动提交',
         countLabel: `${queueCount} 个任务`,
-        icon: ListOrdered,
+        icon: techIcon('queue'),
         hue: ['#2563EB', '#6D28D9'],
       },
       {
@@ -709,7 +671,7 @@ export function StudioSidebar({
         label: '教程',
         description: '自有教程与作品展示',
         countLabel: '本站',
-        icon: BookOpen,
+        icon: techIcon('terminal'),
         hue: ['#0D9488', '#65A30D'],
       },
     ];
@@ -781,7 +743,7 @@ export function StudioSidebar({
                     <motion.span layoutId="nav-dock-glow" aria-hidden="true" className="nav-dock-glow" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
                   ) : null}
                   <span className="nav-chip" aria-hidden="true">
-                    <Icon className="relative z-[1] h-5 w-5" strokeWidth={2.2} />
+                    <Icon className="relative z-[1] h-6 w-6" strokeWidth={1.7} frame active={isActive} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-3">
@@ -814,7 +776,7 @@ export function StudioSidebar({
               className={cx('theme-toggle-button', themeMode === 'light' && 'active')}
               type="button"
             >
-              <Sun className="h-3.5 w-3.5" />
+              <TechIcon name="sunTech" className="h-3.5 w-3.5" />
               Light
             </button>
             <button
@@ -822,7 +784,7 @@ export function StudioSidebar({
               className={cx('theme-toggle-button', themeMode === 'dark' && 'active')}
               type="button"
             >
-              <Moon className="h-3.5 w-3.5" />
+              <TechIcon name="moonTech" className="h-3.5 w-3.5" />
               Dark
             </button>
           </div>
@@ -836,7 +798,7 @@ export function StudioSidebar({
                 </span>
               ) : null}
             </span>
-            <Settings2 className="h-4 w-4 text-[var(--studio-dim)]" />
+            <TechIcon name="gearApi" className="h-4 w-4 text-[var(--studio-dim)]" />
           </button>
 
           <button
@@ -849,7 +811,7 @@ export function StudioSidebar({
               <img src="./assets/frameprice_logo.svg" alt="" className="h-4 w-4 rounded-[4px]" />
               帧算 · 模型比价
             </span>
-            <ArrowUpRight className="h-4 w-4 text-[var(--studio-dim)]" />
+            <TechIcon name="arrowNE" className="h-4 w-4 text-[var(--studio-dim)]" />
           </button>
 
           <details>
@@ -859,7 +821,7 @@ export function StudioSidebar({
                 <button key={tool.name} type="button" onClick={() => void openExternalUrl(tool.url)}
                   className="studio-button studio-button-secondary w-full justify-between" title={`打开 ${tool.name} 官网`}>
                   <span>{tool.purpose} · {tool.name}</span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0" />
+                  <TechIcon name="arrowNE" className="h-4 w-4 shrink-0" />
                 </button>
               ))}
             </div>
@@ -932,7 +894,7 @@ export function ProjectDetailHeader({
       <StudioPanel className="p-3" tone="soft">
         <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap">
           <button type="button" onClick={onGoHome} className="studio-button studio-button-secondary shrink-0 px-3 py-1.5 text-xs">
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <TechIcon name="arrowWest" className="h-3.5 w-3.5" />
             返回
           </button>
 
@@ -996,7 +958,7 @@ export function ProjectDetailHeader({
     <StudioPanel className="space-y-4 p-4" tone="soft">
       <div className="flex flex-wrap items-center gap-3 xl:flex-nowrap">
         <button type="button" onClick={onGoHome} className="studio-button studio-button-secondary shrink-0 px-4 py-3">
-          <ArrowLeft className="h-4 w-4" />
+          <TechIcon name="arrowWest" className="h-4 w-4" />
           返回首页
         </button>
 
@@ -1188,7 +1150,7 @@ function HomeTelemetryMetric({
 }: {
   label: string;
   value: string;
-  icon: LucideIcon;
+  icon: TechIconComponent;
   tone: HomeTelemetryTone;
 }) {
   const toneClassNames = HOME_TELEMETRY_TONE_CLASS_NAMES[tone];
@@ -1221,44 +1183,44 @@ function HomeTelemetryDashboard({ stats }: { stats: WorkspaceTelemetryStats }) {
         <HomeTelemetryMetric
           label="项目 / 分组"
           value={`${stats.projectCount} / ${stats.groupCount}`}
-          icon={Database}
+          icon={techIcon('database')}
           tone="sky"
         />
         <HomeTelemetryMetric
           label="Token 用量"
           value={formatTelemetryTokenCount(visibleTokens)}
-          icon={Activity}
+          icon={techIcon('pulse')}
           tone="violet"
         />
         <HomeTelemetryMetric
           label="消耗金额"
           value={formatTelemetryCny(visibleCost)}
-          icon={CircleDollarSign}
+          icon={techIcon('coins')}
           tone="emerald"
         />
         <HomeTelemetryMetric
           label="生成时间"
           value={formatTelemetryDuration(stats.totalGenerationMs)}
-          icon={TimerReset}
+          icon={techIcon('timer')}
           tone="amber"
         />
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[var(--studio-border)] px-3 pt-3 text-[11px] text-[var(--studio-muted)]">
         <span className="inline-flex items-center gap-1.5">
-          <Video className="h-3.5 w-3.5 text-[var(--studio-muted)]" />
+          <TechIcon name="videoCam" className="h-3.5 w-3.5 text-[var(--studio-muted)]" />
           视频产物 {stats.generatedVideoCount}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <ImageIcon className="h-3.5 w-3.5 text-emerald-300" />
+          <TechIcon name="pixel" className="h-3.5 w-3.5 text-emerald-300" />
           图片资产 {stats.generatedImageCount}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Activity className="h-3.5 w-3.5 text-[var(--studio-muted)]" />
+          <TechIcon name="pulse" className="h-3.5 w-3.5 text-[var(--studio-muted)]" />
           进行中 {stats.activeFastTaskCount}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Gauge className="h-3.5 w-3.5 text-violet-300" />
+          <TechIcon name="gauge" className="h-3.5 w-3.5 text-violet-300" />
           完成率 {Math.round(completionPercent)}%
         </span>
       </div>
@@ -1315,7 +1277,7 @@ export function HomeWorkspace({
                 onClick={() => setHomeViewMode('projects')}
                 className={cx('studio-segmented-button', homeViewMode === 'projects' && 'active')}
               >
-                <Table2 className="h-3.5 w-3.5" />
+                <TechIcon name="matrix" className="h-3.5 w-3.5" />
                 项目视图
               </button>
               <button
@@ -1323,7 +1285,7 @@ export function HomeWorkspace({
                 onClick={() => setHomeViewMode('groups')}
                 className={cx('studio-segmented-button', homeViewMode === 'groups' && 'active')}
               >
-                <PanelsTopLeft className="h-3.5 w-3.5" />
+                <TechIcon name="canvasNodes" className="h-3.5 w-3.5" />
                 分组视图
               </button>
             </div>
@@ -1371,7 +1333,7 @@ export function HomeWorkspace({
                       'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/8 text-white',
                       hasCornerBadge && 'mt-10',
                     )}>
-                      <Plus className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />
+                      <TechIcon name="plusNode" className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />
                     </div>
                   </div>
                 </button>
@@ -1399,7 +1361,7 @@ export function HomeWorkspace({
                   </p>
                 </div>
                 <div className="mt-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/8 text-white">
-                  <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <TechIcon name="arrowNE" className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
               </div>
             </button>
@@ -1436,7 +1398,7 @@ export function HomeWorkspace({
                   )}
                   aria-label="关闭"
                 >
-                  <X className="h-4 w-4" />
+                  <TechIcon name="closeX" className="h-4 w-4" />
                 </button>
               </div>
 
@@ -1482,7 +1444,7 @@ export function HomeWorkspace({
                       <div className="flex items-start justify-between gap-3.5">
                         <div className="flex items-center gap-3.5">
                           <div className={cx('flex h-11 w-11 items-center justify-center rounded-2xl border', optionIconClass)}>
-                            <PanelsTopLeft className="h-4 w-4" />
+                            <TechIcon name="canvasNodes" className="h-4 w-4" />
                           </div>
                           <div>
                             <div className="text-sm font-semibold text-[var(--studio-text)]">加入已有分组</div>
@@ -1517,7 +1479,7 @@ export function HomeWorkspace({
                       <div className="flex items-start justify-between gap-3.5">
                         <div className="flex items-center gap-3.5">
                           <div className={cx('flex h-11 w-11 items-center justify-center rounded-2xl border', optionIconClass)}>
-                            <Plus className="h-4 w-4" />
+                            <TechIcon name="plusNode" className="h-4 w-4" />
                           </div>
                           <div>
                             <div className="text-sm font-semibold text-[var(--studio-text)]">新建分组</div>
@@ -1581,7 +1543,7 @@ export function HomeWorkspace({
       {projects.length === 0 ? (
         <StudioPanel className="mt-6 px-8 py-16 text-center" tone="soft">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/8 text-white">
-            <Film className="h-6 w-6" />
+            <TechIcon name="storyboard" className="h-6 w-6" />
           </div>
           <h3 className="mt-5 text-xl font-semibold text-[var(--studio-text)]">还没有项目</h3>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[var(--studio-muted)]">
@@ -1649,7 +1611,7 @@ export function HomeWorkspace({
                 )}
 
                 <div className="inline-flex items-center gap-2 text-sm text-[var(--studio-text)]">
-                  <PanelsTopLeft className="h-4 w-4 text-[var(--studio-muted)]" />
+                  <TechIcon name="canvasNodes" className="h-4 w-4 text-[var(--studio-muted)]" />
                   进入分组详情
                 </div>
               </StudioPanel>

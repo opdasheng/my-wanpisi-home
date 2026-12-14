@@ -1,7 +1,7 @@
 // Ported from NiegeIP production studio; Tapdance adapters only.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronDown, RectangleHorizontal, X } from 'lucide-react'
+import { ChevronDown, RectangleHorizontal, X } from '../../../../components/studio/techIconShim.tsx'
 import type { CreationGenerationControlsProps } from './CreationGenerationControls.tsx'
 import type { CreationDropdownOption } from './CreationDropdown.tsx'
 

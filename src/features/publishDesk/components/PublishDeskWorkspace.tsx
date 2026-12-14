@@ -13,7 +13,7 @@ import {
   Rocket,
   ShieldCheck,
   Type,
-} from 'lucide-react';
+} from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import {

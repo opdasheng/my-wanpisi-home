@@ -1,4 +1,4 @@
-import { Upload, X } from 'lucide-react';
+import { Upload, X } from '../studio/techIconShim.tsx';
 import { AnimatePresence, motion } from 'motion/react';
 
 type ImagePreviewModalProps = {

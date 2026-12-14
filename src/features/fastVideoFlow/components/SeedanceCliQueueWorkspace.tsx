@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { CheckCircle2, Clock3, Loader2, Trash2, XCircle, AlertTriangle, Hourglass } from 'lucide-react';
+import { CheckCircle2, Clock3, Loader2, Trash2, XCircle, AlertTriangle, Hourglass } from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import type { SeedanceCliQueueItem, SeedanceCliQueueItemStatus } from '../types/queueTypes.ts';

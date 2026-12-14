@@ -1,5 +1,5 @@
 // Ported from NiegeIP infinite-canvas.
-import { Keyboard, Undo2, Redo2 } from 'lucide-react'
+import { Keyboard, Undo2, Redo2 } from '../../../components/studio/techIconShim.tsx'
 import { editorShortcuts, isMacKeyboard } from '../editor/shortcuts.ts'
 export function CanvasShortcutPanel({
   canUndo,

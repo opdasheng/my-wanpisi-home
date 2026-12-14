@@ -1,6 +1,6 @@
 import { useState, type Dispatch, type MutableRefObject, type ReactNode, type SetStateAction } from 'react';
 
-import { Download, Image as ImageIcon, Play, RefreshCw, Video, X } from 'lucide-react';
+import { Download, Image as ImageIcon, Play, RefreshCw, Video, X } from '../../../components/studio/techIconShim.tsx';
 import { motion } from 'motion/react';
 
 import { StudioSelect } from '../../../components/studio/StudioPrimitives.tsx';

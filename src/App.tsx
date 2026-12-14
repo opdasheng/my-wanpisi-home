@@ -4,7 +4,7 @@ import packageMetadata from '../package.json';
 import { Brief, Asset, Shot, Project, ProjectType, ModelSourceId, PromptLanguage, AspectRatio, type MockApiScenario } from './types';
 import type { SeedanceDraft, SeedanceOverlayTemplateId } from './features/seedance/types.ts';
 import { generateBriefWithModel } from './services/modelService';
-import { Key } from 'lucide-react';
+import { TechIcon } from './components/studio/TechIcons.tsx';
 import { motion, useReducedMotion } from 'motion/react';
 import { defaultApiSettings, DEFAULT_MODEL_ROLE_META, formatConfiguredModelDisplay, formatModelPricing, getDefaultModelSource, getModelBillingRule, getModelPricingLabel, getModelRoleFromSourceId, getPricedModelEntries, getProviderDisplayLabel, getProviderModelCatalog, getProviderPromptLanguageCatalog, getUsdToCnyExchangeRate, resolveModelSource, type ModelProviderId, type ModelRole } from './services/apiConfig';
 import {
@@ -905,7 +905,7 @@ export default function App() {
         <div className={`theme-${themeMode} app-shell flex h-screen text-zinc-100 font-sans items-center justify-center p-4`}>
           <div className="bg-zinc-900 p-8 rounded-xl border border-zinc-800 max-w-md text-center w-full">
             <div className="w-16 h-16 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Key className="w-8 h-8 text-indigo-500" />
+              <TechIcon name="keyCircuit" className="w-8 h-8 text-indigo-500" />
             </div>
             <h2 className="text-2xl font-bold text-white mb-4">需要 API Key</h2>
             <p className="text-zinc-400 mb-8 leading-relaxed">
@@ -917,14 +917,14 @@ export default function App() {
                 onClick={handleSelectKey}
                 className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-lg font-medium transition-colors w-full flex items-center justify-center gap-2"
               >
-                <Key className="w-4 h-4" />
+                <TechIcon name="keyCircuit" className="w-4 h-4" />
                 选择 AI Studio Key
               </button>
               <button
                 onClick={() => setView('apiConfig')}
                 className="bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 rounded-lg font-medium transition-colors w-full flex items-center justify-center gap-2"
               >
-                <Key className="w-4 h-4" />
+                <TechIcon name="keyCircuit" className="w-4 h-4" />
                 打开 API 配置
               </button>
             </div>

@@ -1,4 +1,4 @@
-import { Clapperboard, Film, Image as ImageIcon, PanelsTopLeft, PlaySquare, Scissors, Trash2, Users, Video } from 'lucide-react';
+import { Clapperboard, Film, Image as ImageIcon, PanelsTopLeft, PlaySquare, Scissors, Trash2, Users, Video } from '../../../components/studio/techIconShim.tsx';
 
 import { collectProjectPreviewImages } from '../../../services/projectGroups.ts';
 import type { Project } from '../../../types.ts';

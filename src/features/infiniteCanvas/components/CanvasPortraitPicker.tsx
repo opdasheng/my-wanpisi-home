@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, Users } from 'lucide-react';
+import { Search, Users } from '../../../components/studio/techIconShim.tsx';
 import { StudioSelect } from '../../../components/studio/StudioPrimitives.tsx';
 import {
   EMPTY_PUBLIC_PORTRAIT_FILTERS,

@@ -12,7 +12,7 @@ PersonStanding,
 RotateCcw,
 ShieldAlert,
 Sparkles,
-} from 'lucide-react';
+} from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPanel, cx} from '../../../components/studio/StudioPrimitives.tsx';
 import {

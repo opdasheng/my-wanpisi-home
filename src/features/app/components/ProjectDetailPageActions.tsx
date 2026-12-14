@@ -1,4 +1,4 @@
-import { Play, Sparkles, X } from 'lucide-react';
+import { Play, Sparkles, X } from '../../../components/studio/techIconShim.tsx';
 
 import type { Project } from '../../../types.ts';
 import type { WorkspaceView } from '../../../components/studio/WorkspaceViews.tsx';

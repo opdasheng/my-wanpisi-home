@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   Trash2,
   Video,
-} from 'lucide-react';
+} from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import {

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, BookOpen, Clock3, Lightbulb, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, BookOpen, Clock3, Lightbulb, Pause, Play, Volume2, VolumeX } from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Check, ExternalLink, FileDown, Music, Search, ShieldCheck, Sparkles, Star } from 'lucide-react';
+import { ArrowLeft, Check, ExternalLink, FileDown, Music, Search, ShieldCheck, Sparkles, Star } from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import { BGM_CATALOG, BGM_CATEGORIES, type BgmCategory } from '../data/bgmCatalog.ts';

@@ -1,6 +1,6 @@
 import type { ChangeEvent, Dispatch, ReactNode, SetStateAction } from 'react';
 
-import { ArrowDown, ArrowUp, Eye, FileText, GripVertical, Image as ImageIcon, Languages, Plus, RefreshCw, Trash2, Upload, Video, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, FileText, GripVertical, Image as ImageIcon, Languages, Plus, RefreshCw, Trash2, Upload, Video, X } from '../../../components/studio/techIconShim.tsx';
 import { motion } from 'motion/react';
 
 import type { Project, Shot } from '../../../types.ts';

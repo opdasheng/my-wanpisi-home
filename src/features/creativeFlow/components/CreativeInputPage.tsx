@@ -1,4 +1,4 @@
-import { FileText } from 'lucide-react';
+import { FileText } from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPageHeader, StudioPanel } from '../../../components/studio/StudioPrimitives.tsx';
 import type { AspectRatio } from '../../../types.ts';

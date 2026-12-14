@@ -1,6 +1,6 @@
 // Ported from NiegeIP; generation capabilities use Tapdance configuration.
 import { useEffect, useRef } from 'react'
-import { AudioLines, FileText, FolderOpen, Image, Sparkles, Upload, Video } from 'lucide-react'
+import { AudioLines, FileText, FolderOpen, Image, Sparkles, Upload, Video } from '../../../components/studio/techIconShim.tsx'
 import type { CanvasNodeType } from '../types.ts'
 
 interface Props {

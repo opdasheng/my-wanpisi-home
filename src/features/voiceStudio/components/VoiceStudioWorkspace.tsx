@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   Sparkles,
   Upload,
-} from 'lucide-react';
+} from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import VoiceWaveform, { type VoiceWaveformHandle } from './VoiceWaveform.tsx';

@@ -2,7 +2,7 @@
 import './creation.css';
 import { Fragment, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ClipboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Film, Image, Music2 } from 'lucide-react'
+import { Film, Image, Music2 } from '../../../../components/studio/techIconShim.tsx'
 import { CREATION_PROMPT_MAX_CHARACTERS } from './materials.ts'
 import type { CreationMaterial } from './materials.ts'
 import { findPendingMentionMatch, getMentionedMaterialIds, orderMentionMaterials, materialMentionLabel, materialMentionToken } from './promptMention.utils.ts'

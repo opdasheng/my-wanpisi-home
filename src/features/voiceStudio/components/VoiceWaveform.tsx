@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play } from '../../../components/studio/techIconShim.tsx';
 import type WaveSurfer from 'wavesurfer.js';
 import type RegionsPlugin from 'wavesurfer.js/dist/plugins/regions.js';
 import type { Region } from 'wavesurfer.js/dist/plugins/regions.js';

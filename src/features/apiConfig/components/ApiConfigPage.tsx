@@ -1,6 +1,6 @@
 import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 
-import { AlertTriangle, Clapperboard, Database, Loader2, MessageSquareText, Plus, Power, RefreshCw, Server, Settings2, Trash2, Upload, Video } from 'lucide-react';
+import { AlertTriangle, Clapperboard, Database, Loader2, MessageSquareText, Plus, Power, RefreshCw, Server, Settings2, Trash2, Upload, Video } from '../../../components/studio/techIconShim.tsx';
 import { motion } from 'motion/react';
 
 import { StudioModal, StudioSelect } from '../../../components/studio/StudioPrimitives.tsx';

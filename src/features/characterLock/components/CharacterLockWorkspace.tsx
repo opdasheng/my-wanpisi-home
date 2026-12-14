@@ -11,7 +11,7 @@ import {
   PersonStanding,
   ScanFace,
   ShieldAlert,
-} from 'lucide-react';
+} from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import {

@@ -1,4 +1,4 @@
-import { Image as ImageIcon, RefreshCw, Upload, Video } from 'lucide-react';
+import { Image as ImageIcon, RefreshCw, Upload, Video } from '../../../components/studio/techIconShim.tsx';
 
 import { StudioMetricCard, StudioPage, StudioPageHeader, StudioPanel } from '../../../components/studio/StudioPrimitives.tsx';
 import type { AssetLibraryConfig } from '../../../services/assetLibrary.ts';

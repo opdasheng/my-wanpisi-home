@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, BookOpenText, Check, ExternalLink, Eye, FolderOpen, FolderPlus, Pencil, Plus, RefreshCw, Sparkles, Trash2, Upload, Users, X } from 'lucide-react';
+import { ArrowLeft, BookOpenText, Check, ExternalLink, Eye, FolderOpen, FolderPlus, Pencil, Plus, RefreshCw, Sparkles, Trash2, Upload, Users, X } from '../../../components/studio/techIconShim.tsx';
 import {
   cx,
   StudioModal,

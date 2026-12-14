@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { AudioLines, Copy, Download, FileText, FolderOpen, Image, LoaderCircle, Maximize2, Plus, Trash2, Upload, Video, WandSparkles } from 'lucide-react';
+import { AudioLines, Copy, Download, FileText, FolderOpen, Image, LoaderCircle, Maximize2, Plus, Trash2, Upload, Video, WandSparkles } from '../../../components/studio/techIconShim.tsx';
 import type { CanvasNode, CanvasNodeType } from '../types.ts';
 
 const icons = { text: FileText, image: Image, video: Video, audio: AudioLines };

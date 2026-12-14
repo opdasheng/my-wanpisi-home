@@ -7,26 +7,10 @@ import {
   useReducedMotion,
   useTransform,
 } from 'motion/react';
-import {
-  ArrowRight,
-  AudioLines,
-  Check,
-  Clapperboard,
-  Coins,
-  Film,
-  Gauge,
-  GitBranch,
-  Lightbulb,
-  ListOrdered,
-  OctagonAlert,
-  PersonStanding,
-  Rocket,
-  Scissors,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
 
 import { FlowlineMark } from '../../../components/studio/FlowlineBrand.tsx';
+import { TechIcon, techIcon, type TechIconComponent } from '../../../components/studio/TechIcons.tsx';
+import { STAGE_TECH_ICON_BY_ID } from '../../../components/studio/techIconPaths.ts';
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import {
   CHARACTER_LOCK_STORAGE_KEY,
@@ -124,49 +108,49 @@ const STAGE_META: Array<{
   label: string;
   description: string;
   target: PipelineTargetView;
-  icon: LucideIcon;
+  icon: TechIconComponent;
 }> = [
   {
     id: 'intent',
     label: '意图',
     description: '先说清这条视频要干嘛，台词就是意图的封装。去项目里开极速视频或创意项目。',
     target: 'home',
-    icon: Lightbulb,
+    icon: techIcon(STAGE_TECH_ICON_BY_ID.intent),
   },
   {
     id: 'casting',
     label: '选角',
     description: '谁出镜先定下来，再把这张脸锁死成能复用的资产。参考照从人像素材库挑，或用本人定妆照。',
     target: 'characterLock',
-    icon: Users,
+    icon: techIcon(STAGE_TECH_ICON_BY_ID.casting),
   },
   {
     id: 'visual',
     label: '画面',
     description: '数字人拆段算积分出画面。想自由编排镜头，去项目页从「无限画布」卡进入。',
     target: 'digitalHuman',
-    icon: PersonStanding,
+    icon: techIcon(STAGE_TECH_ICON_BY_ID.visual),
   },
   {
     id: 'voice',
     label: '声音',
     description: '同一份台词送到配音，拆句、字幕、任务包一次出，声音和画面对得上。',
     target: 'voiceStudio',
-    icon: AudioLines,
+    icon: techIcon(STAGE_TECH_ICON_BY_ID.voice),
   },
   {
     id: 'edit',
     label: '成片',
     description: '片段进成片台本地拼剪：排序、掐头去尾、混配音，浏览器里直接导出 MP4。',
     target: 'finalCut',
-    icon: Scissors,
+    icon: techIcon(STAGE_TECH_ICON_BY_ID.edit),
   },
   {
     id: 'publish',
     label: '发布',
     description: '发布台生成四平台标题、标签与 AI 声明，复制去发布。分发是流水线的最后一公里。',
     target: 'publishDesk',
-    icon: Rocket,
+    icon: techIcon(STAGE_TECH_ICON_BY_ID.publish),
   },
 ];
 
@@ -372,7 +356,7 @@ export default function DirectorDeskWorkspace({
                   {approvalCard.why}
                 </p>
                 <p className="mt-2 flex items-center gap-1.5 text-xs font-medium tabular-nums text-[var(--studio-text)]">
-                  <Coins className="h-3.5 w-3.5 shrink-0 text-[var(--studio-signal)]" />
+                  <TechIcon name="coins" className="h-3.5 w-3.5 shrink-0 text-[var(--studio-signal)]" />
                   预计消耗：{approvalCard.costLabel}
                 </p>
               </div>
@@ -382,14 +366,14 @@ export default function DirectorDeskWorkspace({
                 className="studio-button studio-button-primary min-h-[44px] shrink-0"
               >
                 {approvalCard.actionLabel}
-                <ArrowRight className="h-4 w-4" />
+                <TechIcon name="arrowEast" className="h-4 w-4" />
               </button>
             </motion.div>
           </AnimatePresence>
           <div className="mt-4 border-t border-[var(--studio-border)] pt-4">
             <div className="flex flex-wrap items-center gap-3">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--studio-text)]">
-                <Gauge className="h-3.5 w-3.5 text-[var(--studio-dim)]" />
+                <TechIcon name="gauge" className="h-3.5 w-3.5 text-[var(--studio-dim)]" />
                 自动程度
               </span>
               <div
@@ -489,12 +473,12 @@ export default function DirectorDeskWorkspace({
                           : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)] group-hover:text-[var(--studio-text)]',
                     )}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-6 w-6" frame active={trailStage.isCurrent} />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--studio-text)]">
                     {stage.label}
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--studio-dim)] transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:text-[var(--studio-text)]" />
+                  <TechIcon name="arrowEast" className="h-4 w-4 shrink-0 text-[var(--studio-dim)] transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:text-[var(--studio-text)]" />
                 </span>
                 <span className="mt-2 block text-xs leading-5 text-[var(--studio-muted)]">
                   {stage.description}
@@ -507,7 +491,7 @@ export default function DirectorDeskWorkspace({
                 </motion.span>
                 {trailStage.blocker ? (
                   <span className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-[var(--studio-signal)]">
-                    <OctagonAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <TechIcon name="alertScan" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     {trailStage.blocker}
                   </span>
                 ) : null}
@@ -518,7 +502,7 @@ export default function DirectorDeskWorkspace({
 
         <StudioPanel className="p-5">
           <div className="flex items-center gap-2">
-            <Film className="h-4 w-4 text-[var(--studio-dim)]" />
+            <TechIcon name="storyboard" className="h-4 w-4 text-[var(--studio-dim)]" />
             <h2 className="text-base font-semibold text-[var(--studio-text)]">当前流水线进度</h2>
           </div>
           {hasAnyScript ? (
@@ -557,7 +541,7 @@ export default function DirectorDeskWorkspace({
 
         <StudioPanel className="p-5">
           <div className="flex items-center gap-2">
-            <GitBranch className="h-4 w-4 text-[var(--studio-dim)]" />
+            <TechIcon name="branch" className="h-4 w-4 text-[var(--studio-dim)]" />
             <h2 className="text-base font-semibold text-[var(--studio-text)]">工具交接链</h2>
           </div>
           <p className="mt-2 text-sm leading-6 text-[var(--studio-muted)]">
@@ -580,7 +564,7 @@ export default function DirectorDeskWorkspace({
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-[var(--studio-text)]">
                   <span>{handoff.fromLabel}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--studio-signal)]" />
+                  <TechIcon name="arrowEast" className="h-4 w-4 shrink-0 text-[var(--studio-signal)]" />
                   <span>{handoff.toLabel}</span>
                   <span
                     className={cx(
@@ -609,7 +593,7 @@ export default function DirectorDeskWorkspace({
         <div ref={templatesRef} className="scroll-mt-6">
           <StudioPanel className="p-5">
             <div className="flex items-center gap-2">
-              <Clapperboard className="h-4 w-4 text-[var(--studio-dim)]" />
+              <TechIcon name="clapper" className="h-4 w-4 text-[var(--studio-dim)]" />
               <h2 className="text-base font-semibold text-[var(--studio-text)]">预设流水线</h2>
             </div>
             <p className="mt-2 text-sm leading-6 text-[var(--studio-muted)]">
@@ -653,13 +637,13 @@ export default function DirectorDeskWorkspace({
                     >
                       {isApplying ? (
                         <>
-                          <Check className="h-3.5 w-3.5" />
+                          <TechIcon name="checkHex" className="h-3.5 w-3.5" />
                           已填好，正在打开…
                         </>
                       ) : (
                         <>
                           用这条开工
-                          <ArrowRight className="h-3.5 w-3.5" />
+                          <TechIcon name="arrowEast" className="h-3.5 w-3.5" />
                         </>
                       )}
                     </button>
@@ -668,7 +652,7 @@ export default function DirectorDeskWorkspace({
               })}
             </div>
             <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-[var(--studio-dim)]">
-              <ListOrdered className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <TechIcon name="queue" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               模型会商品化，护城河是这条流水线本身：意图封装好、角色资产留得住、声音和画面对得齐、
               发布有队列。每个工具只做一段，串起来才是产品。
             </p>

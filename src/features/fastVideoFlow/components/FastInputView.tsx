@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type ClipboardEvent, type ReactNode } from 'react';
-import { AlertTriangle, Check, CheckCircle2, GripVertical, HelpCircle, History, Image as ImageIcon, Pin, Search, Settings2, Sparkles, Upload, Users, Video, Volume2, X } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, GripVertical, HelpCircle, History, Image as ImageIcon, Pin, Search, Settings2, Sparkles, Upload, Users, Video, Volume2, X } from '../../../components/studio/techIconShim.tsx';
 
 import type { FastReferenceAudio, FastReferenceImage, FastVideoInput } from '../types/fastTypes.ts';
 import { ClickPopover } from '../../../components/studio/ClickPopover.tsx';

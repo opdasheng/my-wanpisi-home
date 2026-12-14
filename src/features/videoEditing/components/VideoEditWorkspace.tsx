@@ -16,7 +16,7 @@ import {
   Upload,
   WandSparkles,
   X,
-} from 'lucide-react';
+} from '../../../components/studio/techIconShim.tsx';
 
 import { StudioModal, StudioPage, StudioPanel, StudioSelect, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import { isAssetLibraryUrl } from '../../../services/assetLibrary.ts';

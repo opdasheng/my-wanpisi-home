@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, Check, OctagonAlert, type LucideIcon } from 'lucide-react';
+import { TechIcon, type TechIconComponent } from '../../../components/studio/TechIcons.tsx';
 
 import { cx } from '../../../components/studio/StudioPrimitives.tsx';
 import {
@@ -22,7 +22,7 @@ export type ConstellationStage = {
   label: string;
   description: string;
   target: PipelineTargetView;
-  icon: LucideIcon;
+  icon: TechIconComponent;
   status: PipelineStageStatus;
   trailStatus: TrailStageStatus;
   detail: string;
@@ -213,7 +213,7 @@ export function PipelineConstellation({ stages, onNavigate }: Props) {
             >
               <span aria-hidden="true" className="constellation-node-ring" />
               <span aria-hidden="true" className="constellation-node-core">
-                {item.status === 'done' ? <Check className="h-5 w-5" strokeWidth={2.6} /> : <Icon className="h-5 w-5" strokeWidth={2.2} />}
+                {item.status === 'done' ? <TechIcon name="checkHex" className="h-7 w-7" strokeWidth={1.9} orbit active /> : <Icon className="h-7 w-7" strokeWidth={1.7} orbit frame active={isSelected || isCurrent} />}
               </span>
               <span className="constellation-node-label">
                 {item.label}
@@ -248,7 +248,7 @@ export function PipelineConstellation({ stages, onNavigate }: Props) {
             <p className="mt-2 text-xs font-semibold leading-5 text-[var(--studio-text)]">{stage.detail}</p>
             {stage.blocker ? (
               <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-[#B91C1C]">
-                <OctagonAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <TechIcon name="alertScan" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 {stage.blocker}
               </p>
             ) : null}
@@ -260,7 +260,7 @@ export function PipelineConstellation({ stages, onNavigate }: Props) {
             style={{ background: `linear-gradient(120deg, ${hueA}, ${hueB})` }}
           >
             去{stage.label}
-            <ArrowRight className="h-4 w-4" />
+            <TechIcon name="arrowEast" className="h-4 w-4" />
           </button>
         </motion.div>
       </AnimatePresence>

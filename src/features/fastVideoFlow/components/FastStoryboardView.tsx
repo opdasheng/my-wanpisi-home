@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, Circle, Image as ImageIcon, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, Image as ImageIcon, Plus, RefreshCw, Trash2, Upload, X } from '../../../components/studio/techIconShim.tsx';
 
 import type { FastPlanCharacter, FastSceneDraft, FastVideoInput, FastVideoPromptDraft } from '../types/fastTypes.ts';
 import { ClickPopover } from '../../../components/studio/ClickPopover.tsx';

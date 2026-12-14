@@ -1,5 +1,5 @@
 // Ported from NiegeIP production studio; Tapdance adapters only.
-import { Check, Sparkles, WandSparkles } from 'lucide-react'
+import { Check, Sparkles, WandSparkles } from '../../../../components/studio/techIconShim.tsx'
 import { CreationParameterPanel } from './CreationParameterPanel.tsx'
 import { CreationDropdown, type CreationDropdownOption } from './CreationDropdown.tsx'
 

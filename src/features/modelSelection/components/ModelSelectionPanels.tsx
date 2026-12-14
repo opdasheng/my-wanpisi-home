@@ -1,4 +1,4 @@
-import { Video } from 'lucide-react';
+import { Video } from '../../../components/studio/techIconShim.tsx';
 
 import { StudioSelect } from '../../../components/studio/StudioPrimitives.tsx';
 import { DEFAULT_MODEL_ROLE_META } from '../../../services/apiConfig.ts';

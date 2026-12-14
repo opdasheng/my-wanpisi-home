@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import {
   AlertTriangle, AudioLines, CheckCircle2, Clock3, Copy, FileImage, FileText, FolderOpen, Image as ImageIcon,
   ArchiveRestore, ChevronLeft, ChevronRight, Group, Ungroup, Trash2, MousePointer2, Play, Plus, RotateCcw, Search, Settings2, Upload, Video, Volume2, WandSparkles, X, ZoomIn, ZoomOut,
-} from 'lucide-react';
+} from '../../../components/studio/techIconShim.tsx';
 import './infinite-canvas.css';
 import type { ApiSettings, Asset, AspectRatio, ModelSourceId, Project, Shot, VisualAspectRatio } from '../../../types.ts';
 import { StudioSelect } from '../../../components/studio/StudioPrimitives.tsx';
