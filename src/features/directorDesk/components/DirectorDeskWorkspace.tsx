@@ -1,13 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from 'motion/react';
 import {
   ArrowRight,
   AudioLines,
   Check,
   Clapperboard,
+  Coins,
   Film,
+  Gauge,
+  GitBranch,
   Lightbulb,
   ListOrdered,
+  OctagonAlert,
   PersonStanding,
   Rocket,
   Scissors,
@@ -32,6 +43,17 @@ import {
   type PipelineTargetView,
   type VoicePlanState,
 } from '../utils/pipelinePlan.ts';
+import {
+  AUTONOMY_OPTIONS,
+  AUTONOMY_STORAGE_KEY,
+  TRAIL_STATUS_LABEL,
+  buildAgentHandoffs,
+  buildApprovalCard,
+  deriveAgentTrail,
+  parseAutonomyLevel,
+  type AutonomyLevel,
+  type TrailStageStatus,
+} from '../utils/agentTrail.ts';
 
 export type DirectorDeskTargetView = PipelineTargetView | 'directorDesk';
 
@@ -58,6 +80,30 @@ function loadPlans(): { digital: DigitalHumanPlanState; voice: VoicePlanState } 
     digital: readPlan(DIGITAL_HUMAN_STORAGE_KEY, parseDigitalHumanPlan, parseDigitalHumanPlan(null)),
     voice: readPlan(VOICE_STUDIO_STORAGE_KEY, parseVoicePlan, parseVoicePlan(null)),
   };
+}
+
+/** 关键数字滚动：状态变化时数字滚到新值；减少动效时直接显示。 */
+function AnimatedNumber({ value, suffix = '' }: { value: number; suffix?: string }) {
+  const prefersReducedMotion = useReducedMotion();
+  const motionValue = useMotionValue(prefersReducedMotion ? value : 0);
+  const rounded = useTransform(motionValue, (latest) => `${Math.round(latest)}${suffix}`);
+  const [display, setDisplay] = useState(`${prefersReducedMotion ? value : 0}${suffix}`);
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      motionValue.set(value);
+      setDisplay(`${value}${suffix}`);
+      return;
+    }
+    const controls = animate(motionValue, value, { duration: 0.6, ease: 'easeOut' });
+    const unsubscribe = rounded.on('change', (latest) => setDisplay(latest));
+    return () => {
+      controls.stop();
+      unsubscribe();
+    };
+  }, [value, suffix, prefersReducedMotion, motionValue, rounded]);
+
+  return <span className="tabular-nums">{display}</span>;
 }
 
 const STAGE_META: Array<{
@@ -261,6 +307,13 @@ export default function DirectorDeskWorkspace({
   onNavigate,
 }: DirectorDeskWorkspaceProps) {
   const [plans, setPlans] = useState(loadPlans);
+  const [autonomy, setAutonomy] = useState<AutonomyLevel>(() => {
+    try {
+      return parseAutonomyLevel(window.localStorage.getItem(AUTONOMY_STORAGE_KEY));
+    } catch {
+      return 'manual';
+    }
+  });
   const [applyingTemplateId, setApplyingTemplateId] = useState<string | null>(null);
   const templatesRef = useRef<HTMLDivElement | null>(null);
   const applyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -280,7 +333,25 @@ export default function DirectorDeskWorkspace({
     [plans, projectCount, queueCount],
   );
   const nextStep = useMemo(() => recommendNextStep(summary), [summary]);
+  const trail = useMemo(
+    () => deriveAgentTrail({ summary, projectCount, queueCount }),
+    [summary, projectCount, queueCount],
+  );
+  const approvalCard = useMemo(() => buildApprovalCard(summary, nextStep), [summary, nextStep]);
+  const handoffs = useMemo(
+    () => buildAgentHandoffs({ summary, ...plans, projectCount, queueCount }),
+    [summary, plans, projectCount, queueCount],
+  );
   const hasAnyScript = summary.hasDigitalScript || summary.hasVoiceScript;
+
+  const handleAutonomyChange = (level: AutonomyLevel) => {
+    setAutonomy(level);
+    try {
+      window.localStorage.setItem(AUTONOMY_STORAGE_KEY, level);
+    } catch {
+      // localStorage 不可用时只保留内存状态。
+    }
+  };
 
   const handleNextStep = () => {
     if (nextStep.targetView === 'directorDesk') {
@@ -314,16 +385,25 @@ export default function DirectorDeskWorkspace({
     }, 450);
   };
 
-  const progressStats: Array<{ label: string; value: string; hint: string }> = hasAnyScript
+  const progressStats: Array<{
+    label: string;
+    value: number;
+    suffix: string;
+    prefix?: string;
+    hint: string;
+  }> = hasAnyScript
     ? [
         {
           label: '数字人段数',
-          value: `${summary.digitalSegmentCount} 段`,
+          value: summary.digitalSegmentCount,
+          suffix: ' 段',
           hint: `${summary.routeLabel} · 约 ${summary.digitalDurationSeconds} 秒`,
         },
         {
           label: 'Flow 积分估算',
-          value: `约 ${summary.flowCredits}`,
+          value: summary.flowCredits,
+          prefix: '约 ',
+          suffix: '',
           hint: summary.creditsEnough
             ? summary.colabUnits > 0
               ? `积分够 · Colab 约 ${summary.colabUnits} 单元`
@@ -332,12 +412,14 @@ export default function DirectorDeskWorkspace({
         },
         {
           label: '配音句数',
-          value: `${summary.voiceSegmentCount} 句`,
+          value: summary.voiceSegmentCount,
+          suffix: ' 句',
           hint: `${summary.voicePresetLabel} · 约 ${summary.voiceDurationSeconds.toFixed(0)} 秒`,
         },
         {
           label: '制作清单',
-          value: `${summary.checklistDone}/${summary.checklistTotal}`,
+          value: summary.checklistDone,
+          suffix: `/${summary.checklistTotal}`,
           hint: summary.characterName ? `角色：${summary.characterName}` : '角色还没定名',
         },
       ]
@@ -373,58 +455,120 @@ export default function DirectorDeskWorkspace({
           <FlowlineProgress stageStatus={summary.stageStatus} />
         </StudioPanel>
 
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
+        <StudioPanel
+          className="border-l-[3px] border-l-[var(--studio-signal,#FFB454)] p-5"
+          tone="soft"
+          style={{
+            backgroundImage:
+              'linear-gradient(115deg, color-mix(in srgb, var(--studio-fjord, #3A617E) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-signal, #FFB454) 9%, transparent))',
+          }}
         >
-          <StudioPanel
-            className="border-l-[3px] border-l-[var(--studio-signal,#FFB454)] p-5"
-            tone="soft"
-            style={{
-              backgroundImage:
-                'linear-gradient(115deg, color-mix(in srgb, var(--studio-fjord, #3A617E) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-signal, #FFB454) 9%, transparent))',
-            }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={approvalCard.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="flex flex-wrap items-center justify-between gap-4"
+            >
               <div className="min-w-0 max-w-2xl">
                 <p className="flowline-eyebrow font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--studio-dim)]">
-                  下一步 · Next
+                  待你批准 · Approval
                 </p>
                 <h2 className="mt-1 text-lg font-semibold text-[var(--studio-text)]">
-                  {nextStep.title}
+                  {approvalCard.title}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-[var(--studio-muted)]">
-                  {nextStep.description}
+                  {approvalCard.why}
+                </p>
+                <p className="mt-2 flex items-center gap-1.5 text-xs font-medium tabular-nums text-[var(--studio-text)]">
+                  <Coins className="h-3.5 w-3.5 shrink-0 text-[var(--studio-signal,#FFB454)]" />
+                  预计消耗：{approvalCard.costLabel}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleNextStep}
-                className="studio-button studio-button-primary shrink-0"
+                className="studio-button studio-button-primary min-h-[44px] shrink-0"
               >
-                {nextStep.actionLabel}
+                {approvalCard.actionLabel}
                 <ArrowRight className="h-4 w-4" />
               </button>
+            </motion.div>
+          </AnimatePresence>
+          <div className="mt-4 border-t border-[var(--studio-border)] pt-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--studio-text)]">
+                <Gauge className="h-3.5 w-3.5 text-[var(--studio-dim)]" />
+                自动程度
+              </span>
+              <div
+                role="radiogroup"
+                aria-label="自动程度"
+                className="flex flex-wrap gap-1 rounded-full border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-1"
+              >
+                {AUTONOMY_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={autonomy === option.id}
+                    onClick={() => handleAutonomyChange(option.id)}
+                    className={cx(
+                      'relative min-h-[40px] rounded-full px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]',
+                      autonomy === option.id
+                        ? 'text-[var(--studio-signal-ink,#0F1F2E)]'
+                        : 'text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
+                    )}
+                  >
+                    {autonomy === option.id ? (
+                      <motion.span
+                        layoutId="autonomy-dial-thumb"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 420, damping: 34 }
+                        }
+                        className="absolute inset-0 rounded-full bg-[var(--studio-signal,#FFB454)]"
+                      />
+                    ) : null}
+                    <span className="relative">
+                      {option.label}
+                      {option.reserved ? ' · 预留' : ''}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </StudioPanel>
-        </motion.div>
+            <p className="mt-2 text-xs leading-5 text-[var(--studio-dim)]">
+              {AUTONOMY_OPTIONS.find((option) => option.id === autonomy)?.description}
+            </p>
+          </div>
+        </StudioPanel>
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {STAGE_META.map((stage, index) => {
             const Icon = stage.icon;
-            const status = summary.stageStatus[stage.id];
+            const trailStage = trail[index];
+            const status: TrailStageStatus = trailStage.status;
             return (
               <motion.button
                 key={stage.id}
                 type="button"
                 onClick={() => onNavigate(stage.target)}
+                layout={!prefersReducedMotion}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25, delay: index * 0.04, ease: 'easeOut' }}
                 whileHover={prefersReducedMotion ? undefined : { y: -2 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-                className="group min-w-0 rounded-[var(--studio-radius-card,16px)] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-4 text-left transition-[border-color,box-shadow] duration-200 ease-out hover:border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_42%,transparent)] hover:shadow-[var(--studio-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]"
+                className={cx(
+                  'group min-h-[44px] min-w-0 rounded-[var(--studio-radius-card,16px)] border bg-[var(--studio-surface-soft)] p-4 text-left transition-[border-color,box-shadow] duration-200 ease-out hover:border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_42%,transparent)] hover:shadow-[var(--studio-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]',
+                  trailStage.isCurrent
+                    ? 'border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_55%,transparent)]'
+                    : 'border-[var(--studio-border)]',
+                )}
               >
                 <span className="flex items-center justify-between gap-3">
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--studio-dim)]">
@@ -435,21 +579,23 @@ export default function DirectorDeskWorkspace({
                       'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
                       status === 'done'
                         ? 'border-[var(--studio-signal,#FFB454)] bg-[var(--studio-signal,#FFB454)] text-[var(--studio-signal-ink,#0F1F2E)]'
-                        : status === 'ready'
-                          ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_48%,transparent)] bg-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_16%,transparent)] text-[var(--studio-text)]'
-                          : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)]',
+                        : status === 'blocked'
+                          ? 'border-[var(--studio-signal,#FFB454)] bg-transparent text-[var(--studio-signal,#FFB454)]'
+                          : status === 'active'
+                            ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_48%,transparent)] bg-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_16%,transparent)] text-[var(--studio-text)]'
+                            : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)]',
                     )}
                   >
-                    {STATUS_LABEL[status]}
+                    {TRAIL_STATUS_LABEL[status]}{trailStage.isCurrent ? ' · 当前' : ''}
                   </span>
                 </span>
                 <span className="mt-3 flex items-center gap-2.5">
                   <span
                     className={cx(
                       'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border transition-colors',
-                      status === 'done'
+                      status === 'done' || status === 'blocked'
                         ? 'border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_45%,transparent)] bg-[color-mix(in_srgb,var(--studio-signal,#FFB454)_14%,transparent)] text-[var(--studio-text)]'
-                        : status === 'ready'
+                        : status === 'active'
                           ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_40%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord,#3A617E)_16%,transparent)] text-[var(--studio-text)]'
                           : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)] group-hover:text-[var(--studio-text)]',
                     )}
@@ -464,6 +610,18 @@ export default function DirectorDeskWorkspace({
                 <span className="mt-2 block text-xs leading-5 text-[var(--studio-muted)]">
                   {stage.description}
                 </span>
+                <motion.span
+                  layout={!prefersReducedMotion}
+                  className="mt-2 block border-t border-[var(--studio-border)] pt-2 text-xs font-medium leading-5 text-[var(--studio-text)]"
+                >
+                  {trailStage.detail}
+                </motion.span>
+                {trailStage.blocker ? (
+                  <span className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-[var(--studio-signal,#FFB454)]">
+                    <OctagonAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    {trailStage.blocker}
+                  </span>
+                ) : null}
               </motion.button>
             );
           })}
@@ -486,7 +644,8 @@ export default function DirectorDeskWorkspace({
                       {stat.label}
                     </div>
                     <div className="mt-1 truncate text-xl font-bold tabular-nums text-[var(--studio-text)]">
-                      {stat.value}
+                      {stat.prefix ?? ''}
+                      <AnimatedNumber value={stat.value} suffix={stat.suffix} />
                     </div>
                     <div className="mt-0.5 truncate text-[11px] tabular-nums text-[var(--studio-muted)]">
                       {stat.hint}
@@ -505,6 +664,57 @@ export default function DirectorDeskWorkspace({
               这里会自动显示段数、积分和配音进度。
             </p>
           )}
+        </StudioPanel>
+
+        <StudioPanel className="p-5">
+          <div className="flex items-center gap-2">
+            <GitBranch className="h-4 w-4 text-[var(--studio-dim)]" />
+            <h2 className="text-base font-semibold text-[var(--studio-text)]">工具交接链</h2>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-[var(--studio-muted)]">
+            每一步交接传了什么、还缺什么，一眼看清。数据只读你本机已保存的计划，不编造进度。
+          </p>
+          <div className="mt-4 grid gap-3 lg:grid-cols-3">
+            {handoffs.map((handoff, index) => (
+              <motion.div
+                key={handoff.id}
+                layout={!prefersReducedMotion}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: index * 0.05, ease: 'easeOut' }}
+                className={cx(
+                  'relative min-w-0 rounded-[var(--studio-radius-card,16px)] border bg-[var(--studio-surface-soft)] p-4',
+                  handoff.status === 'blocked'
+                    ? 'border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_55%,transparent)]'
+                    : 'border-[var(--studio-border)]',
+                )}
+              >
+                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--studio-text)]">
+                  <span>{handoff.fromLabel}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--studio-signal,#FFB454)]" />
+                  <span>{handoff.toLabel}</span>
+                  <span
+                    className={cx(
+                      'ml-auto shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                      handoff.status === 'done'
+                        ? 'border-[var(--studio-signal,#FFB454)] bg-[var(--studio-signal,#FFB454)] text-[var(--studio-signal-ink,#0F1F2E)]'
+                        : handoff.status === 'blocked'
+                          ? 'border-[var(--studio-signal,#FFB454)] text-[var(--studio-signal,#FFB454)]'
+                          : 'border-[var(--studio-border)] text-[var(--studio-dim)]',
+                    )}
+                  >
+                    {handoff.status === 'done' ? '已交接' : handoff.status === 'blocked' ? '卡住' : '待交接'}
+                  </span>
+                </div>
+                <p className="mt-2.5 text-xs leading-5 tabular-nums text-[var(--studio-text)]">
+                  传了：{handoff.transferred}
+                </p>
+                <p className="mt-1 text-xs leading-5 text-[var(--studio-muted)]">
+                  还缺：{handoff.missing}
+                </p>
+              </motion.div>
+            ))}
+          </div>
         </StudioPanel>
 
         <div ref={templatesRef} className="scroll-mt-6">
