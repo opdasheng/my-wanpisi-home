@@ -225,7 +225,7 @@ function FlowlineProgress({
           d={FLOWLINE_PATH}
           fill="none"
           stroke="url(#director-flowline-gradient)"
-          strokeWidth="2.5"
+          strokeWidth="3.5"
           strokeLinecap="round"
           strokeDasharray="5 7"
           className="flowline-animated-line"
@@ -310,9 +310,9 @@ function FlowlineProgress({
  *  each with a faint amber tail-light. */
 /* Three preset colour domains: fire / dusk / gold, washes stay quiet. */
 const TEMPLATE_WASHES = [
-  'linear-gradient(135deg, color-mix(in srgb, var(--studio-ember) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-gold) 10%, transparent))',
-  'linear-gradient(135deg, color-mix(in srgb, var(--studio-dusk) 16%, transparent), transparent 58%, color-mix(in srgb, var(--studio-ember) 8%, transparent))',
-  'linear-gradient(135deg, color-mix(in srgb, var(--studio-gold) 18%, transparent), transparent 58%, color-mix(in srgb, var(--studio-ember) 7%, transparent))',
+  'linear-gradient(135deg, color-mix(in srgb, var(--studio-ember) 30%, transparent), transparent 58%, color-mix(in srgb, var(--studio-gold) 18%, transparent))',
+  'linear-gradient(135deg, color-mix(in srgb, var(--studio-dusk) 30%, transparent), transparent 58%, color-mix(in srgb, var(--studio-ember) 16%, transparent))',
+  'linear-gradient(135deg, color-mix(in srgb, var(--studio-gold) 32%, transparent), transparent 58%, color-mix(in srgb, var(--studio-ember) 14%, transparent))',
 ];
 
 export default function DirectorDeskWorkspace({
@@ -442,13 +442,13 @@ export default function DirectorDeskWorkspace({
   return (
     <StudioPage className="studio-page-wide">
       <div className="space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="director-brand-band flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 max-w-3xl">
             <p className="flowline-eyebrow font-mono text-[11px] font-semibold uppercase tracking-[0.32em] text-[var(--studio-dim)]">
               OneFlow · Flowline
             </p>
-            <h1 className="studio-page-title mt-2">一句话，一条片。</h1>
-            <div aria-hidden="true" className="mt-4 h-[3px] w-24 rounded-full" style={{ background: 'var(--studio-gradient-sunset)' }} />
+            <h1 className="studio-page-title director-brand-title mt-2">一句话，一条片。</h1>
+            <div aria-hidden="true" className="mt-4 h-[4px] w-32 rounded-full" style={{ background: 'var(--studio-gradient-sunset)' }} />
             <p
               className="mt-1 font-mono text-[11px] uppercase text-[var(--studio-dim)]"
               style={{ letterSpacing: '0.22em' }}
@@ -460,10 +460,7 @@ export default function DirectorDeskWorkspace({
               成片 → 发布。工具都挂在这条线上，点任意阶段直达，不用在侧边栏里猜先干嘛。
             </p>
           </div>
-          <FlowlineMark
-            size={96}
-            className="mt-2 hidden shrink-0 text-[color-mix(in_srgb,var(--studio-mist)_70%,var(--studio-fjord))] sm:block"
-          />
+          <FlowlineMark size={128} className="director-brand-mark mt-2 hidden shrink-0 sm:block" />
         </div>
 
         <StudioPanel className="px-5 pb-4 pt-5" tone="soft">

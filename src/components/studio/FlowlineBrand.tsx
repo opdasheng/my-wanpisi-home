@@ -51,16 +51,16 @@ export function FlowlineMark({ size = 44, className, label }: FlowlineMarkProps)
       <path
         d="M3 15 C10 6, 18 6, 24 12 C30 18, 38 18, 44 12 C47.5 8.5, 50.5 9, 53.5 12"
         stroke={`url(#${gradientId})`}
-        strokeWidth="2.4"
+        strokeWidth="3.2"
         strokeLinecap="round"
       />
       {/* Three nodes on the line — intent, routing, settlement. */}
-      <circle cx="13.9" cy="7.9" r="4.6" fill="var(--studio-dusk)" opacity="0.2" />
-      <circle cx="34" cy="16.5" r="5.2" fill="var(--studio-ember)" opacity="0.2" />
-      <circle cx="44" cy="12" r="4.6" fill="var(--studio-gold)" opacity="0.22" />
-      <circle cx="13.9" cy="7.9" r="2.5" fill="var(--studio-dusk)" />
-      <circle cx="34" cy="16.5" r="2.9" fill="var(--studio-ember)" />
-      <circle cx="44" cy="12" r="2.5" fill="var(--studio-gold)" />
+      <circle cx="13.9" cy="7.9" r="5.6" fill="var(--studio-dusk)" opacity="0.38" />
+      <circle cx="34" cy="16.5" r="6.2" fill="var(--studio-ember)" opacity="0.4" />
+      <circle cx="44" cy="12" r="5.6" fill="var(--studio-gold)" opacity="0.42" />
+      <circle cx="13.9" cy="7.9" r="3" fill="var(--studio-dusk)" />
+      <circle cx="34" cy="16.5" r="3.4" fill="var(--studio-ember)" />
+      <circle cx="44" cy="12" r="3" fill="var(--studio-gold)" />
       {/* The line resolves into a play triangle, same colour as the line. */}
       <path d="M54 6.2 L62 12 L54 17.8 Z" fill="var(--studio-gold)" />
     </svg>

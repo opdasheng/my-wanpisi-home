@@ -43,9 +43,9 @@ export function StudioPage({ children, className }: StudioPageProps) {
   const reduceMotion = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.25, ease: 'easeOut' }}
+      initial={{ opacity: 0, x: reduceMotion ? 0 : 18, y: reduceMotion ? 0 : 6 }}
+      animate={{ opacity: 1, x: 0, y: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
       className={cx('studio-page', className)}
     >
       {children}

@@ -1,4 +1,4 @@
-import type { Dispatch, ReactNode, SetStateAction } from 'react';
+import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from 'react';
 import {
   Activity,
   Archive,
@@ -42,7 +42,8 @@ import {
 import type { Project, ProjectType } from '../../types.ts';
 import { getProjectGroupImageAssets, type ProjectGroupSummary } from '../../services/projectGroups.ts';
 import { StudioMetricCard, StudioModal, StudioPage, StudioPageHeader, StudioPanel, StudioSelect, cx } from './StudioPrimitives.tsx';
-import { FlowlineLockup } from './FlowlineBrand.tsx';
+import { FlowlineMark } from './FlowlineBrand.tsx';
+import { motion, useReducedMotion } from 'motion/react';
 import { buildWorkspaceTelemetry, type WorkspaceTelemetryStats } from '../../features/app/utils/workspaceTelemetry.ts';
 
 export type WorkspaceView =
@@ -489,6 +490,8 @@ export function StudioSidebar({
   const handleOpenFramePrice = async () => {
     await openExternalUrl(FRAMEPRICE_WEBSITE_URL);
   };
+  const reduceMotion = useReducedMotion();
+  let navStaggerIndex = 0;
 
   const activePrimaryView: 'directorDesk' | 'home' | 'imageCreation' | 'assetLibrary' | 'portraitLibrary' | 'characterLock' | 'digitalHuman' | 'voiceStudio' | 'bgmLibrary' | 'finalCut' | 'publishDesk' | 'weddingPhoto' | 'soundLab' | 'shotPrevis' | 'inspirationBlindbox' | 'cliQueue' | 'tutorials' =
     view === 'directorDesk'
@@ -531,6 +534,7 @@ export function StudioSidebar({
     description: string;
     countLabel: string;
     icon: LucideIcon;
+    hue: [string, string];
   }> = [
       {
         view: 'directorDesk',
@@ -539,6 +543,7 @@ export function StudioSidebar({
         description: '流水线总览 · 下一步 · 预设开工',
         countLabel: '总览',
         icon: LayoutDashboard,
+        hue: ['#E85D04', '#D97706'],
       },
       {
         view: 'inspirationBlindbox',
@@ -563,6 +568,7 @@ export function StudioSidebar({
         description: '项目、分组与制作流程',
         countLabel: `${projectCount} 个项目`,
         icon: Clapperboard,
+        hue: ['#6D28D9', '#9333EA'],
       },
       {
         view: 'finalCut',
@@ -571,6 +577,7 @@ export function StudioSidebar({
         description: '本地拼剪 · 混音 · 导出 MP4',
         countLabel: '本地',
         icon: Scissors,
+        hue: ['#DC2626', '#EA580C'],
       },
       {
         view: 'publishDesk',
@@ -579,6 +586,7 @@ export function StudioSidebar({
         description: '四平台发布包 · ZIP',
         countLabel: '分发',
         icon: Rocket,
+        hue: ['#B45309', '#A16207'],
       },
       {
         view: 'imageCreation',
@@ -587,6 +595,7 @@ export function StudioSidebar({
         description: 'GPT Image 2 生图与参考图',
         countLabel: 'OpenAI',
         icon: ImageIcon,
+        hue: ['#C026D3', '#7C3AED'],
       },
       {
         view: 'weddingPhoto',
@@ -595,6 +604,7 @@ export function StudioSidebar({
         description: '双人照换风格 · 提示词与发布包',
         countLabel: '10 系列',
         icon: Heart,
+        hue: ['#E11D63', '#D97706'],
       },
       {
         view: 'portraitLibrary',
@@ -603,6 +613,7 @@ export function StudioSidebar({
         description: '平台公开、真人与虚拟人像',
         countLabel: '真人+虚拟',
         icon: Users,
+        hue: ['#0284C7', '#0891B2'],
       },
       {
         view: 'characterLock',
@@ -611,6 +622,7 @@ export function StudioSidebar({
         description: 'FACE/BODY/HAIR 锁定卡 · Nano 优先',
         countLabel: '选角',
         icon: ScanFace,
+        hue: ['#6D28D9', '#2563EB'],
       },
       {
         view: 'digitalHuman',
@@ -619,6 +631,7 @@ export function StudioSidebar({
         description: '拆台词 · 算积分 · 指令包',
         countLabel: '流水线',
         icon: PersonStanding,
+        hue: ['#E63E21', '#DB2777'],
       },
       {
         view: 'voiceStudio',
@@ -627,6 +640,7 @@ export function StudioSidebar({
         description: '拆句 · 字幕 · 任务包',
         countLabel: 'VoiceStudio',
         icon: AudioLines,
+        hue: ['#B45309', '#A16207'],
       },
       {
         view: 'soundLab',
@@ -635,6 +649,7 @@ export function StudioSidebar({
         description: '一个 beep 拼出整段声音',
         countLabel: '傅里叶',
         icon: Waves,
+        hue: ['#0891B2', '#6D28D9'],
       },
       {
         view: 'bgmLibrary',
@@ -643,6 +658,7 @@ export function StudioSidebar({
         description: '无盾牌曲目 · 帮我选 · 授权留证',
         countLabel: '60 首',
         icon: Music,
+        hue: ['#7C3AED', '#0891B2'],
       },
       {
         view: 'assetLibrary',
@@ -651,6 +667,7 @@ export function StudioSidebar({
         description: '所有项目中的图片与视频',
         countLabel: `${mediaCount} 项资产`,
         icon: Archive,
+        hue: ['#059669', '#0284C7'],
       },
       {
         view: 'cliQueue',
@@ -659,6 +676,7 @@ export function StudioSidebar({
         description: '本地排队与自动提交',
         countLabel: `${queueCount} 个任务`,
         icon: ListOrdered,
+        hue: ['#2563EB', '#6D28D9'],
       },
       {
         view: 'tutorials',
@@ -667,24 +685,33 @@ export function StudioSidebar({
         description: '自有教程与作品展示',
         countLabel: '本站',
         icon: BookOpen,
+        hue: ['#0D9488', '#65A30D'],
       },
     ];
 
   return (
     <aside className="app-sidebar flex h-full w-[19rem] shrink-0 flex-col overflow-y-auto">
       <div className="px-4 pt-4">
-        <StudioPanel className="overflow-hidden p-4">
-          <div className="text-[var(--studio-text)]">
-            <FlowlineLockup size={52} showEnglish />
+        <div className="nav-brand-card p-5">
+          <FlowlineMark size={92} className="nav-brand-mark" label="OneFlow Flowline" />
+          <div
+            className="mt-3 text-[1.45rem] font-extrabold uppercase leading-none text-[var(--studio-text)]"
+            style={{ letterSpacing: '0.3em' }}
+          >
+            OneFlow
           </div>
-          <div className="mt-3 flex items-center gap-2 text-[11px] font-medium text-[var(--studio-muted)]">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--studio-signal,#FFB454)]"
-            />
+          <div className="mt-2 text-[15px] font-semibold text-[var(--studio-text)]">一句话，一条片。</div>
+          <div
+            className="mt-1.5 font-mono text-[9px] uppercase text-[var(--studio-muted)]"
+            style={{ letterSpacing: '0.24em' }}
+          >
+            One sentence. One film.
+          </div>
+          <div className="mt-3.5 flex items-center gap-2 text-xs font-semibold text-[var(--studio-muted)]">
+            <span aria-hidden="true" className="nav-live-dot" />
             AI导演工作台 · 意图到成片一条线
           </div>
-        </StudioPanel>
+        </div>
       </div>
 
       <div className="px-4 pt-4">
@@ -698,8 +725,9 @@ export function StudioSidebar({
           <div className="space-y-4">
             {(['创作', '角色与声音', '素材与系统'] as const).map((group) => (
               <div key={group} className="space-y-1">
-                <div className="flex items-center gap-2 px-1 pb-0.5 pt-1">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--studio-dim)]">
+                <div className="flex items-center gap-2 px-1 pb-1 pt-2">
+                  <span aria-hidden="true" className="nav-group-dot" />
+                  <span className="text-xs font-bold tracking-[0.14em] text-[var(--studio-muted)]">
                     {group}
                   </span>
                   <span aria-hidden="true" className="h-px flex-1 bg-[var(--studio-border)]" />
@@ -707,71 +735,41 @@ export function StudioSidebar({
                 {primaryNavItems.filter((item) => item.group === group).map((item) => {
               const Icon = item.icon;
               const isActive = activePrimaryView === item.view;
+              const staggerIndex = navStaggerIndex++;
               return (
-                <button
+                <motion.button
                   key={item.view}
                   type="button"
                   onClick={() => onNavigate(item.view)}
                   aria-current={isActive ? 'page' : undefined}
+                  initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={reduceMotion ? { duration: 0 } : { delay: staggerIndex * 0.035, duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.975 }}
+                  style={{ '--nav-a': item.hue[0], '--nav-b': item.hue[1] } as CSSProperties}
                   className={cx(
-                    'group relative flex min-h-[40px] w-full items-start gap-3 overflow-hidden rounded-[var(--studio-radius-control,0.75rem)] border px-3 py-3 text-left transition duration-200 ease-out hover:translate-x-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]',
-                    isActive
-                      ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_30%,transparent)] bg-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_13%,transparent)] text-[var(--studio-text)]'
-                      : 'border-transparent bg-transparent text-[var(--studio-muted)] hover:border-[var(--studio-border)] hover:bg-[color-mix(in_srgb,var(--studio-fjord,#3A617E)_10%,transparent)] hover:text-[var(--studio-text)]',
+                    'nav-item group flex min-h-[52px] w-full items-center gap-3 px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]',
+                    isActive ? 'nav-item-active text-[var(--studio-text)]' : 'text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
                   )}
                 >
-                  {isActive ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-y-2 left-0 w-[2px] rounded-full"
-                      style={{
-                        background:
-                          'linear-gradient(180deg, var(--studio-signal, #FFB454), var(--studio-fjord, #3A617E))',
-                      }}
-                    />
-                  ) : null}
-                  <span
-                    className={cx(
-                      'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border transition-colors',
-                      isActive
-                        ? 'border-[color-mix(in_srgb,var(--studio-mist,#A3BED0)_32%,transparent)] bg-[color-mix(in_srgb,var(--studio-fjord,#3A617E)_18%,transparent)] text-[var(--studio-text)]'
-                        : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)] group-hover:text-[var(--studio-text)]',
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
+                  <span className="nav-chip" aria-hidden="true">
+                    <Icon className="relative z-[1] h-5 w-5" strokeWidth={2.2} />
                   </span>
-                  <span className="min-w-0 flex-1 pt-0.5">
+                  <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-3">
                       <span className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-sm font-semibold text-[var(--studio-text)]">{item.label}</span>
+                        <span className="truncate text-[15px] font-bold tracking-wide text-[var(--studio-text)]">{item.label}</span>
                         {isActive ? (
-                          <span
-                            aria-hidden="true"
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--studio-signal,#FFB454)]"
-                          />
+                          <span aria-hidden="true" className="nav-live-dot" />
                         ) : null}
                       </span>
-                      <span
-                        className={cx(
-                          'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
-                          isActive
-                            ? 'border-[color-mix(in_srgb,var(--studio-signal,#FFB454)_38%,transparent)] bg-[color-mix(in_srgb,var(--studio-signal,#FFB454)_12%,transparent)] text-[var(--studio-text)]'
-                            : 'border-[var(--studio-border)] bg-[var(--studio-surface-soft)] text-[var(--studio-dim)]',
-                        )}
-                      >
-                        {item.countLabel}
-                      </span>
+                      <span className="nav-badge">{item.countLabel}</span>
                     </span>
-                    <span
-                      className={cx(
-                        'mt-1 block text-[11px] leading-5',
-                        isActive ? 'text-[var(--studio-muted)]' : 'text-[var(--studio-dim)]',
-                      )}
-                    >
+                    <span className="mt-0.5 block truncate text-xs leading-5 text-[var(--studio-muted)]">
                       {item.description}
                     </span>
                   </span>
-                </button>
+                </motion.button>
                 );
                 })}
               </div>
