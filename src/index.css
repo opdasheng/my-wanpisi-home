@@ -3486,3 +3486,124 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cosmos-bg-canvas { animation: none !important; }
 }
+
+/* ============================================================
+   V13.1 动态宇宙可读性修复 (用户 2026-12-15 同意修复)
+   线上实证: 主卡/星图卡近白底 + 白字标题几乎看不见。
+   全站卡片统一深空玻璃 + 金箔边; 所有文字翻亮色,
+   对比度 >= 4.5 (tests/cosmosReadability.test.ts 真数据断言)。
+   ============================================================ */
+.app-shell {
+  --cosmos-ink: #FBF7FF;
+  --cosmos-ink-muted: #E9DEFF;
+  --cosmos-ink-dim: #D3C2F5;
+  --cosmos-panel: #341664;
+  --cosmos-panel-soft: #401C7A;
+  --cosmos-gold-ink: #F0D98C;
+}
+/* 主卡 / 星图卡 / 任务卡 / 品牌卡: 深空玻璃, 不许近白底 */
+.director-brand-band, .theme-light .director-brand-band, .theme-dark .director-brand-band,
+.constellation,
+.cosmos-quest, .cosmos-quest-main, .constellation-detail,
+.studio-panel, .theme-light .studio-panel, .theme-dark .studio-panel,
+.nav-brand-card, .theme-light .nav-brand-card, .theme-dark .nav-brand-card {
+  background:
+    radial-gradient(26rem 14rem at 94% -40%, rgba(255, 106, 0, 0.34), transparent 65%),
+    radial-gradient(24rem 14rem at -6% -30%, rgba(147, 51, 234, 0.42), transparent 65%),
+    radial-gradient(20rem 12rem at 52% 145%, rgba(0, 200, 255, 0.26), transparent 65%),
+    linear-gradient(155deg, rgba(64, 28, 122, 0.88), rgba(43, 16, 84, 0.84)) !important;
+  border: 1px solid rgba(232, 207, 138, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 26px 60px rgba(8, 2, 28, 0.55),
+    0 8px 24px rgba(201, 162, 39, 0.18) !important;
+  color: var(--cosmos-ink) !important;
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+.studio-panel-soft, .theme-light .studio-panel-soft, .theme-dark .studio-panel-soft {
+  background: linear-gradient(160deg, rgba(72, 34, 138, 0.72), rgba(48, 20, 96, 0.64)) !important;
+  border: 1px solid rgba(232, 207, 138, 0.3);
+  color: var(--cosmos-ink) !important;
+}
+/* 标题: 亮色渐变字 (深色段去掉, 在深空玻璃上段段可读) */
+.director-brand-title, .app-chrome__title {
+  background: linear-gradient(100deg, #7DD3FC 0%, #C4B5FD 30%, #F9A8D4 58%, #FDBA74 82%, #FDE68A 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.studio-page-title, .cosmos-hud-title { color: var(--cosmos-ink) !important; }
+.studio-page-description, .cosmos-energy-label { color: var(--cosmos-ink-muted) !important; }
+.studio-eyebrow, .flowline-eyebrow,
+.theme-light .studio-eyebrow, .theme-dark .studio-eyebrow,
+.cosmos-eyebrow { color: var(--cosmos-gold-ink) !important; }
+.cosmos-energy-num { color: var(--cosmos-ink) !important; }
+.cosmos-badge { color: var(--cosmos-ink-muted); background: rgba(64, 28, 122, 0.66);
+  border-color: rgba(232, 207, 138, 0.5); }
+.cosmos-badge-on { color: #3B2A05; }
+.constellation-node-label { color: var(--cosmos-ink) !important; }
+.constellation-node-label small { color: var(--cosmos-ink-muted) !important; }
+/* 次级按钮 (含盲盒 Skip): 深空玻璃 + 亮字, 清零白底白字 */
+.studio-button-secondary, .theme-light .studio-button-secondary, .theme-dark .studio-button-secondary {
+  background: linear-gradient(160deg, rgba(88, 40, 160, 0.82), rgba(56, 24, 110, 0.78)) !important;
+  border: 1px solid rgba(232, 207, 138, 0.5) !important;
+  color: var(--cosmos-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 10px 26px rgba(8, 2, 28, 0.45) !important;
+}
+.studio-button-secondary:hover:not(:disabled) { filter: brightness(1.18); }
+/* 导航当前项/徽标: 深空玻璃 + 亮字 */
+.nav-item { color: var(--cosmos-ink-muted); }
+.nav-item:hover { background: rgba(124, 58, 237, 0.34) !important; color: var(--cosmos-ink); }
+.nav-item-active {
+  background: linear-gradient(150deg, rgba(124, 58, 237, 0.52), rgba(225, 29, 143, 0.34)) !important;
+  color: var(--cosmos-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 14px 32px rgba(8, 2, 28, 0.5) !important;
+}
+.nav-badge, .theme-light .nav-badge, .theme-dark .nav-badge {
+  color: var(--cosmos-gold-ink) !important;
+  background: rgba(64, 28, 122, 0.72) !important;
+  border-color: rgba(232, 207, 138, 0.55) !important;
+}
+/* 老页面浅色面全量翻深空玻璃 (覆盖 V9 珍珠翻亮层) */
+.app-shell .bg-white, .app-shell .bg-zinc-50, .app-shell .bg-zinc-100,
+.app-shell .bg-stone-50, .app-shell .bg-stone-100, .app-shell .bg-stone-200,
+.app-shell .bg-zinc-950, .app-shell .bg-zinc-900, .app-shell .bg-zinc-800,
+.app-shell .bg-zinc-700, .app-shell .bg-zinc-600,
+.app-shell .bg-slate-950, .app-shell .bg-slate-900, .app-shell .bg-slate-800,
+.app-shell .bg-gray-950, .app-shell .bg-gray-900, .app-shell .bg-gray-800,
+.app-shell .bg-neutral-950, .app-shell .bg-neutral-900, .app-shell .bg-neutral-800 {
+  background: linear-gradient(160deg, rgba(64, 28, 122, 0.82), rgba(43, 16, 84, 0.78)) !important;
+  color: var(--cosmos-ink) !important;
+}
+.app-shell .bg-white\/90, .app-shell .bg-stone-100\/95, .app-shell .bg-stone-100\/90 {
+  background: linear-gradient(160deg, rgba(64, 28, 122, 0.9), rgba(43, 16, 84, 0.88)) !important;
+  color: var(--cosmos-ink) !important;
+}
+.app-shell .bg-white\/5, .app-shell .bg-white\/6, .app-shell .bg-white\/8,
+.app-shell .bg-white\/10, .app-shell .bg-white\/20 {
+  background: rgba(124, 58, 237, 0.26) !important;
+  color: var(--cosmos-ink) !important;
+}
+.app-shell .hover\:bg-zinc-700:hover, .app-shell .hover\:bg-zinc-600:hover,
+.app-shell .hover\:bg-zinc-800:hover, .app-shell .hover\:bg-white:hover {
+  background: rgba(124, 58, 237, 0.44) !important;
+  color: var(--cosmos-ink) !important;
+}
+/* 老页面深字/灰字全量翻亮色 */
+.app-shell .text-zinc-100, .app-shell .text-zinc-200, .app-shell .text-zinc-300,
+.app-shell .text-slate-100, .app-shell .text-slate-200, .app-shell .text-slate-300,
+.app-shell .text-gray-100, .app-shell .text-gray-200, .app-shell .text-gray-300,
+.app-shell .text-white { color: var(--cosmos-ink) !important; }
+.app-shell .text-zinc-400, .app-shell .text-zinc-500, .app-shell .text-zinc-600,
+.app-shell .text-slate-400, .app-shell .text-gray-400, .app-shell .text-gray-500,
+.app-shell .text-stone-500, .app-shell .text-stone-600, .app-shell .text-stone-700 {
+  color: var(--cosmos-ink-muted) !important;
+}
+.app-shell .text-zinc-700, .app-shell .text-zinc-800, .app-shell .text-zinc-900,
+.app-shell .text-zinc-950, .app-shell .text-stone-900, .app-shell .text-stone-950,
+.app-shell .text-black { color: var(--cosmos-ink) !important; }
+.app-shell .border-white\/6, .app-shell .border-white\/8, .app-shell .border-white\/10,
+.app-shell .border-white\/12, .app-shell .border-white\/15, .app-shell .border-white\/18,
+.app-shell .border-white\/20, .app-shell .border-zinc-800, .app-shell .border-zinc-700,
+.app-shell .border-zinc-600, .app-shell .border-zinc-500 {
+  border-color: rgba(232, 207, 138, 0.34) !important;
+}
+::selection { background: rgba(225, 29, 143, 0.55); color: #FFF7ED; }
