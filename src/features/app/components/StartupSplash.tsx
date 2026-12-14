@@ -8,6 +8,10 @@ import {
 import { Volume2, VolumeX } from 'lucide-react';
 
 import { FlowlineLockup } from '../../../components/studio/FlowlineBrand.tsx';
+import {
+  ENTER_BUTTON_HEIGHT_PX,
+  ENTER_BUTTON_MIN_WIDTH_PX,
+} from '../utils/splashLayout.ts';
 
 type StartupSplashProps = {
   onEnter: () => void;
@@ -80,6 +84,9 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
   };
 
   const buttonStyle: CSSProperties = {
+    height: ENTER_BUTTON_HEIGHT_PX,
+    minHeight: ENTER_BUTTON_HEIGHT_PX,
+    minWidth: ENTER_BUTTON_MIN_WIDTH_PX,
     backgroundColor: '#FFB454',
     boxShadow: '0 0 0 1px rgba(255, 180, 84, 0.35)',
     transform: `translate3d(${(pointerX - 50) * 0.02}px, ${(pointerY - 50) * 0.02}px, 0)`,
@@ -291,7 +298,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 min-h-screen overflow-hidden bg-[#0F1F2E] text-[#EDF3F7]"
+      className="fixed inset-0 z-50 h-[100dvh] min-h-[100dvh] overflow-hidden bg-[#0F1F2E] text-[#EDF3F7]"
       style={splashStyle}
       onPointerDown={handleSplashPointerDown}
       onPointerMove={handlePointerMove}
@@ -366,12 +373,12 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
       {/* Decorative text layer: pointer-events-none so it never covers
           the top bar / sound button; the enter button re-enables events
           on itself below. */}
-      <div className="pointer-events-none relative z-10 flex min-h-screen justify-center px-6 sm:px-10">
+      <div className="pointer-events-none relative z-10 flex min-h-[100dvh] justify-center px-6 sm:px-10">
         <div
           ref={interactionRef}
-          className="flex min-h-screen w-full max-w-4xl flex-col"
+          className="flex min-h-[100dvh] w-full max-w-4xl flex-col"
         >
-          <div className="mt-[12vh] text-center sm:mt-[13vh] lg:mt-[11vh]">
+          <div className="mt-[12dvh] text-center sm:mt-[13dvh] lg:mt-[11dvh]">
             <div className={`text-[0.72rem] font-medium uppercase tracking-[0.32em] text-[#A3BED0] transition-all duration-700 sm:text-[0.82rem] ${showTitleCompanions ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}>
               <span aria-hidden="true" className="mr-3 inline-block h-1.5 w-1.5 rounded-full bg-[#FFB454] align-middle" />
               Dance with your imagination
@@ -397,14 +404,14 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
             </div>
           </div>
 
-          <div className={`mb-[12vh] mt-auto flex justify-center transition-all duration-700 ease-out ${showEnterButton ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'}`}>
+          <div className={`mb-[calc(112px+env(safe-area-inset-bottom,0px))] mt-auto flex justify-center sm:mb-[max(12dvh,112px)] transition-all duration-700 ease-out ${showEnterButton ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'}`}>
             <button
               type="button"
               data-enter-button="true"
               onClick={handleEnterClick}
               disabled={!showEnterButton || isExiting}
               style={buttonStyle}
-              className={`group relative inline-flex h-9 appearance-none items-center justify-center overflow-hidden rounded-full px-5 text-sm font-semibold text-[#0F1F2E] transition duration-200 ease-out hover:bg-[#FFC478] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB454]/80 ${showEnterButton && !isExiting ? 'pointer-events-auto' : 'pointer-events-none'}`}
+              className={`group relative z-30 inline-flex cursor-pointer touch-manipulation select-none appearance-none items-center justify-center overflow-hidden rounded-full px-10 text-base font-semibold active:scale-[0.98] text-[#0F1F2E] transition duration-200 ease-out hover:bg-[#FFC478] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB454]/80 ${showEnterButton && !isExiting ? 'pointer-events-auto' : 'pointer-events-none'}`}
               aria-label="进入 OneFlow"
             >
               <span className="relative block">开始创作</span>
