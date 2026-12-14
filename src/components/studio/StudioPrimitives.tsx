@@ -7,8 +7,10 @@ import {
   useMemo,
   useRef,
   useState,
+  type ButtonHTMLAttributes,
   type ChangeEvent,
   type HTMLAttributes,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
@@ -80,22 +82,61 @@ export function StudioPageHeader({
 
 type StudioPanelProps = HTMLAttributes<HTMLDivElement> & {
   tone?: 'default' | 'soft' | 'contrast';
+  /** Pointer-follow mist spotlight on hover (fine pointers only, CSS-gated). */
+  spotlight?: boolean;
 };
 
-export function StudioPanel({ children, className, tone = 'default', ...props }: StudioPanelProps) {
+export function StudioPanel({ children, className, tone = 'default', spotlight = true, onPointerMove, ...props }: StudioPanelProps) {
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (spotlight && event.pointerType === 'mouse') {
+      const rect = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
+      event.currentTarget.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
+    }
+    onPointerMove?.(event);
+  };
   return (
     <div
       className={cx(
         'studio-panel',
+        spotlight && 'studio-spotlight',
         tone === 'soft' && 'studio-panel-soft',
         tone === 'contrast' && 'studio-panel-contrast',
         className,
       )}
+      onPointerMove={handlePointerMove}
       {...props}
     >
       {children}
     </div>
   );
+}
+
+type StudioButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: 'primary' | 'secondary' | 'ghost';
+  /** Shows spinner, blocks repeat clicks, keeps label for context. */
+  loading?: boolean;
+};
+
+export function StudioButton({ children, className, variant = 'secondary', loading = false, disabled, type = 'button', ...props }: StudioButtonProps) {
+  return (
+    <button
+      type={type}
+      className={cx('studio-button', `studio-button-${variant}`, className)}
+      disabled={disabled || loading}
+      data-loading={loading || undefined}
+      aria-busy={loading || undefined}
+      {...props}
+    >
+      {loading ? <span className="studio-spinner" aria-hidden="true" /> : null}
+      {children}
+    </button>
+  );
+}
+
+/** Shimmer placeholder for lazy-loaded pages; static under reduced motion. */
+export function StudioSkeleton({ className, style }: { className?: string; style?: HTMLAttributes<HTMLDivElement>['style'] }) {
+  return <div aria-hidden="true" className={cx('studio-skeleton', className)} style={style} />;
 }
 
 type StudioModalProps = {
