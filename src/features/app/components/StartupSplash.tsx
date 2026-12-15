@@ -503,7 +503,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
                 <button
                   key={item.id}
                   type="button"
-                  className={`nop-entry-card${wrapped === 0 ? ' is-center' : ' is-side'}`}
+                  className={`nop-entry-card${wrapped === 0 ? ' is-center' : wrapped < 0 ? ' is-side is-left' : ' is-side is-right'}`}
                   style={{ transform: `translate(-50%, -50%) translateX(${wrapped * 74}%) scale(${wrapped === 0 ? 1 : 0.82})` }}
                   onClick={() => handleCardClick(index)}
                   aria-pressed={wrapped === 0}
