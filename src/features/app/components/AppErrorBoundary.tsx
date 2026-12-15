@@ -125,8 +125,8 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
                 style={{
                   padding: '10px 28px',
                   borderRadius: '999px',
-                  border: '1px solid rgba(255,180,84,0.5)',
-                  background: '#FFB454',
+                  border: '1px solid rgba(157,142,243,0.5)',
+                  background: '#9D8EF3',
                   color: '#0F1F2E',
                   fontSize: '14px',
                   fontWeight: 600,

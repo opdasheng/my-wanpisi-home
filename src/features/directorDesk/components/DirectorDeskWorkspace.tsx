@@ -315,12 +315,28 @@ export default function DirectorDeskWorkspace({
                 <stop offset="100%" stopColor="#7438FF" />
               </linearGradient>
             </defs>
+            {/* V17.1 毛笔感: 多层断笔虚线叠加, 粗粝不光滑 */}
             <path
               d="M168 62 A74 74 0 1 0 172 118"
-              fill="none" stroke="url(#nop-enso-grad)" strokeWidth="17"
-              strokeLinecap="round" strokeDasharray="430 26 60 14"
-              opacity="0.92"
+              fill="none" stroke="url(#nop-enso-grad)" strokeWidth="21"
+              strokeLinecap="round" strokeDasharray="96 7 54 11 130 5 38 13 88 9"
+              opacity="0.55"
             />
+            <path
+              d="M166 60 A75 75 0 1 0 174 120"
+              fill="none" stroke="url(#nop-enso-grad)" strokeWidth="13"
+              strokeLinecap="round" strokeDasharray="150 9 70 6 110 12 44 7"
+              opacity="0.85"
+            />
+            <path
+              d="M170 66 A72 72 0 1 0 170 114"
+              fill="none" stroke="#B8AEEB" strokeWidth="5"
+              strokeLinecap="round" strokeDasharray="60 14 90 8 40 16 120 10"
+              opacity="0.7"
+            />
+            <circle cx="176" cy="96" r="3.2" fill="#9D8EF3" opacity="0.8" />
+            <circle cx="52" cy="156" r="2.4" fill="#B8AEEB" opacity="0.7" />
+            <circle cx="158" cy="44" r="2" fill="#9D8EF3" opacity="0.75" />
             <path
               d="M186 34 L38 168 L62 172 L196 58 Z"
               fill="url(#nop-enso-grad)" opacity="0.95"

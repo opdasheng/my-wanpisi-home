@@ -115,11 +115,11 @@ function downloadBlob(filename: string, blob: Blob) {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-field)] px-2.5 py-1.5 text-sm text-[var(--studio-text)] outline-none focus:border-[var(--studio-signal,#FFB454)]';
+  'w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-field)] px-2.5 py-1.5 text-sm text-[var(--studio-text)] outline-none focus:border-[var(--studio-signal,#9D8EF3)]';
 const pillButtonClass =
   'inline-flex items-center gap-1.5 rounded-full border border-[var(--studio-border)] px-3 py-1.5 text-xs font-medium text-[var(--studio-text)] transition hover:border-[var(--studio-border-strong)] disabled:opacity-50';
 const signalButtonClass =
-  'inline-flex items-center gap-1.5 rounded-full bg-[var(--studio-signal,#FFB454)] px-3.5 py-1.5 text-xs font-semibold text-[var(--studio-signal-ink,#0F1F2E)] transition hover:brightness-110 disabled:opacity-50';
+  'inline-flex items-center gap-1.5 rounded-full bg-[var(--studio-signal,#9D8EF3)] px-3.5 py-1.5 text-xs font-semibold text-[var(--studio-signal-ink,#0F1F2E)] transition hover:brightness-110 disabled:opacity-50';
 
 function makeLabelSprite(text: string, color: string): THREE.Sprite {
   const canvas = document.createElement('canvas');
@@ -547,7 +547,7 @@ export default function ShotPrevisWorkspace({ onBack }: ShotPrevisWorkspaceProps
         className={cx(
           'mt-4 border-l-4 p-4',
           assessment.recommend
-            ? 'border-l-[var(--studio-signal,#FFB454)]'
+            ? 'border-l-[var(--studio-signal,#9D8EF3)]'
             : 'border-l-[var(--studio-fjord,#3A617E)]',
         )}
       >
@@ -570,7 +570,7 @@ export default function ShotPrevisWorkspace({ onBack }: ShotPrevisWorkspaceProps
             className={cx(
               'rounded-2xl border p-3 text-left transition hover:border-[var(--studio-border-strong)]',
               packet.templateId === template.id
-                ? 'border-[var(--studio-signal,#FFB454)] bg-[var(--studio-surface-soft)]'
+                ? 'border-[var(--studio-signal,#9D8EF3)] bg-[var(--studio-surface-soft)]'
                 : 'border-[var(--studio-border)] bg-[var(--studio-surface)]',
             )}
           >
@@ -610,14 +610,14 @@ export default function ShotPrevisWorkspace({ onBack }: ShotPrevisWorkspaceProps
             <span className="ml-auto flex gap-1.5">
               <button
                 type="button"
-                className={cx(pillButtonClass, viewMode === 'camera' && 'border-[var(--studio-signal,#FFB454)]')}
+                className={cx(pillButtonClass, viewMode === 'camera' && 'border-[var(--studio-signal,#9D8EF3)]')}
                 onClick={() => setViewMode('camera')}
               >
                 <Video size={13} /> 机位视角
               </button>
               <button
                 type="button"
-                className={cx(pillButtonClass, viewMode === 'top' && 'border-[var(--studio-signal,#FFB454)]')}
+                className={cx(pillButtonClass, viewMode === 'top' && 'border-[var(--studio-signal,#9D8EF3)]')}
                 onClick={() => setViewMode('top')}
               >
                 <Camera size={13} /> 俯视站位
@@ -645,7 +645,7 @@ export default function ShotPrevisWorkspace({ onBack }: ShotPrevisWorkspaceProps
               step={0.05}
               value={Math.min(timeSec, duration)}
               onChange={(event) => seek(Number(event.target.value))}
-              className="min-w-0 flex-1 accent-[#FFB454]"
+              className="min-w-0 flex-1 accent-[#9D8EF3]"
               aria-label="预演时间轴"
             />
           </div>
@@ -676,7 +676,7 @@ export default function ShotPrevisWorkspace({ onBack }: ShotPrevisWorkspaceProps
             <p className="mt-2 text-xs leading-5 text-[var(--studio-muted)]">{recordMessage}</p>
           ) : null}
           {warnings.length > 0 ? (
-            <ul className="mt-2 list-disc pl-5 text-xs leading-5 text-[var(--studio-signal,#FFB454)]">
+            <ul className="mt-2 list-disc pl-5 text-xs leading-5 text-[var(--studio-signal,#9D8EF3)]">
               {warnings.map((warning) => (
                 <li key={warning}>{warning}</li>
               ))}
@@ -764,7 +764,7 @@ export default function ShotPrevisWorkspace({ onBack }: ShotPrevisWorkspaceProps
                       第 {segment.index + 1} 段 · {segment.startSec}–{segment.endSec} 秒
                     </p>
                     {segment.hardCutStart ? (
-                      <span className="rounded-full border border-[var(--studio-signal,#FFB454)] px-2 py-0.5 text-[11px] text-[var(--studio-signal,#FFB454)]">
+                      <span className="rounded-full border border-[var(--studio-signal,#9D8EF3)] px-2 py-0.5 text-[11px] text-[var(--studio-signal,#9D8EF3)]">
                         段首硬切，注意连续性
                       </span>
                     ) : null}
@@ -917,7 +917,7 @@ export default function ShotPrevisWorkspace({ onBack }: ShotPrevisWorkspaceProps
                 className={cx(
                   'rounded-xl border p-3',
                   activeBeat?.id === beatItem.id
-                    ? 'border-[var(--studio-signal,#FFB454)]'
+                    ? 'border-[var(--studio-signal,#9D8EF3)]'
                     : 'border-[var(--studio-border)]',
                 )}
               >
@@ -1040,7 +1040,7 @@ export default function ShotPrevisWorkspace({ onBack }: ShotPrevisWorkspaceProps
               >
                 <input
                   type="checkbox"
-                  className="mt-0.5 accent-[#FFB454]"
+                  className="mt-0.5 accent-[#9D8EF3]"
                   checked={Boolean(checklist[index])}
                   onChange={(event) =>
                     setChecklist((current) =>

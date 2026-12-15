@@ -87,7 +87,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
     height: ENTER_BUTTON_HEIGHT_PX,
     minHeight: ENTER_BUTTON_HEIGHT_PX,
     minWidth: ENTER_BUTTON_MIN_WIDTH_PX,
-    backgroundImage: 'linear-gradient(100deg, #7C3AED 0%, #E11D8F 52%, #FF6A00 100%)',
+    backgroundImage: 'linear-gradient(100deg, #7C3AED 0%, #E11D8F 52%, #7438FF 100%)',
     boxShadow: '0 12px 36px rgba(225, 29, 143, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.45) inset',
     transform: `translate3d(${(pointerX - 50) * 0.02}px, ${(pointerY - 50) * 0.02}px, 0)`,
   };
@@ -361,7 +361,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
           data-sound-toggle="true"
           onClick={() => void handleToggleMuted()}
           disabled={isExiting}
-          className="pointer-events-auto relative inline-flex h-10 min-h-[40px] items-center gap-2 rounded-full border border-[#3A617E]/60 bg-[rgba(15,31,46,0.72)] px-4 text-[13px] font-medium text-[#EDF3F7] transition duration-200 ease-out hover:bg-[rgba(58,97,126,0.45)] hover:text-[#EDF3F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB454]/70 active:bg-[rgba(58,97,126,0.55)]"
+          className="pointer-events-auto relative inline-flex h-10 min-h-[40px] items-center gap-2 rounded-full border border-[#3A617E]/60 bg-[rgba(15,31,46,0.72)] px-4 text-[13px] font-medium text-[#EDF3F7] transition duration-200 ease-out hover:bg-[rgba(58,97,126,0.45)] hover:text-[#EDF3F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D8EF3]/70 active:bg-[rgba(58,97,126,0.55)]"
           aria-pressed={!isMuted}
           aria-label={isMuted ? '开启视频声音' : '关闭视频声音'}
         >
@@ -380,7 +380,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
         >
           <div className="mt-[12dvh] text-center sm:mt-[13dvh] lg:mt-[11dvh]">
             <div className={`text-[0.72rem] font-medium uppercase tracking-[0.32em] text-[#A3BED0] transition-all duration-700 sm:text-[0.82rem] ${showTitleCompanions ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}>
-              <span aria-hidden="true" className="mr-3 inline-block h-1.5 w-1.5 rounded-full bg-[#FFB454] align-middle" />
+              <span aria-hidden="true" className="mr-3 inline-block h-1.5 w-1.5 rounded-full bg-[#9D8EF3] align-middle" />
               Dance with your imagination
             </div>
             <h1
@@ -390,7 +390,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
               <span aria-hidden="true">{titleText}</span>
               <span
                 aria-hidden="true"
-                className={`ml-2 inline-block h-[0.76em] w-[0.045em] translate-y-[0.08em] bg-[#FFB454] transition-opacity duration-300 ${hasFinishedTitle ? 'opacity-0' : 'opacity-100 animate-pulse'}`}
+                className={`ml-2 inline-block h-[0.76em] w-[0.045em] translate-y-[0.08em] bg-[#9D8EF3] transition-opacity duration-300 ${hasFinishedTitle ? 'opacity-0' : 'opacity-100 animate-pulse'}`}
               />
             </h1>
             <div className={`mt-6 transition-all duration-700 ${showTitleCompanions ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>

@@ -23,7 +23,7 @@ export type PlanetSpec = {
 export const PLANETS: PlanetSpec[] = [
   { nameEn: 'INTENT', body: ['#C4B5FD', '#7C3AED', '#4C1D95'], ring: '#D8B45A', moons: 1, size: 62, ringTilt: -18 },
   { nameEn: 'CASTING', body: ['#FBCFE8', '#E11D8F', '#831843'], ring: '#F5D67B', moons: 2, size: 56, ringTilt: 14 },
-  { nameEn: 'VISUAL', body: ['#FED7AA', '#F97316', '#9A3412'], ring: '#FFE9A8', moons: 1, size: 66, ringTilt: -24 },
+  { nameEn: 'VISUAL', body: ['#E4DEFF', '#7438FF', '#2E1065'], ring: '#CFC4FF', moons: 1, size: 66, ringTilt: -24 },
   { nameEn: 'VOICE', body: ['#BAE6FD', '#0284C7', '#1E3A8A'], ring: '#A5F3FC', moons: 3, size: 54, ringTilt: 20 },
   { nameEn: 'FINAL CUT', body: ['#FEF08A', '#EAB308', '#854D0E'], ring: '#FDE68A', moons: 1, size: 60, ringTilt: -12 },
   { nameEn: 'RELEASE', body: ['#A7F3D0', '#059669', '#064E3B'], ring: '#D8B45A', moons: 2, size: 58, ringTilt: 16 },

@@ -353,13 +353,13 @@ return `<!DOCTYPE html>
 <style>
 body { margin:0; min-height:100vh; display:grid; place-items:center; background:#0b1d2a; color:#e8f1f6; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; padding:24px; box-sizing:border-box;}
 .card { max-width:520px; width:100%; border:1px solid rgba(163,190,208,.35); border-radius:20px; padding:32px 28px; background:rgba(255,255,255,.04);}
-.eyebrow { letter-spacing:.28em; font-size:11px; color:#ffb454; text-transform:uppercase;}
+.eyebrow { letter-spacing:.28em; font-size:11px; color:#9d8ef3; text-transform:uppercase;}
 h1 { font-size:24px; line-height:1.4; margin:12px 0 4px;}
 .track { color:#a3bed0; font-size:14px;}
-button { margin-top:24px; width:100%; min-height:52px; border:0; border-radius:999px; background:#ffb454; color:#0b1d2a; font-size:16px; font-weight:700; cursor:pointer;}
+button { margin-top:24px; width:100%; min-height:52px; border:0; border-radius:999px; background:#9d8ef3; color:#0b1d2a; font-size:16px; font-weight:700; cursor:pointer;}
 #gift { display:none; margin-top:24px; border-top:1px solid rgba(163,190,208,.35); padding-top:8px;}
 #gift p { line-height:1.7; font-size:15px;}
-#gift strong { color:#ffb454; font-size:13px; letter-spacing:.08em;}
+#gift strong { color:#9d8ef3; font-size:13px; letter-spacing:.08em;}
 .foot { margin-top:24px; font-size:12px; color:#7d97a8; line-height:1.6;}
 </style>
 </head>

@@ -519,7 +519,7 @@ export function StudioSidebar({
         description: '流水线总览 · 下一步 · 预设开工',
         countLabel: '总览',
         icon: techIcon('core'),
-        hue: ['#E85D04', '#D97706'],
+        hue: ['#7438FF', '#9D8EF3'],
       },
       {
         view: 'inspirationBlindbox',
@@ -528,7 +528,7 @@ export function StudioSidebar({
         description: '意图入口 · 一键抽创作包 · 调口味',
         countLabel: '开局',
         icon: techIcon('blindbox'),
-        hue: ['#F59E0B', '#E11D63'],
+        hue: ['#B8AEEB', '#E11D63'],
       },
       {
         view: 'ugcRemake',
@@ -537,7 +537,7 @@ export function StudioSidebar({
         description: '选场景 · 锁分镜 · 换钩子测3版',
         countLabel: '带货',
         icon: techIcon('fission'),
-        hue: ['#FF5A2E', '#E11D63'],
+        hue: ['#7438FF', '#E11D63'],
       },
       {
         view: 'shotPrevis',
@@ -564,7 +564,7 @@ export function StudioSidebar({
         description: '本地拼剪 · 混音 · 导出 MP4',
         countLabel: '本地',
         icon: techIcon(NAV_TECH_ICON_BY_VIEW.finalCut),
-        hue: ['#DC2626', '#EA580C'],
+        hue: ['#DC2626', '#C026D3'],
       },
       {
         view: 'publishDesk',
@@ -573,7 +573,7 @@ export function StudioSidebar({
         description: '四平台发布包 · ZIP',
         countLabel: '分发',
         icon: techIcon('signal'),
-        hue: ['#B45309', '#A16207'],
+        hue: ['#5B21D6', '#7C3AED'],
       },
       {
         view: 'imageCreation',
@@ -591,7 +591,7 @@ export function StudioSidebar({
         description: '双人照换风格 · 提示词与发布包',
         countLabel: '10 系列',
         icon: techIcon('rings'),
-        hue: ['#E11D63', '#D97706'],
+        hue: ['#E11D63', '#9D8EF3'],
       },
       {
         view: 'portraitLibrary',
@@ -618,7 +618,7 @@ export function StudioSidebar({
         description: '拆台词 · 算积分 · 指令包',
         countLabel: '流水线',
         icon: techIcon('hologram'),
-        hue: ['#E63E21', '#DB2777'],
+        hue: ['#E11D8F', '#DB2777'],
       },
       {
         view: 'voiceStudio',
@@ -627,7 +627,7 @@ export function StudioSidebar({
         description: '拆句 · 字幕 · 任务包',
         countLabel: 'VoiceStudio',
         icon: techIcon('spectrum'),
-        hue: ['#B45309', '#A16207'],
+        hue: ['#5B21D6', '#7C3AED'],
       },
       {
         view: 'soundLab',
@@ -733,9 +733,9 @@ export function StudioSidebar({
                   animate={{ opacity: 1, y: 0 }}
                   transition={reduceMotion ? { duration: 0 } : { delay: staggerIndex * 0.035, duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                   whileTap={reduceMotion ? undefined : { scale: 0.975 }}
-                  style={{ '--nav-a': item.hue?.[0] ?? '#FFB454', '--nav-b': item.hue?.[1] ?? '#FF5A2E' } as CSSProperties}
+                  style={{ '--nav-a': item.hue?.[0] ?? '#9D8EF3', '--nav-b': item.hue?.[1] ?? '#7438FF' } as CSSProperties}
                   className={cx(
-                    'nav-item group flex min-h-[52px] w-full items-center gap-3 px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#FFB454)]',
+                    'nav-item group flex min-h-[52px] w-full items-center gap-3 px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--studio-signal,#9D8EF3)]',
                     isActive ? 'nav-item-active text-[var(--studio-text)]' : 'text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
                   )}
                 >

@@ -4207,3 +4207,74 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .nop-enso { filter: none; }
 }
+
+/* ============================================================
+   V17.1 去橙 (2026-12-15, 用户「橘色有点奇怪, 自己判断解决」)
+   判断: NOP 紫 VI 原图只有黑紫/电光紫/薰衣草/白, 无橙。
+   橙是太阳引擎残留, 与 VI 冲突, 全站去橙:
+   主按钮电光紫渐变白字 (白/#7438FF=5.6, 白/#5B21D6=7.97),
+   橙/琥珀色阶整体映射紫系, 信号绿保留确认语义。
+   顺手修: 顶部浅米窄条统一深紫; 圆环毛笔感加强不裁切。
+   ============================================================ */
+.app-shell, .theme-light.app-shell, .theme-dark.app-shell {
+  --nop-orange: #7438FF;
+  --nop-orange-ink: #FFFFFF;
+  --solar-orange: #7438FF;
+  --solar-orange-ink: #FFFFFF;
+  --solar-gold: #9D8EF3;
+  --solar-gold-ink: #E4DEFF;
+  --v14-orange: #7438FF;
+  --studio-signal: #7438FF;
+  --studio-signal-ink: #FFFFFF;
+  --studio-ember: #9D8EF3;
+  --studio-photon-orange: #9D8EF3;
+  --studio-gradient-sunset: linear-gradient(100deg, #5B21D6 0%, #7438FF 45%, #9D8EF3 80%, #B8AEEB 100%);
+  --studio-gradient-fire: linear-gradient(120deg, #5B21D6 0%, #7438FF 55%, #9D8EF3 100%);
+  --studio-accent-amber-text: #C9BFF2;
+  --studio-accent-amber-bg: rgba(116, 56, 255, 0.18);
+  --studio-accent-amber-border: rgba(157, 142, 243, 0.45);
+  --studio-accent-amber-line: rgba(157, 142, 243, 0.7);
+  --studio-chrome-highlight: rgba(157, 142, 243, 0.28);
+  /* Tailwind 橙/琥珀色阶 → 薰衣草紫阶, 旧页面自动去橙 */
+  --color-amber-50: #F1EDFF; --color-amber-100: #E4DEFF; --color-amber-200: #CFC4FF;
+  --color-amber-300: #B8AEEB; --color-amber-400: #9D8EF3; --color-amber-500: #8B5CF6;
+  --color-amber-600: #7438FF; --color-amber-700: #5B21D6; --color-amber-800: #451A9E;
+  --color-amber-900: #2E1065; --color-amber-950: #1B0B45;
+  --color-orange-50: #F1EDFF; --color-orange-100: #E4DEFF; --color-orange-200: #CFC4FF;
+  --color-orange-300: #B8AEEB; --color-orange-400: #9D8EF3; --color-orange-500: #8B5CF6;
+  --color-orange-600: #7438FF; --color-orange-700: #5B21D6; --color-orange-800: #451A9E;
+  --color-orange-900: #2E1065; --color-orange-950: #1B0B45;
+  --color-yellow-300: #B8AEEB; --color-yellow-400: #9D8EF3; --color-yellow-500: #8B5CF6;
+}
+/* 主按钮: 电光紫→深紫渐变白字, 薰衣草高光 */
+.studio-button-primary, .solar-cta, .cosmic-stage-cta {
+  background: linear-gradient(135deg, #8B5CF6 0%, #7438FF 48%, #5B21D6 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(184, 174, 235, 0.55) !important;
+  box-shadow: 0 12px 32px rgba(116, 56, 255, 0.5), inset 0 1px 0 rgba(228, 222, 255, 0.55) !important;
+}
+.studio-button-primary:hover:not(:disabled), .solar-cta:hover {
+  background: linear-gradient(135deg, #9D8EF3 0%, #7438FF 55%, #5B21D6 100%) !important;
+}
+.cosmos-badge-on { color: #FFFFFF; background: linear-gradient(135deg, #7438FF, #5B21D6); }
+.solar-quick-card:first-child { border-top: 4px solid #9D8EF3; }
+.solar-quick-card:last-child { border-top: 4px solid #7438FF; }
+.solar-stage-orb {
+  background: radial-gradient(circle at 36% 36%, #E4DEFF, #9D8EF3 55%, #7438FF) !important;
+  box-shadow: 0 0 0 3px rgba(157, 142, 243, 0.3) !important;
+}
+.solar-sun {
+  background: radial-gradient(circle at 38% 38%, #E4DEFF, #9D8EF3 42%, #7438FF 78%, rgba(116, 56, 255, 0) 100%) !important;
+}
+/* 顶部窄条统一深紫, 不再浅米 */
+.app-chrome, .theme-light .app-chrome, .theme-dark .app-chrome {
+  background: linear-gradient(90deg, rgba(5, 3, 13, 0.96), rgba(18, 8, 46, 0.94)) !important;
+  border-bottom: 1px solid rgba(157, 142, 243, 0.3) !important;
+  color: #FFFFFF !important;
+}
+.app-chrome__title { color: #FFFFFF !important; }
+.app-chrome__version { color: #B8AEEB !important; }
+/* 圆环: 移入卡内不裁切, 毛笔断笔更粗粝 */
+.director-brand-band.cosmic-stage.solar-hero.nop-hero { overflow: hidden; }
+.nop-enso { right: 6px; bottom: -34px; }
+@media (min-width: 961px) { .nop-enso { right: 10px; bottom: -56px; } }

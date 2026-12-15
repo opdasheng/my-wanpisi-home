@@ -130,8 +130,8 @@ aria-hidden={duplicate || undefined}
 aria-pressed={selected}
 onClick={() => onSelect(scene)}
 className={cx(
-'ugc-card group relative block aspect-[9/16] w-full overflow-hidden rounded-2xl text-left text-white shadow-[0_18px_40px_rgba(2,10,24,0.45)] transition duration-300 hover:-rotate-1 hover:scale-[1.025] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFB454]',
-selected && 'ring-4 ring-[#FFB454]',
+'ugc-card group relative block aspect-[9/16] w-full overflow-hidden rounded-2xl text-left text-white shadow-[0_18px_40px_rgba(2,10,24,0.45)] transition duration-300 hover:-rotate-1 hover:scale-[1.025] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9D8EF3]',
+selected && 'ring-4 ring-[#9D8EF3]',
 )}
 >
 <span
@@ -151,7 +151,7 @@ style={{ backgroundImage: `linear-gradient(160deg, ${c1} 0%, ${c2} 52%, ${c3} 10
 </span>
 </span>
 {selected ? (
-<span className="absolute right-2.5 top-11 flex items-center gap-1 rounded-full bg-[#FFB454] px-2 py-1 text-[10px] font-extrabold text-[#231300]">
+<span className="absolute right-2.5 top-11 flex items-center gap-1 rounded-full bg-[#9D8EF3] px-2 py-1 text-[10px] font-extrabold text-[#231300]">
 <Check size={12} strokeWidth={3.5} /> 已选
 </span>
 ) : null}
@@ -199,7 +199,7 @@ className="max-w-full truncate rounded-lg bg-black/55 px-2.5 py-1.5 text-center 
 </span>
 <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
 <span
-className="ugc-progress block h-full bg-[#FFB454]"
+className="ugc-progress block h-full bg-[#9D8EF3]"
 style={{ animationDuration: `${scene.durationSec}s` }}
 />
 </span>
@@ -295,7 +295,7 @@ return (
 <div className="max-w-3xl">
 <p className="studio-eyebrow">UGC Remake Desk</p>
 <h1 className="studio-page-title flex items-center gap-2">
-<Flame className="text-[#FF5A2E]" size={30} /> 爆款复刻台
+<Flame className="text-[#7438FF]" size={30} /> 爆款复刻台
 </h1>
 <p className="studio-page-description">
 不从零想广告：选一个已被验证能留住人的场景，锁死分镜，只换钩子，一次测 3 版。
@@ -314,7 +314,7 @@ return (
 { step: '3', title: '换钩子', body: '痛点 / 结果 / 演示 3 版同分镜，测哪版留人，赢的再放大。' },
 ].map((item) => (
 <StudioPanel key={item.step} tone="soft" className="flex items-start gap-3 p-4">
-<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF5A2E] to-[#E11D63] text-base font-extrabold text-white">
+<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#7438FF] to-[#E11D63] text-base font-extrabold text-white">
 {item.step}
 </span>
 <span>
@@ -335,7 +335,7 @@ return (
 <div className="flex flex-wrap items-center justify-between gap-3">
 <div>
 <h2 className="flex items-center gap-2 text-base font-bold text-[var(--studio-text)]">
-<Clapperboard size={18} className="text-[#FF5A2E]" /> 动态带货场景墙
+<Clapperboard size={18} className="text-[#7438FF]" /> 动态带货场景墙
 </h2>
 <p className="mt-1 text-[13px] leading-5 text-[var(--studio-muted)]">
 程序化动画的场景模板预览（不是真实成片，不标播放量）。点一张卡，选中它进复刻区；悬停或按住暂停滚动。
@@ -354,7 +354,7 @@ onClick={() => setCategory(item)}
 className={cx(
 'min-h-10 rounded-full px-4 text-sm font-bold transition active:scale-95',
 category === item
-? 'bg-gradient-to-r from-[#FF5A2E] to-[#E11D63] text-white shadow-[0_8px_20px_rgba(225,29,99,0.35)]'
+? 'bg-gradient-to-r from-[#7438FF] to-[#E11D63] text-white shadow-[0_8px_20px_rgba(225,29,99,0.35)]'
 : 'border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-muted)] hover:text-[var(--studio-text)]',
 )}
 >
@@ -401,7 +401,7 @@ onSelect={handleSelectScene}
 <StudioPanel className="mt-4 p-4 sm:p-5">
 <div className="flex flex-wrap items-center justify-between gap-3">
 <h2 className="flex items-center gap-2 text-base font-bold text-[var(--studio-text)]">
-<Lock size={18} className="text-[#FFB454]" /> 复刻工作区 · {scene.name}
+<Lock size={18} className="text-[#9D8EF3]" /> 复刻工作区 · {scene.name}
 </h2>
 <span className="studio-chip">
 {scene.category} · {scene.durationSec} 秒 · {scene.shots.length} 镜头
@@ -476,7 +476,7 @@ form.platform === platform
 <div className="mt-5 rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface)] p-4">
 <div className="flex flex-wrap items-center gap-2 text-[13px] leading-5 text-[var(--studio-muted)]">
 <span className="flex items-center gap-1 font-bold text-[var(--studio-text)]">
-<Lock size={14} className="text-[#FFB454]" /> 锁死：
+<Lock size={14} className="text-[#9D8EF3]" /> 锁死：
 </span>
 <span>人物「{scene.character}」· 场景「{scene.setting}」· 产品「{scene.productPlacement}」· 镜头顺序与时长</span>
 </div>
@@ -490,7 +490,7 @@ form.platform === platform
 {scene.shots.map((shot, index) => (
 <li key={shot.id} className="relative rounded-xl border border-[var(--studio-border)] bg-[var(--studio-bg-secondary)] p-3.5">
 <span className="flex items-center justify-between gap-2">
-<span className="rounded-full bg-gradient-to-r from-[#FF5A2E] to-[#E11D63] px-2 py-0.5 font-mono text-[11px] font-extrabold text-white">
+<span className="rounded-full bg-gradient-to-r from-[#7438FF] to-[#E11D63] px-2 py-0.5 font-mono text-[11px] font-extrabold text-white">
 {shot.startSec}-{shot.endSec}s
 </span>
 <span className="text-[11px] font-bold text-[var(--studio-muted)]">
@@ -519,7 +519,7 @@ className="studio-button studio-button-primary min-h-12 px-6 text-base"
 <Download size={17} /> 导出制作包 (.md)
 </button>
 {isStale ? (
-<span className="flex items-center text-[13px] font-semibold text-[#FFB454]">产品或场景已改，点「一键生成」刷新 3 版。</span>
+<span className="flex items-center text-[13px] font-semibold text-[#9D8EF3]">产品或场景已改，点「一键生成」刷新 3 版。</span>
 ) : null}
 </div>
 </StudioPanel>
@@ -577,13 +577,13 @@ copiedKind === variant.kind ? 'studio-button-primary' : 'studio-button-secondary
 </div>
 
 <StudioPanel tone="soft" className="mt-4 flex items-start gap-3 p-4 sm:p-5">
-<ShieldCheck size={20} className="mt-0.5 shrink-0 text-[#FFB454]" />
+<ShieldCheck size={20} className="mt-0.5 shrink-0 text-[#9D8EF3]" />
 <div>
 <h2 className="text-sm font-bold text-[var(--studio-text)]">合规清单（发布前逐项过一遍）</h2>
 <ul className="mt-2 grid gap-1.5 text-[13px] leading-5 text-[var(--studio-muted)] sm:grid-cols-2">
 {COMPLIANCE_CHECKLIST.map((item) => (
 <li key={item} className="flex gap-2">
-<Check size={14} className="mt-1 shrink-0 text-[#FF5A2E]" />
+<Check size={14} className="mt-1 shrink-0 text-[#7438FF]" />
 <span>{item}</span>
 </li>
 ))}
