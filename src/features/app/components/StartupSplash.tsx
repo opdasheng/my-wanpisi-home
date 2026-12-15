@@ -191,8 +191,10 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
   const [playing, setPlaying] = useState(false);
   const [exportNote, setExportNote] = useState('');
   const [filmOpen, setFilmOpen] = useState(false);
+  const [filmKind, setFilmKind] = useState<'brand' | 'moon'>('brand');
   const [filmSrc, setFilmSrc] = useState('');
-  const openFilm = () => {
+  const openFilm = (kind: 'brand' | 'moon' = 'brand') => {
+    setFilmKind(kind);
     setFilmOpen(true);
     if (!filmSrc) {
       void import('./nopEntryVideo.ts').then(({ BRAND_MP4_B64 }) => {
@@ -516,8 +518,11 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
             >
               体验矩阵创作
             </button>
-            <button type="button" className="nop-entry-ghost touch-manipulation" onClick={openFilm}>
+            <button type="button" className="nop-entry-ghost touch-manipulation" onClick={() => openFilm('brand')}>
               ▶ 品牌片 00:35
+            </button>
+            <button type="button" className="nop-entry-ghost touch-manipulation" onClick={() => openFilm('moon')}>
+              ▶ 月球跳舞
             </button>
             <button type="button" data-enter-button="true" className="nop-entry-ghost touch-manipulation" onClick={onEnter}>
               进入 OneFlow 工作台
@@ -718,7 +723,15 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
       {filmOpen ? (
         <div className="nop-entry-film" role="dialog" aria-label="NOP AI 品牌片">
           <button type="button" className="nop-entry-film-close" onClick={() => setFilmOpen(false)} aria-label="关闭品牌片">✕</button>
-          <video controls playsInline preload="none" poster={COVER_IMG} src={filmSrc} />
+          <div className="nop-entry-film-tabs" role="tablist" aria-label="品牌片切换">
+            <button type="button" className={filmKind === 'brand' ? 'is-on' : ''} onClick={() => openFilm('brand')}>品牌片 00:35</button>
+            <button type="button" className={filmKind === 'moon' ? 'is-on' : ''} onClick={() => openFilm('moon')}>月球跳舞</button>
+          </div>
+          {filmKind === 'moon' ? (
+            <video key="moon" controls autoPlay playsInline preload="none" poster="./assets/hero-poster.jpg" src="./assets/temp.mp4" />
+          ) : (
+            <video key="brand" controls autoPlay playsInline preload="none" poster={COVER_IMG} src={filmSrc} />
+          )}
         </div>
       ) : null}
     </div>
