@@ -729,6 +729,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
           <div className="mb-[calc(112px+env(safe-area-inset-bottom,0px))]">
             <button
               type="button"
+              data-enter-button="true"
               onClick={onEnter}
               style={enterButtonStyle}
               className="nop-entry-primary planet-badge-btn touch-manipulation"

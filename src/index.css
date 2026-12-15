@@ -4559,3 +4559,46 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================
+   V18.1 线上实测修复 (2026-12-15)
+   1) 入口层底部「进入 OneFlow 工作台」点不进: 工作台手机底栏
+      .mobile-bottom-nav 与入口层同为 z-50 且 fixed 在底部,
+      底部按钮区域被底栏拦截点击。入口层抬到 z-80 并保证
+      主按钮自身可点, 与右上角「进入工作台」同一 onEnter。
+   2) 导演台「开始导演」仍橙: V14 层
+      .theme-light/.theme-dark .studio-button-primary (特异性 0,2,0)
+      压过 V17.1 去橙层 .studio-button-primary (0,1,0)。
+      本层用同等主题作用域 + 更靠后顺序清橙残留。
+   ============================================================ */
+.nop-entry { z-index: 80 !important; }
+.nop-entry-primary { position: relative; z-index: 2; pointer-events: auto; }
+.studio-button-primary,
+.theme-light .studio-button-primary,
+.theme-dark .studio-button-primary,
+.solar-cta,
+.theme-light .solar-cta,
+.theme-dark .solar-cta,
+.cosmic-stage-cta,
+.constellation-cta {
+  background: linear-gradient(135deg, #8B5CF6 0%, #7438FF 48%, #5B21D6 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(184, 174, 235, 0.55) !important;
+  box-shadow: 0 12px 32px rgba(116, 56, 255, 0.5), inset 0 1px 0 rgba(228, 222, 255, 0.55) !important;
+}
+.studio-button-primary:hover:not(:disabled),
+.theme-light .studio-button-primary:hover:not(:disabled),
+.theme-dark .studio-button-primary:hover:not(:disabled),
+.solar-cta:hover:not(:disabled) {
+  background: linear-gradient(135deg, #9D8EF3 0%, #7438FF 55%, #5B21D6 100%) !important;
+}
+.cosmos-badge-on,
+.theme-light .cosmos-badge-on,
+.theme-dark .cosmos-badge-on {
+  color: #FFFFFF !important;
+  background: linear-gradient(135deg, #7438FF, #5B21D6) !important;
+}
+.planet-badge-btn {
+  box-shadow: 0 16px 44px rgba(116, 56, 255, 0.55), 0 0 0 1px rgba(184, 174, 235, 0.9) inset,
+    0 0 34px rgba(157, 142, 243, 0.4) !important;
+}
