@@ -305,8 +305,28 @@ export default function DirectorDeskWorkspace({
       <div className="solar-desk">
         {/* V15 手机宪法 P0: 品牌口号 / 意图输入 / 开始导演同屏。
             V16 太阳引擎: B 太阳工坊外表 + A 意图宇宙内核 + C 动能控制。 */}
-        <section className="director-brand-band cosmic-stage solar-hero" aria-label="导演台">
-          <span className="solar-sun" aria-hidden="true" />
+        <section className="director-brand-band cosmic-stage solar-hero nop-hero" aria-label="导演台">
+          {/* V17 NOP 紫 VI: 自绘毛笔圆环 + 斜切闪电, 复刻 VI 笔触感 */}
+          <svg className="nop-enso" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <linearGradient id="nop-enso-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#B8AEEB" />
+                <stop offset="55%" stopColor="#9D8EF3" />
+                <stop offset="100%" stopColor="#7438FF" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M168 62 A74 74 0 1 0 172 118"
+              fill="none" stroke="url(#nop-enso-grad)" strokeWidth="17"
+              strokeLinecap="round" strokeDasharray="430 26 60 14"
+              opacity="0.92"
+            />
+            <path
+              d="M186 34 L38 168 L62 172 L196 58 Z"
+              fill="url(#nop-enso-grad)" opacity="0.95"
+            />
+          </svg>
+          <span className="nop-no" aria-hidden="true">NO.00888</span>
           <p className="cosmic-stage-eyebrow solar-eyebrow">ONEFLOW · POWERED BY NOP</p>
           <h1 className="cosmic-stage-title solar-title">让灵感，成为电影。</h1>
           <p className="cosmic-stage-sub solar-sub">一句话，一条片。</p>

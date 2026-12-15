@@ -4060,3 +4060,150 @@ body {
   .solar-sun { animation: none !important; }
   .solar-stage-item, .solar-quick-card, .solar-cta { transition: none !important; }
 }
+
+/* ============================================================
+   V17 NOP 紫 VI (2026-12-15, 用户 Mac「NOP 色彩 VI 12.15」)
+   色板采样: 近黑紫 #05030D / 深紫 #251957 / 电光紫 #7438FF
+   薰衣草 #9D8EF3 / 浅薰衣草 #B8AEEB / 白字。
+   紫黑不是蓝黑: 饱和紫光晕右下发光, 禁灰蓝平底。
+   紫=品牌/智能层, 太阳橙唯一主行动, 信号绿确认。
+   手机宪法规格与 18 入口不变, 只换 VI 表面。
+   ============================================================ */
+.app-shell, .theme-light.app-shell, .theme-dark.app-shell {
+  --nop-void: #05030D;
+  --nop-deep: #12082E;
+  --nop-panel: #170B38;
+  --nop-violet-deep: #251957;
+  --nop-violet: #7438FF;
+  --nop-lavender: #9D8EF3;
+  --nop-lavender-soft: #B8AEEB;
+  --nop-ink: #FFFFFF;
+  --nop-muted: #C9BFF2;
+  --nop-orange: #FF6338;
+  --nop-orange-ink: #2A0E04;
+  --nop-signal: #DBFF40;
+  --studio-bg: #05030D;
+  --studio-bg-secondary: #12082E;
+  --studio-bg-tertiary: #170B38;
+  --studio-text: #FFFFFF;
+  --studio-muted: #C9BFF2;
+  --studio-dim: #B8AEEB;
+  --studio-surface: #170B38;
+  --studio-surface-soft: #12082E;
+  --studio-surface-contrast: #FFFFFF;
+  --studio-border: rgba(157, 142, 243, 0.32);
+  --studio-chrome-bg: rgba(5, 3, 13, 0.92);
+  --studio-signal: #FF6338;
+  --studio-signal-ink: #2A0E04;
+  --studio-link: #B8AEEB;
+  --studio-link-hover: #FFFFFF;
+  --solar-porcelain: #05030D;
+  --solar-paper: #170B38;
+  --solar-ink: #FFFFFF;
+  --solar-muted: #C9BFF2;
+  background:
+    radial-gradient(52rem 30rem at 92% 108%, rgba(116, 56, 255, 0.55), transparent 62%),
+    radial-gradient(38rem 22rem at 108% 30%, rgba(157, 142, 243, 0.28), transparent 60%),
+    radial-gradient(30rem 18rem at -10% -6%, rgba(37, 25, 87, 0.9), transparent 65%),
+    linear-gradient(165deg, #05030D 0%, #0B0620 52%, #1B0B45 100%);
+  color: #FFFFFF;
+  color-scheme: dark;
+}
+.cosmos-bg-canvas { opacity: 0.5; }
+.pointer-aurora-orb { mix-blend-mode: screen; opacity: 0.55; }
+/* 面板: 深紫玻璃 + 薰衣草边, 白字 */
+.studio-panel, .theme-light .studio-panel, .theme-dark .studio-panel,
+.cosmos-quest, .cosmos-quest-main, .constellation-detail,
+.studio-panel-soft, .theme-light .studio-panel-soft, .theme-dark .studio-panel-soft {
+  background: linear-gradient(155deg, rgba(37, 25, 87, 0.72), rgba(18, 8, 46, 0.88)) !important;
+  border: 1px solid rgba(157, 142, 243, 0.32) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(184, 174, 235, 0.18) !important;
+  color: #FFFFFF !important;
+}
+.studio-page-title, .cosmos-hud-title, .cosmos-energy-num { color: #FFFFFF !important; }
+.studio-page-description, .cosmos-energy-label { color: #C9BFF2 !important; }
+.studio-eyebrow, .flowline-eyebrow, .cosmos-eyebrow { color: #B8AEEB !important; }
+.cosmos-badge { color: #C9BFF2; background: rgba(37, 25, 87, 0.7); border-color: rgba(157,142,243,0.4); }
+.cosmos-badge-on { color: #2A0E04; background: #FF6338; }
+/* Hero: VI 海报面, 右下电光紫光晕 + 底部斜线纹理 */
+.director-brand-band.cosmic-stage.solar-hero.nop-hero {
+  background:
+    repeating-linear-gradient(115deg, transparent 0 14px, rgba(184, 174, 235, 0.16) 14px 15px) bottom / 100% 18px no-repeat,
+    radial-gradient(20rem 12rem at 98% 118%, rgba(116, 56, 255, 0.75), transparent 62%),
+    radial-gradient(13rem 8rem at 82% -30%, rgba(157, 142, 243, 0.4), transparent 60%),
+    linear-gradient(155deg, #05030D, #12082E 55%, #251957) !important;
+  border: 1px solid rgba(157, 142, 243, 0.38) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55), 0 0 44px rgba(116, 56, 255, 0.28) !important;
+  color: #FFFFFF !important;
+}
+.nop-enso {
+  position: absolute; right: -26px; bottom: -38px; z-index: 0;
+  width: 168px; height: 168px; pointer-events: none;
+  filter: drop-shadow(0 0 18px rgba(116, 56, 255, 0.65));
+}
+.nop-no {
+  position: absolute; top: 12px; right: 16px; z-index: 1;
+  font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 0.22em;
+  color: #B8AEEB;
+}
+.nop-hero .solar-eyebrow { color: #B8AEEB; position: relative; z-index: 1; }
+.nop-hero .solar-title { color: #FFFFFF; position: relative; z-index: 1; text-shadow: 0 2px 24px rgba(116, 56, 255, 0.55); }
+.nop-hero .solar-sub { color: #C9BFF2; position: relative; z-index: 1; }
+/* 输入舱 / 状态条 / 阶段 / 快捷卡: 深紫面白字 */
+.solar-composer {
+  background: linear-gradient(155deg, rgba(37, 25, 87, 0.66), rgba(18, 8, 46, 0.9));
+  border: 1px solid rgba(157, 142, 243, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+.solar-composer-label { color: #FFFFFF; }
+.solar-intent-input { color: #FFFFFF !important; }
+.solar-intent-input::placeholder { color: #B8AEEB; }
+.solar-composer:focus-within { border-color: #9D8EF3; box-shadow: 0 0 0 4px rgba(116, 56, 255, 0.4); }
+.solar-composer-hint { color: #C9BFF2; }
+.solar-nop-status {
+  background: linear-gradient(120deg, rgba(116, 56, 255, 0.34), rgba(37, 25, 87, 0.8));
+  border: 1px solid rgba(157, 142, 243, 0.5); color: #FFFFFF;
+}
+.solar-nop-core { background: radial-gradient(circle at 38% 38%, #E4DEFF, #9D8EF3 55%, #7438FF); box-shadow: 0 0 14px rgba(116, 56, 255, 0.9); }
+.solar-nop-counts { color: #C9BFF2; }
+.solar-stage-head h2 { color: #FFFFFF; }
+.solar-stage-head span { color: #B8AEEB; }
+.solar-stage-item {
+  background: linear-gradient(160deg, rgba(37, 25, 87, 0.7), rgba(18, 8, 46, 0.92));
+  border: 1px solid rgba(157, 142, 243, 0.34); color: #FFFFFF;
+}
+.solar-stage-no { color: #B8AEEB; }
+.solar-stage-item.is-current { border: 2px solid #9D8EF3; background: linear-gradient(160deg, rgba(116, 56, 255, 0.5), rgba(37, 25, 87, 0.9)); box-shadow: 0 0 22px rgba(116, 56, 255, 0.55); }
+.solar-stage-item.is-done { border-color: rgba(219, 255, 64, 0.7); background: linear-gradient(160deg, rgba(70, 84, 10, 0.55), rgba(18, 8, 46, 0.92)); }
+.solar-quick-card {
+  background: linear-gradient(155deg, rgba(37, 25, 87, 0.72), rgba(18, 8, 46, 0.92));
+  border: 1px solid rgba(157, 142, 243, 0.34); color: #FFFFFF;
+}
+.solar-quick-card span { color: #C9BFF2; }
+.solar-quick-card:first-child { border-top: 4px solid #9D8EF3; }
+.solar-quick-card:last-child { border-top: 4px solid #FF6338; }
+.cosmic-monitor.solar-monitor {
+  background: linear-gradient(155deg, rgba(37, 25, 87, 0.72), rgba(18, 8, 46, 0.92));
+  border: 1px solid rgba(157, 142, 243, 0.4); color: #FFFFFF;
+}
+.solar-monitor .cosmic-monitor-eyebrow { color: #B8AEEB; }
+.solar-monitor .cosmic-monitor-grid strong, .solar-monitor .cosmic-monitor-next { color: #FFFFFF; }
+.solar-monitor .cosmic-monitor-grid span { color: #C9BFF2; }
+/* 导航与底栏: 紫黑玻璃, 选中电光紫 */
+.app-sidebar, .theme-light .app-sidebar, .theme-dark .app-sidebar {
+  background: linear-gradient(180deg, rgba(5, 3, 13, 0.72), rgba(18, 8, 46, 0.86)) !important;
+  border-color: rgba(157, 142, 243, 0.26) !important; color: #FFFFFF;
+}
+.mobile-bottom-nav {
+  background: rgba(5, 3, 13, 0.94) !important;
+  border-top: 1px solid rgba(157, 142, 243, 0.36) !important;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.mobile-bottom-nav-item { color: #C9BFF2; }
+.mobile-bottom-nav-item.is-active { background: linear-gradient(150deg, #7438FF, #9D8EF3); color: #FFFFFF; box-shadow: 0 0 20px rgba(116, 56, 255, 0.6); }
+@media (min-width: 961px) {
+  .nop-enso { width: 250px; height: 250px; right: -30px; bottom: -70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nop-enso { filter: none; }
+}
