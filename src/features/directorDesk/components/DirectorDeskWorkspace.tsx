@@ -301,44 +301,109 @@ export default function DirectorDeskWorkspace({
     : [];
 
   return (
-    <StudioPage className="studio-page-wide">
-      <div className="space-y-6">
-        <div className="director-brand-band cosmic-stage">
-          <div className="cosmic-stage-main">
-            <p className="cosmic-stage-eyebrow">ONEFLOW DIRECTOR STUDIO · 片场就绪</p>
-            <h1 className="cosmic-stage-title">让灵感，成为电影。</h1>
-            <p className="cosmic-stage-sub">一句话，一条片。描述你的想法，剩下的交给 AI 导演——意图 → 选角 → 画面 → 声音 → 成片 → 发布。</p>
-            <div className="cosmic-stage-entry">
-              <input
-                value={idea}
-                onChange={(event) => setIdea(event.target.value)}
-                onKeyDown={(event) => { if (event.key === 'Enter') handleStartDirecting(); }}
-                placeholder="输入你的电影灵感，例如：红风衣女孩走进火星日落…"
-                aria-label="输入你的电影灵感"
-                className="cosmic-stage-input"
-              />
-              <button type="button" onClick={handleStartDirecting} className="studio-button studio-button-primary cosmic-stage-cta">
-                开始导演
-                <TechIcon name="arrowEast" className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="cosmic-stage-tools">
-              <button type="button" onClick={() => onNavigate('inspirationBlindbox')} className="cosmic-stage-tool">灵感盲盒 · 没想法先抽一个</button>
-              <button type="button" onClick={() => onNavigate('ugcRemake')} className="cosmic-stage-tool">爆款复刻台 · 锁分镜换钩子</button>
-            </div>
-          </div>
-          <aside className="cosmic-monitor" aria-label="片场监视器">
-            <p className="cosmic-monitor-eyebrow">片场监视器 · 真实进度</p>
-            <div className="cosmic-monitor-grid">
-              <div><strong><AnimatedNumber value={projectCount} /></strong><span>创作项目</span></div>
-              <div><strong><AnimatedNumber value={queueCount} /></strong><span>任务队列</span></div>
-              <div><strong><AnimatedNumber value={summary.checklistDone} suffix={`/${summary.checklistTotal}`} /></strong><span>制作清单</span></div>
-              <div><strong>{summary.routeLabel}</strong><span>当前路线</span></div>
-            </div>
-            <p className="cosmic-monitor-next">下一步：{approvalCard.title}</p>
-          </aside>
+    <StudioPage className="studio-page-wide solar-page">
+      <div className="solar-desk">
+        {/* V15 手机宪法 P0: 品牌口号 / 意图输入 / 开始导演同屏。
+            V16 太阳引擎: B 太阳工坊外表 + A 意图宇宙内核 + C 动能控制。 */}
+        <section className="director-brand-band cosmic-stage solar-hero" aria-label="导演台">
+          <span className="solar-sun" aria-hidden="true" />
+          <p className="cosmic-stage-eyebrow solar-eyebrow">ONEFLOW · POWERED BY NOP</p>
+          <h1 className="cosmic-stage-title solar-title">让灵感，成为电影。</h1>
+          <p className="cosmic-stage-sub solar-sub">一句话，一条片。</p>
+        </section>
+
+        <div className="solar-composer">
+          <label className="solar-composer-label" htmlFor="solar-intent-input">
+            你的电影意图
+          </label>
+          <textarea
+            id="solar-intent-input"
+            value={idea}
+            onChange={(event) => setIdea(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                handleStartDirecting();
+              }
+            }}
+            placeholder="例如：红风衣女孩走进火星日落，15 秒英文带货…"
+            aria-label="输入你的电影灵感"
+            rows={2}
+            className="cosmic-stage-input solar-intent-input"
+          />
+          <p className="solar-composer-hint">不用先选模型，NOP 为你的意图寻找执行路径。</p>
         </div>
 
+        <button
+          type="button"
+          onClick={handleStartDirecting}
+          className="studio-button studio-button-primary cosmic-stage-cta solar-cta"
+        >
+          开始导演
+          <TechIcon name="arrowEast" className="h-4 w-4" />
+        </button>
+
+        {/* P1: NOP 状态条, 真实计数, 不模拟执行 */}
+        <div className="solar-nop-status" role="status">
+          <span className="solar-nop-core" aria-hidden="true" />
+          <span className="solar-nop-label">
+            NOP CORE · {idea.trim() ? '意图已就绪，待你确认' : '等待意图'}
+          </span>
+          <span className="solar-nop-counts">
+            项目 {projectCount} · 队列 {queueCount} · 清单 {summary.checklistDone}/{summary.checklistTotal}
+          </span>
+        </div>
+
+        {/* P1: 六阶段等宽轨道 (手机), 桌面用下方星球轨道地图 */}
+        <div className="solar-stage-head">
+          <h2>六幕创作</h2>
+          <span>DIRECTOR / 0{summary.checklistDone} · {summary.routeLabel}</span>
+        </div>
+        <nav className="solar-stage-track" aria-label="六阶段创作">
+          {STAGE_META.map((stage, index) => (
+            <button
+              key={stage.id}
+              type="button"
+              onClick={() => onNavigate(stage.target)}
+              aria-current={trail[index].isCurrent ? 'step' : undefined}
+              className={cx(
+                'solar-stage-item',
+                trail[index].isCurrent && 'is-current',
+                summary.stageStatus[stage.id] === 'done' && 'is-done',
+              )}
+            >
+              <span className="solar-stage-orb" aria-hidden="true" />
+              <span className="solar-stage-no">{String(index + 1).padStart(2, '0')}</span>
+              <span className="solar-stage-label">{stage.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* P2: 高频快捷工具 */}
+        <div className="cosmic-stage-tools solar-quick-tools">
+          <button type="button" onClick={() => onNavigate('inspirationBlindbox')} className="cosmic-stage-tool solar-quick-card">
+            <strong>灵感盲盒</strong>
+            <span>没想法先抽一个</span>
+          </button>
+          <button type="button" onClick={() => onNavigate('ugcRemake')} className="cosmic-stage-tool solar-quick-card">
+            <strong>爆款复刻台</strong>
+            <span>锁分镜换钩子</span>
+          </button>
+        </div>
+
+        {/* P3: 片场监视器移出手机首屏, 真实进度保留 */}
+        <aside className="cosmic-monitor solar-monitor" aria-label="片场监视器">
+          <p className="cosmic-monitor-eyebrow">片场监视器 · 真实进度</p>
+          <div className="cosmic-monitor-grid">
+            <div><strong><AnimatedNumber value={projectCount} /></strong><span>创作项目</span></div>
+            <div><strong><AnimatedNumber value={queueCount} /></strong><span>任务队列</span></div>
+            <div><strong><AnimatedNumber value={summary.checklistDone} suffix={`/${summary.checklistTotal}`} /></strong><span>制作清单</span></div>
+            <div><strong>{summary.routeLabel}</strong><span>当前路线</span></div>
+          </div>
+          <p className="cosmic-monitor-next">下一步：{approvalCard.title}</p>
+        </aside>
+
+        <div className="solar-constellation-wrap">
         <PipelineConstellation
           stages={STAGE_META.map((stage, index) => ({
             ...stage,
@@ -349,6 +414,7 @@ export default function DirectorDeskWorkspace({
           }))}
           onNavigate={onNavigate}
         />
+        </div>
 
         <StudioPanel
           className="approval-live cosmos-quest-main border-l-[3px] border-l-[var(--studio-signal)] p-5"
