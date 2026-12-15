@@ -737,3 +737,51 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
     </div>
   );
 }
+
+/**
+ * V18.7 导演台回路: 进入状态被 session 记住后入口页不再出现,
+ * 用户在工作台里找不到品牌片/月球跳舞。工作台常驻浮动入口:
+ * 双片弹窗 (品牌片/月球跳舞可切换) + 返回官网回到入口页。
+ * 记住状态保留, 但必须有回路。
+ */
+export function BrandFilmDock({ onReturn }: { onReturn: () => void }) {
+  const [filmOpen, setFilmOpen] = useState(false);
+  const [filmKind, setFilmKind] = useState<'brand' | 'moon'>('moon');
+  const [filmSrc, setFilmSrc] = useState('');
+  const openFilm = (kind: 'brand' | 'moon') => {
+    setFilmKind(kind);
+    setFilmOpen(true);
+    if (!filmSrc) {
+      void import('./nopEntryVideo.ts').then(({ BRAND_MP4_B64 }) => {
+        const bytes = Uint8Array.from(atob(BRAND_MP4_B64), (c) => c.charCodeAt(0));
+        setFilmSrc(URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' })));
+      });
+    }
+  };
+  return (
+    <>
+      <div className="nop-film-dock" role="group" aria-label="品牌片与官网入口">
+        <button type="button" className="nop-film-dock-main touch-manipulation" onClick={() => openFilm('moon')}>
+          ▶ 品牌片 / 月球跳舞
+        </button>
+        <button type="button" className="nop-film-dock-return touch-manipulation" onClick={onReturn}>
+          返回官网
+        </button>
+      </div>
+      {filmOpen ? (
+        <div className="nop-entry-film" role="dialog" aria-label="NOP AI 品牌片">
+          <button type="button" className="nop-entry-film-close" onClick={() => setFilmOpen(false)} aria-label="关闭品牌片">✕</button>
+          <div className="nop-entry-film-tabs" role="tablist" aria-label="品牌片切换">
+            <button type="button" className={filmKind === 'brand' ? 'is-on' : ''} onClick={() => openFilm('brand')}>品牌片 00:35</button>
+            <button type="button" className={filmKind === 'moon' ? 'is-on' : ''} onClick={() => openFilm('moon')}>月球跳舞</button>
+          </div>
+          {filmKind === 'moon' ? (
+            <video key="moon" controls autoPlay playsInline preload="none" poster="./assets/hero-poster.jpg" src="./assets/temp.mp4" />
+          ) : (
+            <video key="brand" controls autoPlay playsInline preload="none" poster={COVER_IMG} src={filmSrc} />
+          )}
+        </div>
+      ) : null}
+    </>
+  );
+}

@@ -4724,3 +4724,66 @@ body {
 
 /* V18.6 双品牌片切换 */
 .nop-entry-film-tabs{display:flex;gap:8px;justify-content:center;margin:0 auto 12px}.nop-entry-film-tabs button{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid rgba(180,162,255,.45);background:rgba(20,12,46,.72);color:#F8F8FF}.nop-entry-film-tabs button.is-on{background:linear-gradient(135deg,#6040DF,#815AFF);border-color:transparent}
+
+/* ============================================================
+   V18.7 手机 390 首屏按钮上提 (2026-12-15)
+   实测 390x797: 标题三卡在首屏, 但体验矩阵创作/品牌片/
+   月球跳舞排在构图说明+市场切换+缩略切换之后, 需下滑半屏;
+   联系团队折两行跨出顶栏。
+   修: 手机 hero 改 flex 纵列重排, 按钮排紧跟三卡 (order 5),
+   说明/市场/缩略/演示徽标移到按钮之后; 压缩纵向间距,
+   体验整行 + 双品牌片并排, 重复的进入工作台按钮手机隐藏
+   (顶栏已有同一 onEnter, 首次点击逻辑不变)。
+   高度预算 390x797: 顶栏62+上距14+眉题15+标题91+说明63
+   +三卡297+按钮排99+间距约30 = 约671 < 797, 同屏可点。
+   桌面双栏 (>=1024) 与平板 (>=720) 不受影响。
+   ============================================================ */
+@media (max-width: 719px) {
+  .nop-entry-topbar { padding: 0 14px; gap: 8px; }
+  .nop-entry-brand { gap: 6px; flex: none; }
+  .nop-entry-logo { width: 30px; height: 30px; }
+  .nop-entry-brand-name { font-size: 15px; }
+  .nop-entry-topbar-actions { gap: 6px; flex: none; }
+  .nop-entry-topbar-enter {
+    min-height: 38px; padding: 0 11px; font-size: 12px; white-space: nowrap;
+  }
+  .nop-entry-contact {
+    flex: none; padding: 8px 11px; font-size: 12px;
+    white-space: nowrap; line-height: 1.2;
+  }
+  .nop-entry-hero {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 14px 16px 26px;
+  }
+  .nop-entry-eyebrow { order: 1; font-size: 11px; }
+  .nop-entry-title { order: 2; margin-top: 6px; font-size: 38px; line-height: 1.14; }
+  .nop-entry-lead {
+    order: 3; margin-top: 6px; max-width: 340px;
+    font-size: 13.5px; line-height: 1.55;
+  }
+  .nop-entry-stage { order: 4; width: 100%; margin-top: 8px; }
+  .nop-entry-hero-actions {
+    order: 5; width: 100%; max-width: 358px;
+    margin-top: 10px; gap: 8px;
+  }
+  .nop-entry-hero-actions .nop-entry-primary {
+    flex: 1 1 100%; height: 47px; min-height: 47px; padding: 0 16px;
+  }
+  .nop-entry-hero-actions .nop-entry-ghost {
+    flex: 1 1 0; min-height: 44px; padding: 0 8px;
+    font-size: 13.5px; white-space: nowrap;
+  }
+  .nop-entry-hero-actions button:nth-child(4) { display: none; }
+  .nop-entry-stage-meta { order: 6; margin-top: 12px; }
+  .nop-entry-dots { order: 7; }
+  .nop-entry-market-switch { order: 8; }
+  .nop-entry-base { order: 9; }
+  .nop-entry-demo-badge { order: 10; margin-top: 14px; }
+}
+
+/* V18.7 导演台回路浮动入口: 手机在底栏上方右下, 同屏可见可点 */
+.nop-film-dock{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:110;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.nop-film-dock button{min-height:44px;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 14px 36px rgba(96,64,223,.5)}
+.nop-film-dock-main{border:1px solid rgba(180,162,255,.7);background:linear-gradient(135deg,#6040DF,#815AFF);color:#F8F8FF}
+.nop-film-dock-return{border:1px solid rgba(180,162,255,.55);background:rgba(5,5,11,.86);color:#F8F8FF}
+@media (min-width:720px){.nop-film-dock{right:24px;bottom:24px;flex-direction:row}}

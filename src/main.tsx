@@ -1,7 +1,7 @@
 import {StrictMode, Suspense, useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {AppErrorBoundary} from './features/app/components/AppErrorBoundary.tsx';
-import {StartupSplash} from './features/app/components/StartupSplash.tsx';
+import {BrandFilmDock, StartupSplash} from './features/app/components/StartupSplash.tsx';
 import {importWithRetry, lazyWithRetry} from './features/app/utils/lazyWithRetry.ts';
 import './index.css';
 
@@ -127,6 +127,14 @@ function Root() {
         </AppErrorBoundary>
       ) : null}
       {showSplash ? <StartupSplash onEnter={handleEnter} /> : null}
+      {!showSplash && mountApp ? (
+        <BrandFilmDock
+          onReturn={() => {
+            setSplashDismissedFlag(false);
+            setShowSplash(true);
+          }}
+        />
+      ) : null}
       {!mountApp && !showSplash ? (
         // 极慢网络下用户已点进入、工作台 chunk 还没到：深色底等待，
         // 与开屏背景同色，不闪白、不黑屏。
