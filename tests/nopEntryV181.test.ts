@@ -13,7 +13,7 @@ test('V18.1 入口底部按钮与右上角同一进入逻辑且不被底栏拦�
   assert.ok(v181.length > 500, 'V18.1 CSS layer present');
   // 三处进入按钮(右上角/首屏/页脚)全部 onEnter, 两处主按钮带接线标记
   assert.equal((splash.match(/onClick=\{onEnter\}/g) ?? []).length, 3);
-  assert.equal((splash.match(/data-enter-button="true"/g) ?? []).length, 2);
+  assert.equal((splash.match(/data-enter-button="true"/g) ?? []).length, 3);
   // 入口层 z-80 压过工作台手机底栏 z-50
   assert.match(v181, /\.nop-entry \{ z-index: 80 !important; \}/);
   assert.match(v181, /\.nop-entry-primary \{[^}]*pointer-events: auto/);

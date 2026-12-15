@@ -187,7 +187,7 @@ export function PipelineConstellation({ stages, onNavigate }: Props) {
             <linearGradient id="constellation-line" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#7C3AED" />
               <stop offset="22%" stopColor="#DB2777" />
-              <stop offset="45%" stopColor="#EA580C" />
+              <stop offset="45%" stopColor="#9D8EF3" />
               <stop offset="68%" stopColor="#0891B2" />
               <stop offset="100%" stopColor="#059669" />
             </linearGradient>
@@ -204,7 +204,7 @@ export function PipelineConstellation({ stages, onNavigate }: Props) {
             <path
               d={constellationPath(nodes.slice(0, doneCount))}
               fill="none"
-              stroke="#FFB800"
+              stroke="#B8AEEB"
               strokeWidth="4"
               strokeLinecap="round"
               opacity="0.9"

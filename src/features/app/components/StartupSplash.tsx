@@ -5,6 +5,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { CAMPAIGN_IMG, COVER_IMG, GLOBE_IMG, NOP_LOGO } from './nopEntryAssets.ts';
 
 /**
  * OneFlow V18 入口层（原创实现，2026-12-15）。
@@ -145,83 +146,23 @@ function VioletRing({ className }: { className?: string }) {
   );
 }
 
-/** 三种构图的自绘示意画面（无外部素材）。 */
+/** 三种构图：GPT 原包 campaign 素材三裁切（产品/人物/质地）。 */
+const CAMPAIGN_POS: Record<CompositionId, string> = {
+  product: '0% 47%',
+  person: '49.1% 43%',
+  texture: '100% 48%',
+};
 function CompositionArt({ id }: { id: CompositionId }) {
-  if (id === 'product') {
-    return (
-      <svg className="nop-entry-art" viewBox="0 0 180 320" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="nop-entry-bottle" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#B4A2FF" />
-            <stop offset="45%" stopColor="#815AFF" />
-            <stop offset="100%" stopColor="#6040DF" />
-          </linearGradient>
-          <radialGradient id="nop-entry-halo" cx="0.5" cy="0.42" r="0.55">
-            <stop offset="0%" stopColor="#815AFF" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#815AFF" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="180" height="320" fill="#0B0B1E" />
-        <rect width="180" height="320" fill="url(#nop-entry-halo)" />
-        <ellipse cx="90" cy="272" rx="52" ry="10" fill="#6040DF" opacity="0.45" />
-        <rect x="76" y="52" width="28" height="34" rx="5" fill="#2A1B63" />
-        <rect x="70" y="84" width="40" height="16" rx="4" fill="#B4A2FF" />
-        <rect x="52" y="100" width="76" height="168" rx="18" fill="url(#nop-entry-bottle)" />
-        <rect x="64" y="112" width="14" height="140" rx="7" fill="#F8F8FF" opacity="0.35" />
-        <rect x="66" y="168" width="48" height="52" rx="6" fill="#05050B" opacity="0.55" />
-        <text x="90" y="192" textAnchor="middle" fontSize="13" fontWeight="700" fill="#F8F8FF">NOP</text>
-        <text x="90" y="208" textAnchor="middle" fontSize="7" letterSpacing="2" fill="#B7B6CA">SERUM</text>
-        <circle cx="140" cy="70" r="3" fill="#F8F8FF" opacity="0.9" />
-        <circle cx="38" cy="120" r="2" fill="#B4A2FF" opacity="0.8" />
-      </svg>
-    );
-  }
-  if (id === 'person') {
-    return (
-      <svg className="nop-entry-art" viewBox="0 0 180 320" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="nop-entry-person-bg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1B1440" />
-            <stop offset="100%" stopColor="#0B0B1E" />
-          </linearGradient>
-          <linearGradient id="nop-entry-skin" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#E9E2FF" />
-            <stop offset="100%" stopColor="#B4A2FF" />
-          </linearGradient>
-        </defs>
-        <rect width="180" height="320" fill="url(#nop-entry-person-bg)" />
-        <circle cx="90" cy="128" r="74" fill="none" stroke="#815AFF" strokeWidth="2" strokeDasharray="330 135" strokeLinecap="round" opacity="0.8" transform="rotate(-30 90 128)" />
-        <path d="M28 320 C34 252 58 228 90 228 C122 228 146 252 152 320 Z" fill="#6040DF" />
-        <circle cx="90" cy="150" r="52" fill="url(#nop-entry-skin)" />
-        <path d="M38 150 C36 96 62 72 90 72 C118 72 144 96 142 150 C142 118 122 98 90 98 C58 98 38 118 38 150 Z" fill="#241254" />
-        <circle cx="72" cy="152" r="3.4" fill="#241254" />
-        <circle cx="108" cy="152" r="3.4" fill="#241254" />
-        <path d="M76 178 Q90 188 104 178" fill="none" stroke="#6040DF" strokeWidth="3" strokeLinecap="round" />
-        <rect x="128" y="196" width="26" height="58" rx="7" fill="#815AFF" />
-        <rect x="136" y="184" width="10" height="14" rx="3" fill="#B4A2FF" />
-        <path d="M141 214 q7 10 0 16 q-7 -6 0 -16" fill="#F8F8FF" opacity="0.9" />
-      </svg>
-    );
-  }
   return (
-    <svg className="nop-entry-art" viewBox="0 0 180 320" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="nop-entry-texture" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#2A1B63" />
-          <stop offset="55%" stopColor="#6040DF" />
-          <stop offset="100%" stopColor="#815AFF" />
-        </linearGradient>
-      </defs>
-      <rect width="180" height="320" fill="url(#nop-entry-texture)" />
-      <path d="M-10 90 C40 50 90 130 140 90 C170 66 190 84 200 74 L200 150 C150 190 100 110 50 150 C20 174 0 158 -10 166 Z" fill="#B4A2FF" opacity="0.35" />
-      <path d="M-10 190 C40 150 90 230 140 190 C170 166 190 184 200 174 L200 250 C150 290 100 210 50 250 C20 274 0 258 -10 266 Z" fill="#F8F8FF" opacity="0.22" />
-      <path d="M-10 40 C50 0 110 70 200 20 L200 0 L-10 0 Z" fill="#05050B" opacity="0.35" />
-      <circle cx="56" cy="120" r="16" fill="#F8F8FF" opacity="0.28" />
-      <circle cx="122" cy="206" r="22" fill="#F8F8FF" opacity="0.2" />
-      <circle cx="88" cy="262" r="10" fill="#B4A2FF" opacity="0.5" />
-      <circle cx="140" cy="96" r="7" fill="#F8F8FF" opacity="0.55" />
-      <path d="M90 118 q16 24 0 38 q-16 -14 0 -38" fill="#F8F8FF" opacity="0.92" />
-    </svg>
+    <img
+      className="nop-entry-art nop-entry-photo"
+      src={CAMPAIGN_IMG}
+      
+      sizes="(max-width: 720px) 60vw, 320px"
+      alt=""
+      loading="lazy"
+      style={{ objectPosition: CAMPAIGN_POS[id] }}
+    />
   );
 }
 
@@ -249,6 +190,17 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
   const [playhead, setPlayhead] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [exportNote, setExportNote] = useState('');
+  const [filmOpen, setFilmOpen] = useState(false);
+  const [filmSrc, setFilmSrc] = useState('');
+  const openFilm = () => {
+    setFilmOpen(true);
+    if (!filmSrc) {
+      void import('./nopEntryVideo.ts').then(({ BRAND_MP4_B64 }) => {
+        const bytes = Uint8Array.from(atob(BRAND_MP4_B64), (c) => c.charCodeAt(0));
+        setFilmSrc(URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' })));
+      });
+    }
+  };
 
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const suppressClickRef = useRef(0);
@@ -467,23 +419,32 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
 
       <header className="nop-entry-topbar">
         <div className="nop-entry-brand">
-          <VioletRing className="nop-entry-brand-ring" />
+          <img className="nop-entry-logo" src={NOP_LOGO} alt="NOP AI" loading="lazy" />
           <span className="nop-entry-brand-name">NOP AI</span>
-          <span className="nop-entry-brand-sub">全球分发</span>
         </div>
-        <button type="button" className="nop-entry-topbar-enter touch-manipulation" onClick={onEnter}>
-          进入工作台
-        </button>
+        <nav className="nop-entry-nav" aria-label="入口导航">
+          <button type="button" onClick={() => window.scrollTo({ top: 0 })}>内容矩阵</button>
+          <button type="button" onClick={() => storyboardRef.current?.scrollIntoView({ behavior: 'smooth' })}>创作实验室</button>
+          <button type="button" onClick={() => compareRef.current?.scrollIntoView({ behavior: 'smooth' })}>品牌案例</button>
+        </nav>
+        <div className="nop-entry-topbar-actions">
+          <button type="button" data-enter-button="true" className="nop-entry-topbar-enter touch-manipulation" onClick={onEnter}>
+            OneFlow 工作台
+          </button>
+          <button type="button" className="nop-entry-contact touch-manipulation" onClick={() => document.querySelector('.nop-entry-footer')?.scrollIntoView({ behavior: 'smooth' })}>
+            联系团队
+          </button>
+        </div>
       </header>
 
       <main className="nop-entry-main">
         {/* 首屏：一款产品，三种构图 */}
         <section className="nop-entry-hero" aria-label="NOP AI 全球分发">
-          <p className="nop-entry-eyebrow">品牌内容资产 · 一款产品，全球版本</p>
-          <h1 className="nop-entry-title">一款产品，<br />拍出全球版本</h1>
+          <p className="nop-entry-eyebrow">AI CONTENT MATRIX</p>
+          <h1 className="nop-entry-title">一款产品，<br /><span>多国内容矩阵</span></h1>
           <p className="nop-entry-lead">
-            同一款产品，三种构图、三个市场、九种开场。锁住分镜，只换首三秒，
-            品牌内容资产一次备齐。
+            用 AI 制作本地化短视频，协同运营海外 TikTok 账号，
+            让每次发布都为品牌积累内容与受众洞察。
           </p>
           <p className="nop-entry-demo-badge">{DEMO_NOTICE}</p>
 
@@ -530,23 +491,36 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
             ))}
           </div>
 
+          <div className="nop-entry-market-switch" role="group" aria-label="首屏市场切换">
+            {MARKETS.map((item) => (
+              <button key={item.id} type="button" className={item.id === market.id ? 'is-on' : ''}
+                onClick={() => selectVersion(item, item.openings[0], false)}>{item.name}</button>
+            ))}
+            <span>拖动切换镜头</span>
+          </div>
+          <div className="nop-entry-base">
+            <strong>创意演示 / 夜间精华</strong>
+            {COMPOSITIONS.map((item, index) => (
+              <button key={item.id} type="button" className={index === compositionIndex ? 'is-on' : ''}
+                onClick={() => handleCardClick(index)}>
+                {item.id === 'product' ? '产品特写' : item.id === 'person' ? '人物出镜' : '质地微距'}
+              </button>
+            ))}
+          </div>
           <div className="nop-entry-hero-actions">
             <button
               type="button"
-              data-enter-button="true"
-              onClick={onEnter}
+              onClick={() => storyboardRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
               style={enterButtonStyle}
               className="nop-entry-primary planet-badge-btn touch-manipulation"
-              aria-label="进入 OneFlow 工作台"
             >
-              进入 OneFlow 工作台
+              体验矩阵创作
             </button>
-            <button
-              type="button"
-              className="nop-entry-ghost touch-manipulation"
-              onClick={() => storyboardRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
-            >
-              看九版演示 ↓
+            <button type="button" className="nop-entry-ghost touch-manipulation" onClick={openFilm}>
+              ▶ 品牌片 00:35
+            </button>
+            <button type="button" data-enter-button="true" className="nop-entry-ghost touch-manipulation" onClick={onEnter}>
+              进入 OneFlow 工作台
             </button>
           </div>
         </section>
@@ -720,7 +694,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
         </section>
 
         <footer className="nop-entry-footer">
-          <VioletRing className="nop-entry-footer-ring" />
+          <img className="nop-entry-globe" src={GLOBE_IMG} alt="" loading="lazy" />
           <p className="nop-entry-footer-brand">NOP AI · 全球分发 · 品牌内容资产</p>
           <p>
             本页为{DEMO_NOTICE}；画面为自绘示意，非真实生成结果。
@@ -741,6 +715,12 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
           <p className="nop-entry-company">丸霹斯（杭州）科技有限公司</p>
         </footer>
       </main>
+      {filmOpen ? (
+        <div className="nop-entry-film" role="dialog" aria-label="NOP AI 品牌片">
+          <button type="button" className="nop-entry-film-close" onClick={() => setFilmOpen(false)} aria-label="关闭品牌片">✕</button>
+          <video controls playsInline preload="none" poster={COVER_IMG} src={filmSrc} />
+        </div>
+      ) : null}
     </div>
   );
 }

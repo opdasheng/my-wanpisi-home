@@ -173,17 +173,10 @@ function shouldStartInMockMode(): boolean {
 export default function App() {
   const prefersReducedMotion = useReducedMotion();
   const [hasKey, setHasKey] = useState<boolean | null>(null);
-  const [showStartupSplash, setShowStartupSplash] = useState(() => {
-    if (typeof window === 'undefined') {
-      return true;
-    }
-
-    try {
-      return window.sessionStorage.getItem(STARTUP_SPLASH_SESSION_KEY) !== '1';
-    } catch {
-      return true;
-    }
-  });
+  // V18.3: 入口层只由 main.tsx 的 Root 持有。App 在开屏底下预挂载时
+  // 若再叠一层自己的开屏, 用户首次点「进入工作台」只会揭开第二层
+  // 相同的入口页 (看起来像回顶部), 第二次点击才进。恒 false 根治。
+  const [showStartupSplash, setShowStartupSplash] = useState(false);
   const [useMockMode] = useState(shouldStartInMockMode);
   const [view, setView] = useState<View>('directorDesk');
   const [isReinitializingAppDatabase, setIsReinitializingAppDatabase] = useState(false);

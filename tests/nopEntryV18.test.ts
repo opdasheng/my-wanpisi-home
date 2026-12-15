@@ -98,5 +98,7 @@ test('V18 诚实边界: 静态预设演示标注, 无未核对案例与联系方
   // 未核对的联系方式与案例数字不得上线展示
   assert.doesNotMatch(splash, /微信|WeChat|weixin/i);
   assert.doesNotMatch(splash, /1[3-9]\d{9}/);
-  assert.doesNotMatch(splash, /brand\.mp4|campaign\.png/);
+  // V18.4 用户批准原包素材还原: campaign/brand 素材上线, 微信仍不公开
+  assert.match(splash, /CAMPAIGN_IMG/);
+  assert.match(splash, /BRAND_MP4_B64/);
 });
