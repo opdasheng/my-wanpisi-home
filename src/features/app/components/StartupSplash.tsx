@@ -1,424 +1,745 @@
 import {
+  useEffect,
+  useMemo,
   useRef,
   useState,
-  useEffect,
-  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { Volume2, VolumeX } from '../../../components/studio/techIconShim.tsx';
 
-import { FlowlineLockup } from '../../../components/studio/FlowlineBrand.tsx';
-import {
-  ENTER_BUTTON_HEIGHT_PX,
-  ENTER_BUTTON_MIN_WIDTH_PX,
-} from '../utils/splashLayout.ts';
+/**
+ * OneFlow V18 入口层（原创实现，2026-12-15）。
+ *
+ * 对外讲 NOP AI 全球分发与品牌内容资产：一款产品、三种构图、
+ * 三个市场各三种开场，锁分镜只换首三秒。全部内容为静态预设演示：
+ * 未接通生成、投放、获客与预约；画面为自绘 CSS/SVG 示意，
+ * 不是真实生成结果。案例数据与联系方式未核对，不在此展示。
+ * 「进入工作台」走 onEnter，工作台功能入口不受本层影响。
+ */
 
 type StartupSplashProps = {
   onEnter: () => void;
 };
 
-const clampPercent = (value: number) => Math.max(0, Math.min(100, value));
-const STARTUP_TITLE = 'OneFlow';
-const TYPEWRITER_START_DELAY_MS = 120;
-const TYPEWRITER_INTERVAL_MS = 70;
-const TITLE_COMPANION_REVEAL_DELAY_MS = 150;
-const ENTER_BUTTON_REVEAL_DELAY_MS = 500;
-const EXIT_ANIMATION_MS = 950;
+type CompositionId = 'product' | 'person' | 'texture';
+
+type Opening = {
+  id: string;
+  angle: string;
+  hook: string;
+  gloss: string;
+};
+
+type Market = {
+  id: string;
+  name: string;
+  language: string;
+  openings: Opening[];
+  doseLine: string;
+  guideLine: string;
+};
+
+const COMPOSITIONS: { id: CompositionId; name: string; note: string }[] = [
+  { id: 'product', name: '产品构图', note: '瓶身居中，品牌一眼认出' },
+  { id: 'person', name: '人物构图', note: '真人场景，代入使用时刻' },
+  { id: 'texture', name: '质地构图', note: '质地特写，放大触感' },
+];
+
+const MARKETS: Market[] = [
+  {
+    id: 'us',
+    name: '美国',
+    language: 'English',
+    openings: [
+      { id: 'us-a', angle: '痛点直给', hook: 'Still guessing how much serum to use?', gloss: '还在猜精华该用多少？' },
+      { id: 'us-b', angle: '数字钩子', hook: 'Two drops. That is the whole routine.', gloss: '两滴，就是全部步骤。' },
+      { id: 'us-c', angle: '场景切入', hook: 'Your 7 a.m. skin, before coffee.', gloss: '早上 7 点、咖啡之前的皮肤状态。' },
+    ],
+    doseLine: 'Press once — watch the measured dose.',
+    guideLine: 'Tap to see sizes and shades.',
+  },
+  {
+    id: 'jp',
+    name: '日本',
+    language: '日本語',
+    openings: [
+      { id: 'jp-a', angle: '痛点直给', hook: '量、なんとなくで決めていませんか？', gloss: '用量，是不是一直凭感觉？' },
+      { id: 'jp-b', angle: '数字钩子', hook: '2滴で、朝のケアは終わり。', gloss: '两滴，结束晨间护理。' },
+      { id: 'jp-c', angle: '场景切入', hook: '出かける前の3分で。', gloss: '出门前的 3 分钟。' },
+    ],
+    doseLine: '1プッシュで、適量が見える。',
+    guideLine: 'サイズと色を見る。',
+  },
+  {
+    id: 'es',
+    name: '西班牙',
+    language: 'Español',
+    openings: [
+      { id: 'es-a', angle: '痛点直给', hook: '¿Sigues adivinando cuánto sérum usar?', gloss: '还在猜精华该用多少？' },
+      { id: 'es-b', angle: '数字钩子', hook: 'Dos gotas. Nada más.', gloss: '两滴，仅此而已。' },
+      { id: 'es-c', angle: '场景切入', hook: 'Tu piel a las 7 de la mañana.', gloss: '早上 7 点的皮肤状态。' },
+    ],
+    doseLine: 'Un toque y ves la dosis exacta.',
+    guideLine: 'Toca para ver tamaños y tonos.',
+  },
+];
+
+type Shot = {
+  start: number;
+  end: number;
+  title: string;
+  visual: string;
+  subtitle: string;
+  locked: boolean;
+};
+
+function shotsFor(market: Market, opening: Opening, editedHook: string | undefined): Shot[] {
+  return [
+    {
+      start: 0,
+      end: 3,
+      title: '开场钩子',
+      visual: '首三秒只换这一镜：构图与开场句随版本切换',
+      subtitle: editedHook ?? opening.hook,
+      locked: false,
+    },
+    {
+      start: 3,
+      end: 10,
+      title: '用量演示',
+      visual: '锁定分镜：按压出液，定量一滴落入掌心（预设示意）',
+      subtitle: market.doseLine,
+      locked: true,
+    },
+    {
+      start: 10,
+      end: 15,
+      title: '商品引导',
+      visual: '锁定分镜：瓶身与规格同框，引导查看商品（预设示意）',
+      subtitle: market.guideLine,
+      locked: true,
+    },
+  ];
+}
+
+const DEMO_NOTICE = '静态预设演示 · 未接通生成 / 投放 / 获客 / 预约';
+
+/** 紫色飞白星环：自绘 SVG，多段弧线粗细与透明度渐变，留断口。 */
+function VioletRing({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="nop-entry-ring-grad" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stopColor="#6040DF" />
+          <stop offset="55%" stopColor="#815AFF" />
+          <stop offset="100%" stopColor="#B4A2FF" />
+        </linearGradient>
+      </defs>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="url(#nop-entry-ring-grad)" strokeWidth="3" strokeDasharray="430 110" strokeLinecap="round" opacity="0.95" transform="rotate(-38 100 100)" />
+      <circle cx="100" cy="100" r="78" fill="none" stroke="#B4A2FF" strokeWidth="7" strokeDasharray="300 190" strokeLinecap="round" opacity="0.5" transform="rotate(24 100 100)" />
+      <circle cx="100" cy="100" r="93" fill="none" stroke="#815AFF" strokeWidth="1.6" strokeDasharray="180 404" strokeLinecap="round" opacity="0.65" transform="rotate(128 100 100)" />
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#6040DF" strokeWidth="10" strokeDasharray="120 320" strokeLinecap="round" opacity="0.35" transform="rotate(-96 100 100)" />
+      <circle cx="168" cy="42" r="3.2" fill="#F8F8FF" opacity="0.9" />
+      <circle cx="30" cy="150" r="2.2" fill="#B4A2FF" opacity="0.8" />
+      <circle cx="182" cy="128" r="1.8" fill="#B4A2FF" opacity="0.7" />
+    </svg>
+  );
+}
+
+/** 三种构图的自绘示意画面（无外部素材）。 */
+function CompositionArt({ id }: { id: CompositionId }) {
+  if (id === 'product') {
+    return (
+      <svg className="nop-entry-art" viewBox="0 0 180 320" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="nop-entry-bottle" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#B4A2FF" />
+            <stop offset="45%" stopColor="#815AFF" />
+            <stop offset="100%" stopColor="#6040DF" />
+          </linearGradient>
+          <radialGradient id="nop-entry-halo" cx="0.5" cy="0.42" r="0.55">
+            <stop offset="0%" stopColor="#815AFF" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#815AFF" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="180" height="320" fill="#0B0B1E" />
+        <rect width="180" height="320" fill="url(#nop-entry-halo)" />
+        <ellipse cx="90" cy="272" rx="52" ry="10" fill="#6040DF" opacity="0.45" />
+        <rect x="76" y="52" width="28" height="34" rx="5" fill="#2A1B63" />
+        <rect x="70" y="84" width="40" height="16" rx="4" fill="#B4A2FF" />
+        <rect x="52" y="100" width="76" height="168" rx="18" fill="url(#nop-entry-bottle)" />
+        <rect x="64" y="112" width="14" height="140" rx="7" fill="#F8F8FF" opacity="0.35" />
+        <rect x="66" y="168" width="48" height="52" rx="6" fill="#05050B" opacity="0.55" />
+        <text x="90" y="192" textAnchor="middle" fontSize="13" fontWeight="700" fill="#F8F8FF">NOP</text>
+        <text x="90" y="208" textAnchor="middle" fontSize="7" letterSpacing="2" fill="#B7B6CA">SERUM</text>
+        <circle cx="140" cy="70" r="3" fill="#F8F8FF" opacity="0.9" />
+        <circle cx="38" cy="120" r="2" fill="#B4A2FF" opacity="0.8" />
+      </svg>
+    );
+  }
+  if (id === 'person') {
+    return (
+      <svg className="nop-entry-art" viewBox="0 0 180 320" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="nop-entry-person-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1B1440" />
+            <stop offset="100%" stopColor="#0B0B1E" />
+          </linearGradient>
+          <linearGradient id="nop-entry-skin" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#E9E2FF" />
+            <stop offset="100%" stopColor="#B4A2FF" />
+          </linearGradient>
+        </defs>
+        <rect width="180" height="320" fill="url(#nop-entry-person-bg)" />
+        <circle cx="90" cy="128" r="74" fill="none" stroke="#815AFF" strokeWidth="2" strokeDasharray="330 135" strokeLinecap="round" opacity="0.8" transform="rotate(-30 90 128)" />
+        <path d="M28 320 C34 252 58 228 90 228 C122 228 146 252 152 320 Z" fill="#6040DF" />
+        <circle cx="90" cy="150" r="52" fill="url(#nop-entry-skin)" />
+        <path d="M38 150 C36 96 62 72 90 72 C118 72 144 96 142 150 C142 118 122 98 90 98 C58 98 38 118 38 150 Z" fill="#241254" />
+        <circle cx="72" cy="152" r="3.4" fill="#241254" />
+        <circle cx="108" cy="152" r="3.4" fill="#241254" />
+        <path d="M76 178 Q90 188 104 178" fill="none" stroke="#6040DF" strokeWidth="3" strokeLinecap="round" />
+        <rect x="128" y="196" width="26" height="58" rx="7" fill="#815AFF" />
+        <rect x="136" y="184" width="10" height="14" rx="3" fill="#B4A2FF" />
+        <path d="M141 214 q7 10 0 16 q-7 -6 0 -16" fill="#F8F8FF" opacity="0.9" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="nop-entry-art" viewBox="0 0 180 320" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="nop-entry-texture" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#2A1B63" />
+          <stop offset="55%" stopColor="#6040DF" />
+          <stop offset="100%" stopColor="#815AFF" />
+        </linearGradient>
+      </defs>
+      <rect width="180" height="320" fill="url(#nop-entry-texture)" />
+      <path d="M-10 90 C40 50 90 130 140 90 C170 66 190 84 200 74 L200 150 C150 190 100 110 50 150 C20 174 0 158 -10 166 Z" fill="#B4A2FF" opacity="0.35" />
+      <path d="M-10 190 C40 150 90 230 140 190 C170 166 190 184 200 174 L200 250 C150 290 100 210 50 250 C20 274 0 258 -10 266 Z" fill="#F8F8FF" opacity="0.22" />
+      <path d="M-10 40 C50 0 110 70 200 20 L200 0 L-10 0 Z" fill="#05050B" opacity="0.35" />
+      <circle cx="56" cy="120" r="16" fill="#F8F8FF" opacity="0.28" />
+      <circle cx="122" cy="206" r="22" fill="#F8F8FF" opacity="0.2" />
+      <circle cx="88" cy="262" r="10" fill="#B4A2FF" opacity="0.5" />
+      <circle cx="140" cy="96" r="7" fill="#F8F8FF" opacity="0.55" />
+      <path d="M90 118 q16 24 0 38 q-16 -14 0 -38" fill="#F8F8FF" opacity="0.92" />
+    </svg>
+  );
+}
+
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function csvCell(value: string | number): string {
+  const text = String(value);
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
 
 export function StartupSplash({ onEnter }: StartupSplashProps) {
-  const [isVideoReady, setIsVideoReady] = useState(false);
-  // The video mounts on every screen size now, phones included. The poster
-  // <img> underneath is always visible, and the video layer starts at
-  // opacity-0: it only fades in after playback has provably advanced
-  // (currentTime > 0.25s, readyState >= 3, and a presented frame via
-  // requestVideoFrameCallback when available). In iOS in-app browsers this
-  // full-screen video previously composited as pure black and covered the
-  // poster; with the strict gate, a black/stalled/errored video simply
-  // stays transparent and the poster keeps showing — never a black hero.
-  const [isMuted, setIsMuted] = useState(true);
-  const [titleCharCount, setTitleCharCount] = useState(0);
-  const [showTitleCompanions, setShowTitleCompanions] = useState(false);
-  const [showEnterButton, setShowEnterButton] = useState(false);
-  const [isExiting, setIsExiting] = useState(false);
-  const [exitShrink, setExitShrink] = useState(false);
-  const [pointerGlow, setPointerGlow] = useState({ x: 50, y: 50, active: false });
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const interactionRef = useRef<HTMLDivElement | null>(null);
-  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Browsers forbid autoplay with sound, so the hero starts muted. The
-  // first tap anywhere on the splash auto-unmutes (a user gesture, so iOS
-  // honours it) — but only once, and never again after the user has
-  // toggled sound manually: if they mute via the button, later taps on
-  // the page must not turn sound back on behind their back.
-  const hasAutoUnmutedRef = useRef(false);
-  const hasManualSoundToggleRef = useRef(false);
+  const [compositionIndex, setCompositionIndex] = useState(0);
+  const [marketId, setMarketId] = useState(MARKETS[0].id);
+  const [openingId, setOpeningId] = useState(MARKETS[0].openings[0].id);
+  const [editedHooks, setEditedHooks] = useState<Record<string, string>>({});
+  const [playhead, setPlayhead] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [exportNote, setExportNote] = useState('');
 
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const bounds = interactionRef.current?.getBoundingClientRect();
-    if (!bounds) {
-      return;
-    }
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(0);
+  const storyboardRef = useRef<HTMLElement | null>(null);
+  const compareRef = useRef<HTMLElement | null>(null);
 
-    setPointerGlow({
-      x: clampPercent(((event.clientX - bounds.left) / bounds.width) * 100),
-      y: clampPercent(((event.clientY - bounds.top) / bounds.height) * 100),
-      active: true,
-    });
+  const market = MARKETS.find((item) => item.id === marketId) ?? MARKETS[0];
+  const opening = market.openings.find((item) => item.id === openingId) ?? market.openings[0];
+  const composition = COMPOSITIONS[compositionIndex];
+  const shots = useMemo(
+    () => shotsFor(market, opening, editedHooks[opening.id]),
+    [market, opening, editedHooks],
+  );
+  const currentShotIndex = playhead < 3 ? 0 : playhead < 10 ? 1 : 2;
+  const currentShot = shots[currentShotIndex];
+
+  const stepComposition = (delta: number) => {
+    setCompositionIndex((index) => (index + delta + COMPOSITIONS.length) % COMPOSITIONS.length);
   };
 
-  const handlePointerLeave = () => {
-    setPointerGlow((prev) => ({
-      ...prev,
-      x: 50,
-      y: 50,
-      active: false,
-    }));
-  };
-
-  const pointerX = pointerGlow.x;
-  const pointerY = pointerGlow.y;
-
-  const ambientGlowStyle: CSSProperties = {
-    backgroundImage:
-      'linear-gradient(180deg, rgba(15, 31, 46, 0.35) 0%, rgba(15, 31, 46, 0) 28%, rgba(15, 31, 46, 0) 55%, rgba(15, 31, 46, 0.66) 100%)',
-  };
-
-  const buttonStyle: CSSProperties = {
-    height: ENTER_BUTTON_HEIGHT_PX,
-    minHeight: ENTER_BUTTON_HEIGHT_PX,
-    minWidth: ENTER_BUTTON_MIN_WIDTH_PX,
-    backgroundImage: 'linear-gradient(100deg, #7C3AED 0%, #E11D8F 52%, #7438FF 100%)',
-    boxShadow: '0 12px 36px rgba(225, 29, 143, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.45) inset',
-    transform: `translate3d(${(pointerX - 50) * 0.02}px, ${(pointerY - 50) * 0.02}px, 0)`,
-  };
-  const titleText = STARTUP_TITLE.slice(0, titleCharCount);
-  const hasFinishedTitle = titleCharCount >= STARTUP_TITLE.length;
-  // No clip-path at rest: a permanent clip-path on this fixed container makes
-  // iOS in-app browsers (WKWebView) fail to composite the poster/video layers
-  // underneath, leaving a pure-black hero. Apply the circle clip only for the
-  // exit animation, in two phases so the transition still runs.
-  const splashStyle: CSSProperties = isExiting
-    ? {
-        clipPath: exitShrink ? 'circle(0% at 50% 50%)' : 'circle(150vmax at 50% 50%)',
-        WebkitClipPath: exitShrink ? 'circle(0% at 50% 50%)' : 'circle(150vmax at 50% 50%)',
-        transition: `clip-path ${EXIT_ANIMATION_MS}ms cubic-bezier(0.76, 0, 0.24, 1), -webkit-clip-path ${EXIT_ANIMATION_MS}ms cubic-bezier(0.76, 0, 0.24, 1)`,
-      }
-    : {};
-
+  // 键盘左右键切换构图；正在编辑字幕等输入时不拦截。
   useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = [];
-
-    for (let index = 1; index <= STARTUP_TITLE.length; index += 1) {
-      timers.push(setTimeout(() => {
-        setTitleCharCount(index);
-      }, TYPEWRITER_START_DELAY_MS + index * TYPEWRITER_INTERVAL_MS));
-    }
-
-    const typewriterCompleteMs = TYPEWRITER_START_DELAY_MS + STARTUP_TITLE.length * TYPEWRITER_INTERVAL_MS;
-    timers.push(setTimeout(() => {
-      setShowTitleCompanions(true);
-    }, typewriterCompleteMs + TITLE_COMPANION_REVEAL_DELAY_MS));
-    timers.push(setTimeout(() => {
-      setShowEnterButton(true);
-    }, typewriterCompleteMs + ENTER_BUTTON_REVEAL_DELAY_MS));
-
-    return () => {
-      timers.forEach((timer) => clearTimeout(timer));
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (target?.isContentEditable) return;
+      if (event.key === 'ArrowLeft') stepComposition(-1);
+      if (event.key === 'ArrowRight') stepComposition(1);
     };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // 预设播放：推进播放头，当前分镜行与字幕随之同步。
   useEffect(() => {
-    return () => {
-      if (exitTimerRef.current) {
-        clearTimeout(exitTimerRef.current);
+    if (!playing) return;
+    const timer = window.setInterval(() => {
+      setPlayhead((value) => {
+        const next = Math.round((value + 0.1) * 10) / 10;
+        if (next >= 15) {
+          setPlaying(false);
+          return 15;
+        }
+        return next;
+      });
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  const selectVersion = (nextMarket: Market, nextOpening: Opening, scrollBack: boolean) => {
+    setMarketId(nextMarket.id);
+    setOpeningId(nextOpening.id);
+    setPlayhead(0);
+    setPlaying(false);
+    if (scrollBack) {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      storyboardRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  };
+
+  // 水平拖动超过 32px 切换构图；纵向手势交给页面滚动（touch-action: pan-y）。
+  const handleStagePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    dragStartRef.current = { x: event.clientX, y: event.clientY };
+  };
+  const handleStagePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = dragStartRef.current;
+    dragStartRef.current = null;
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) {
+      suppressClickRef.current = Date.now();
+      stepComposition(dx < 0 ? 1 : -1);
+    }
+  };
+
+  const handleCardClick = (index: number) => {
+    if (Date.now() - suppressClickRef.current < 350) return;
+    setCompositionIndex(index);
+  };
+
+  const exportCsv = () => {
+    const rows: string[][] = [
+      ['版本', '市场', '语言', '开场角度', '镜头', '时间（秒）', '画面说明', '字幕', '状态'],
+    ];
+    for (const item of MARKETS) {
+      for (const itemOpening of item.openings) {
+        const versionShots = shotsFor(item, itemOpening, editedHooks[itemOpening.id]);
+        versionShots.forEach((shot, shotIndex) => {
+          rows.push([
+            `${item.name} · ${itemOpening.angle}`,
+            item.name,
+            item.language,
+            itemOpening.angle,
+            `镜头 ${shotIndex + 1} ${shot.title}`,
+            `${shot.start}-${shot.end}`,
+            shot.visual,
+            shot.subtitle,
+            shot.locked ? '锁定' : '首三秒可换',
+          ]);
+        });
       }
-      // Never leave sound playing after the splash unmounts.
-      const video = videoRef.current;
-      if (video) {
-        video.muted = true;
-        video.volume = 0;
-        video.pause();
+    }
+    const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\n')}`;
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'nop-ai-storyboard-9x3.csv');
+    setExportNote('已生成 CSV：9 版 × 3 镜 = 27 镜，含你改过的开场字幕。');
+  };
+
+  const exportPng = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      setExportNote('当前浏览器不支持画布导出，PNG 未生成。');
+      return;
+    }
+    ctx.fillStyle = '#05050B';
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // 自绘紫色飞白星环
+    const ring = (radius: number, width: number, color: string, alpha: number, start: number, sweep: number) => {
+      ctx.beginPath();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.arc(540, 760, radius, start, start + sweep);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    };
+    ring(360, 10, '#815AFF', 0.95, -2.4, 4.6);
+    ring(326, 26, '#B4A2FF', 0.45, -0.6, 3.4);
+    ring(392, 5, '#6040DF', 0.8, 0.8, 2.2);
+    ring(292, 40, '#6040DF', 0.3, 2.2, 1.6);
+
+    // 瓶身示意
+    const bottleGrad = ctx.createLinearGradient(430, 520, 650, 1020);
+    bottleGrad.addColorStop(0, '#B4A2FF');
+    bottleGrad.addColorStop(0.5, '#815AFF');
+    bottleGrad.addColorStop(1, '#6040DF');
+    ctx.fillStyle = '#2A1B63';
+    ctx.fillRect(508, 470, 64, 70);
+    ctx.fillStyle = '#B4A2FF';
+    ctx.fillRect(494, 536, 92, 30);
+    ctx.fillStyle = bottleGrad;
+    ctx.beginPath();
+    ctx.roundRect(430, 566, 220, 470, 44);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(5,5,11,0.55)';
+    ctx.beginPath();
+    ctx.roundRect(472, 742, 136, 140, 14);
+    ctx.fill();
+    ctx.fillStyle = '#F8F8FF';
+    ctx.textAlign = 'center';
+    ctx.font = '700 44px sans-serif';
+    ctx.fillText('NOP', 540, 806);
+    ctx.fillStyle = '#B7B6CA';
+    ctx.font = '24px sans-serif';
+    ctx.fillText('S E R U M', 540, 848);
+
+    ctx.fillStyle = '#B4A2FF';
+    ctx.font = '600 34px sans-serif';
+    ctx.fillText('NOP AI · 全球分发', 540, 190);
+    ctx.fillStyle = '#F8F8FF';
+    ctx.font = '700 76px sans-serif';
+    ctx.fillText('一款产品', 540, 292);
+    ctx.fillText('拍出全球版本', 540, 386);
+
+    ctx.font = '600 40px sans-serif';
+    ctx.fillStyle = '#F8F8FF';
+    ctx.fillText(`${market.name} · ${opening.angle} · ${composition.name}`, 540, 1220);
+
+    // 开场字幕（自动换行）
+    const subtitle = editedHooks[opening.id] ?? opening.hook;
+    ctx.font = '500 46px sans-serif';
+    ctx.fillStyle = '#F8F8FF';
+    const words = subtitle.split('');
+    const lines: string[] = [];
+    let line = '';
+    for (const ch of words) {
+      if (ctx.measureText(line + ch).width > 880 && line) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line += ch;
       }
-    };
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) {
-      return;
     }
+    if (line) lines.push(line);
+    lines.slice(0, 3).forEach((text, index) => ctx.fillText(text, 540, 1330 + index * 66));
 
-    video.muted = isMuted;
-    video.volume = isMuted ? 0 : 1;
-  }, [isMuted]);
+    ctx.fillStyle = '#B7B6CA';
+    ctx.font = '30px sans-serif';
+    ctx.fillText(DEMO_NOTICE, 540, 1620);
+    ctx.fillText('画面为自绘示意，非真实生成结果', 540, 1676);
+    ctx.font = '32px sans-serif';
+    ctx.fillText('丸霹斯（杭州）科技有限公司', 540, 1800);
 
-  // Strict fade-in gate + autoplay nudge. requestVideoFrameCallback (where
-  // supported) confirms a frame was actually presented; the timeupdate
-  // handler below is the fallback gate. Either way the video stays
-  // transparent until currentTime has advanced past 0.25s with enough data
-  // buffered (readyState >= 3), so a black first frame can never cover the
-  // poster. If autoplay is refused or the video errors/stalls, nothing
-  // fades in and the poster remains the hero.
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) {
-      return;
-    }
-
-    video.muted = true;
-    void video.play()?.catch(() => {
-      // Autoplay refused: keep the poster, no black layer.
-    });
-
-    type VideoFrameCallback = (
-      now: number,
-      metadata: { mediaTime: number },
-    ) => void;
-    const rvfcVideo = video as HTMLVideoElement & {
-      requestVideoFrameCallback?: (callback: VideoFrameCallback) => number;
-      cancelVideoFrameCallback?: (handle: number) => void;
-    };
-    if (typeof rvfcVideo.requestVideoFrameCallback !== 'function') {
-      return;
-    }
-
-    let handle = 0;
-    let cancelled = false;
-    const onFrame: VideoFrameCallback = (_now, metadata) => {
-      if (cancelled) {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        setExportNote('PNG 生成失败，请换浏览器再试。');
         return;
       }
-      if (metadata.mediaTime > 0.25 && video.readyState >= 3) {
-        setIsVideoReady(true);
-        return;
-      }
-      handle = rvfcVideo.requestVideoFrameCallback?.(onFrame) ?? 0;
-    };
-    handle = rvfcVideo.requestVideoFrameCallback(onFrame);
-
-    return () => {
-      cancelled = true;
-      rvfcVideo.cancelVideoFrameCallback?.(handle);
-    };
-  }, []);
-
-  const handleToggleMuted = async () => {
-    if (isExiting) {
-      return;
-    }
-    // Any manual toggle wins over auto-unmute for the rest of the splash.
-    hasManualSoundToggleRef.current = true;
-
-    const nextMuted = !isMuted;
-    // Set the element's muted state synchronously inside the tap handler:
-    // iOS only honours unmuting from a direct user gesture, and React's
-    // muted prop does not reliably sync to the element property.
-    const video = videoRef.current;
-    if (video) {
-      video.muted = nextMuted;
-      video.volume = nextMuted ? 0 : 1;
-    }
-    setIsMuted(nextMuted);
-
-    if (!nextMuted && video) {
-      try {
-        await video.play();
-      } catch {
-        video.muted = true;
-        video.volume = 0;
-        setIsMuted(true);
-      }
-    }
+      downloadBlob(blob, `nop-ai-${opening.id}-1080x1920.png`);
+      setExportNote('已生成 PNG 海报：1080 × 1920，当前市场与开场版本。');
+    }, 'image/png');
   };
 
-  // First tap anywhere on the splash turns sound on. Runs on pointerdown
-  // (bubbling to the root; the decorative layers are pointer-events-none,
-  // so taps land on the root/poster and bubble here). Exceptions:
-  // - Taps on the sound button itself are left to the button's own toggle
-  //   (pointerdown fires before click; handling both would double-toggle
-  //   back to muted). The button marks the interaction manual.
-  // - Taps on 开始创作 skip auto-unmute so there is no sound blip before
-  //   the exit animation mutes everything.
-  // Failure (play() refused, video not ready) reverts to muted and clears
-  // the auto flag so the next tap can try again — never fake "sound on".
-  const handleSplashPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (
-      isExiting ||
-      !isMuted ||
-      hasAutoUnmutedRef.current ||
-      hasManualSoundToggleRef.current
-    ) {
-      return;
-    }
-    const target = event.target as HTMLElement | null;
-    if (target?.closest('[data-sound-toggle], [data-enter-button]')) {
-      return;
-    }
-    const video = videoRef.current;
-    if (!video) {
-      return;
-    }
-
-    hasAutoUnmutedRef.current = true;
-    // Synchronous inside the gesture, same as the button: iOS only
-    // honours unmuting from a direct user interaction.
-    video.muted = false;
-    video.volume = 1;
-    setIsMuted(false);
-    void video.play()?.catch(() => {
-      video.muted = true;
-      video.volume = 0;
-      setIsMuted(true);
-      hasAutoUnmutedRef.current = false;
-    });
-  };
-
-  const handleEnterClick = () => {
-    if (!showEnterButton || isExiting) {
-      return;
-    }
-
-    setIsExiting(true);
-    setIsMuted(true);
-    // Mute synchronously too, so no sound leaks into/after the exit
-    // animation even if the tap that entered also unmuted.
-    const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      video.volume = 0;
-    }
-    // Phase 2 of the exit clip: shrink on the next frame so the transition runs.
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => setExitShrink(true));
-    });
-    exitTimerRef.current = setTimeout(() => {
-      onEnter();
-    }, EXIT_ANIMATION_MS);
-  };
+  const enterButtonStyle = {
+    backgroundImage: 'linear-gradient(100deg, #7C3AED 0%, #6040DF 45%, #815AFF 100%)',
+  } as const;
 
   return (
-    <div
-      className="fixed inset-0 z-50 h-[100dvh] min-h-[100dvh] overflow-hidden bg-[#0F1F2E] text-[#EDF3F7]"
-      style={splashStyle}
-      onPointerDown={handleSplashPointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-    >
-      {/* Poster: plain <img>, visible by default, no animation/blend/mask.
-          Explicit z-order: poster z-0, video z-[1], shade z-[2],
-          top bar and text z-10. Nothing opaque sits above the poster
-          except the shade gradient, which is transparent through the
-          middle where the dancer is. The 86KB poster is preloaded in
-          index.html, so this paints first. */}
-      <img
-        src="/assets/hero-poster.jpg"
-        alt=""
-        aria-hidden="true"
-        fetchPriority="high"
-        className="absolute inset-0 z-0 h-full w-full object-cover"
-      />
-      <video
-        ref={videoRef}
-        className={`pointer-events-none absolute inset-0 z-[1] h-full w-full bg-transparent object-cover transition-opacity duration-700 ${isVideoReady ? 'opacity-100' : 'opacity-0'}`}
-        src="/assets/temp.mp4"
-        autoPlay
-        loop
-        muted={isMuted}
-        playsInline
-        preload="auto"
-        onTimeUpdate={(event) => {
-          // Fallback gate (no requestVideoFrameCallback): fade in only
-          // once playback time has actually advanced past the first
-          // frames with data buffered, so a black frame never covers
-          // the poster.
-          const video = event.currentTarget;
-          if (video.currentTime > 0.25 && video.readyState >= 3) {
-            setIsVideoReady(true);
-          }
-        }}
-        onError={() => setIsVideoReady(false)}
-        onStalled={() => {
-          // Keep whatever is showing: if it never advanced, the poster
-          // stays; timeupdate/rVFC can still fade it in after recovery.
-          if (!isVideoReady) {
-            setIsVideoReady(false);
-          }
-        }}
-        aria-hidden="true"
-      />
-      <div className="pointer-events-none absolute inset-0 z-[2]" style={ambientGlowStyle} />
+    <div className="nop-entry fixed inset-0 z-50 h-[100dvh] min-h-[100dvh] overflow-y-auto">
+      <VioletRing className="nop-entry-bg-ring" />
 
-      {/* Top bar sits above the full-screen text layer (z-20 > z-10):
-          the text container below spans the whole viewport and comes
-          later in the DOM, so at equal z-index it covered this bar and
-          swallowed taps on the sound button. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between border-b border-[#A3BED0]/15 px-6 sm:px-10">
-        <div className="text-[#EDF3F7]">
-          <FlowlineLockup size={42} />
+      <header className="nop-entry-topbar">
+        <div className="nop-entry-brand">
+          <VioletRing className="nop-entry-brand-ring" />
+          <span className="nop-entry-brand-name">NOP AI</span>
+          <span className="nop-entry-brand-sub">全球分发</span>
         </div>
-        <button
-          type="button"
-          data-sound-toggle="true"
-          onClick={() => void handleToggleMuted()}
-          disabled={isExiting}
-          className="pointer-events-auto relative inline-flex h-10 min-h-[40px] items-center gap-2 rounded-full border border-[#3A617E]/60 bg-[rgba(15,31,46,0.72)] px-4 text-[13px] font-medium text-[#EDF3F7] transition duration-200 ease-out hover:bg-[rgba(58,97,126,0.45)] hover:text-[#EDF3F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9D8EF3]/70 active:bg-[rgba(58,97,126,0.55)]"
-          aria-pressed={!isMuted}
-          aria-label={isMuted ? '开启视频声音' : '关闭视频声音'}
-        >
-          {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          <span>{isMuted ? '声音关闭' : '声音开启'}</span>
+        <button type="button" className="nop-entry-topbar-enter touch-manipulation" onClick={onEnter}>
+          进入工作台
         </button>
-      </div>
+      </header>
 
-      {/* Decorative text layer: pointer-events-none so it never covers
-          the top bar / sound button; the enter button re-enables events
-          on itself below. */}
-      <div className="pointer-events-none relative z-10 flex min-h-[100dvh] justify-center px-6 sm:px-10">
-        <div
-          ref={interactionRef}
-          className="flex min-h-[100dvh] w-full max-w-4xl flex-col"
-        >
-          <div className="mt-[12dvh] text-center sm:mt-[13dvh] lg:mt-[11dvh]">
-            <div className={`text-[0.72rem] font-medium uppercase tracking-[0.32em] text-[#A3BED0] transition-all duration-700 sm:text-[0.82rem] ${showTitleCompanions ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'}`}>
-              <span aria-hidden="true" className="mr-3 inline-block h-1.5 w-1.5 rounded-full bg-[#9D8EF3] align-middle" />
-              Dance with your imagination
-            </div>
-            <h1
-              className="mt-4 min-h-[1.05em] scale-x-[0.78] whitespace-nowrap text-[clamp(3rem,9vw,8.25rem)] font-semibold leading-none tracking-[0.06em] text-[#EDF3F7] sm:scale-x-100 sm:tracking-[0.12em]"
-              aria-label={STARTUP_TITLE}
-            >
-              <span aria-hidden="true">{titleText}</span>
-              <span
-                aria-hidden="true"
-                className={`ml-2 inline-block h-[0.76em] w-[0.045em] translate-y-[0.08em] bg-[#9D8EF3] transition-opacity duration-300 ${hasFinishedTitle ? 'opacity-0' : 'opacity-100 animate-pulse'}`}
-              />
-            </h1>
-            <div className={`mt-6 transition-all duration-700 ${showTitleCompanions ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
-              <div className="text-xl font-semibold tracking-[-0.01em] sm:text-2xl">
-                <span className="text-[#EDF3F7]">从一个想法，</span>
-                <span className="text-[#A3BED0]">跳到一支成片</span>
-              </div>
-              <div className="mt-3 text-sm font-normal tracking-[0.08em] text-[#A3BED0]">
-                集成 Seedance 2.0 的 AI 导演工作台
-              </div>
-            </div>
+      <main className="nop-entry-main">
+        {/* 首屏：一款产品，三种构图 */}
+        <section className="nop-entry-hero" aria-label="NOP AI 全球分发">
+          <p className="nop-entry-eyebrow">品牌内容资产 · 一款产品，全球版本</p>
+          <h1 className="nop-entry-title">一款产品，<br />拍出全球版本</h1>
+          <p className="nop-entry-lead">
+            同一款产品，三种构图、三个市场、九种开场。锁住分镜，只换首三秒，
+            品牌内容资产一次备齐。
+          </p>
+          <p className="nop-entry-demo-badge">{DEMO_NOTICE}</p>
+
+          <div
+            className="nop-entry-stage"
+            role="group"
+            aria-label={`构图切换：当前${composition.name}。左右拖动、点击侧卡或用键盘左右键切换`}
+            tabIndex={0}
+            onPointerDown={handleStagePointerDown}
+            onPointerUp={handleStagePointerUp}
+            onPointerCancel={() => { dragStartRef.current = null; }}
+          >
+            {COMPOSITIONS.map((item, index) => {
+              const offset = index - compositionIndex;
+              const wrapped = offset > 1 ? offset - COMPOSITIONS.length : offset < -1 ? offset + COMPOSITIONS.length : offset;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`nop-entry-card${wrapped === 0 ? ' is-center' : ' is-side'}`}
+                  style={{ transform: `translate(-50%, -50%) translateX(${wrapped * 74}%) scale(${wrapped === 0 ? 1 : 0.82})` }}
+                  onClick={() => handleCardClick(index)}
+                  aria-pressed={wrapped === 0}
+                  aria-label={`${item.name}${wrapped === 0 ? '（当前）' : '，点击切换'}`}
+                >
+                  <CompositionArt id={item.id} />
+                  <span className="nop-entry-card-label">{item.name}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className={`mb-[calc(112px+env(safe-area-inset-bottom,0px))] mt-auto flex justify-center sm:mb-[max(12dvh,112px)] transition-all duration-700 ease-out ${showEnterButton ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'}`}>
+          <div className="nop-entry-stage-meta">
+            <button type="button" className="nop-entry-step touch-manipulation" onClick={() => stepComposition(-1)} aria-label="上一种构图">←</button>
+            <div className="nop-entry-stage-caption">
+              <strong>{composition.name}</strong>
+              <span>{composition.note} · 左右拖动切换</span>
+            </div>
+            <button type="button" className="nop-entry-step touch-manipulation" onClick={() => stepComposition(1)} aria-label="下一种构图">→</button>
+          </div>
+          <div className="nop-entry-dots" aria-hidden="true">
+            {COMPOSITIONS.map((item, index) => (
+              <span key={item.id} className={index === compositionIndex ? 'is-on' : ''} />
+            ))}
+          </div>
+
+          <div className="nop-entry-hero-actions">
             <button
               type="button"
               data-enter-button="true"
-              onClick={handleEnterClick}
-              disabled={!showEnterButton || isExiting}
-              style={buttonStyle}
-              className={`group planet-badge-btn relative z-30 inline-flex cursor-pointer touch-manipulation select-none appearance-none items-center justify-center overflow-hidden rounded-full px-10 text-base font-semibold active:scale-[0.98] text-white transition duration-200 ease-out hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E11D8F]/80 ${showEnterButton && !isExiting ? 'pointer-events-auto' : 'pointer-events-none'}`}
-              aria-label="进入 OneFlow"
+              onClick={onEnter}
+              style={enterButtonStyle}
+              className="nop-entry-primary planet-badge-btn touch-manipulation"
+              aria-label="进入 OneFlow 工作台"
             >
-              <span aria-hidden="true" className="planet-badge-orb" /><span className="relative block tracking-[0.18em]">开始创作</span><span aria-hidden="true" className="planet-badge-ring" />
+              进入 OneFlow 工作台
+            </button>
+            <button
+              type="button"
+              className="nop-entry-ghost touch-manipulation"
+              onClick={() => storyboardRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+            >
+              看九版演示 ↓
             </button>
           </div>
-        </div>
-      </div>
+        </section>
+
+        {/* 市场与开场 + 锁分镜 */}
+        <section ref={storyboardRef} className="nop-entry-section" aria-label="市场开场与分镜">
+          <h2 className="nop-entry-h2">锁分镜，只换首三秒</h2>
+          <p className="nop-entry-section-lead">
+            3–10 秒用量演示、10–15 秒商品引导锁定不变；每个市场换三种开场，
+            首三秒决定这一版给谁看。
+          </p>
+
+          <div className="nop-entry-tabs" role="tablist" aria-label="选择市场">
+            {MARKETS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={item.id === market.id}
+                className={`nop-entry-tab touch-manipulation${item.id === market.id ? ' is-on' : ''}`}
+                onClick={() => selectVersion(item, item.openings[0], false)}
+              >
+                {item.name}
+                <small>{item.language}</small>
+              </button>
+            ))}
+          </div>
+          <div className="nop-entry-openings" role="group" aria-label="选择开场">
+            {market.openings.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={item.id === opening.id}
+                className={`nop-entry-opening touch-manipulation${item.id === opening.id ? ' is-on' : ''}`}
+                onClick={() => selectVersion(market, item, false)}
+              >
+                <strong>{item.angle}</strong>
+                <span>{editedHooks[item.id] ?? item.hook}</span>
+                <small>{item.gloss}</small>
+              </button>
+            ))}
+          </div>
+
+          <div className="nop-entry-board">
+            <div className="nop-entry-preview">
+              <CompositionArt id={composition.id} />
+              <div className="nop-entry-preview-subtitle">{currentShot.subtitle}</div>
+              <div className="nop-entry-preview-time">{playhead.toFixed(1)}s / 15.0s</div>
+            </div>
+
+            <div className="nop-entry-shots">
+              {shots.map((shot, index) => (
+                <button
+                  key={shot.title}
+                  type="button"
+                  className={`nop-entry-shot touch-manipulation${index === currentShotIndex ? ' is-current' : ''}`}
+                  onClick={() => { setPlayhead(shot.start); }}
+                  aria-label={`跳到 ${shot.start} 秒：${shot.title}`}
+                >
+                  <span className="nop-entry-shot-time">{shot.start}–{shot.end}s</span>
+                  <span className="nop-entry-shot-body">
+                    <strong>
+                      {shot.title}
+                      {shot.locked
+                        ? <em className="nop-entry-lock">锁定</em>
+                        : <em className="nop-entry-swap">只换这一镜</em>}
+                    </strong>
+                    <span>{shot.visual}</span>
+                    <small>{shot.subtitle}</small>
+                  </span>
+                </button>
+              ))}
+
+              <div className="nop-entry-player">
+                <button
+                  type="button"
+                  className="nop-entry-play touch-manipulation"
+                  onClick={() => {
+                    if (!playing && playhead >= 15) setPlayhead(0);
+                    setPlaying((value) => !value);
+                  }}
+                  aria-label={playing ? '暂停预设播放' : '播放预设分镜'}
+                >
+                  {playing ? '❚❚' : '▶'}
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={15}
+                  step={0.1}
+                  value={playhead}
+                  onChange={(event) => setPlayhead(Number(event.target.value))}
+                  aria-label="拖动进度，同步当前分镜与字幕"
+                />
+                <span>{playhead.toFixed(1)}s</span>
+              </div>
+              <p className="nop-entry-sync-note">
+                当前：{currentShot.title}（{currentShot.start}–{currentShot.end}s）· 字幕「{currentShot.subtitle}」
+              </p>
+
+              <label className="nop-entry-edit">
+                <span>开场字幕（只改本版本：{market.name} · {opening.angle}）</span>
+                <textarea
+                  value={editedHooks[opening.id] ?? opening.hook}
+                  rows={2}
+                  onChange={(event) => setEditedHooks((prev) => ({ ...prev, [opening.id]: event.target.value }))}
+                />
+              </label>
+              <div className="nop-entry-edit-actions">
+                <button
+                  type="button"
+                  className="nop-entry-ghost touch-manipulation"
+                  disabled={editedHooks[opening.id] === undefined}
+                  onClick={() => setEditedHooks((prev) => {
+                    const next = { ...prev };
+                    delete next[opening.id];
+                    return next;
+                  })}
+                >
+                  还原本版字幕
+                </button>
+                <span>改动只影响这一版，其他 8 版不变；锁定分镜不可编辑。</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 九版对比 */}
+        <section ref={compareRef} className="nop-entry-section" aria-label="九版对比">
+          <h2 className="nop-entry-h2">九版对比，点选回对应版本</h2>
+          <p className="nop-entry-section-lead">
+            美国、日本、西班牙各三种开场。点任意一版，回到上面的分镜看这一版。
+          </p>
+          <div className="nop-entry-grid">
+            {MARKETS.flatMap((item) => item.openings.map((itemOpening) => {
+              const selected = item.id === market.id && itemOpening.id === opening.id;
+              return (
+                <button
+                  key={itemOpening.id}
+                  type="button"
+                  aria-pressed={selected}
+                  className={`nop-entry-version touch-manipulation${selected ? ' is-on' : ''}`}
+                  onClick={() => selectVersion(item, itemOpening, true)}
+                >
+                  <span className="nop-entry-version-market">{item.name} · {itemOpening.angle}</span>
+                  <strong>{editedHooks[itemOpening.id] ?? itemOpening.hook}</strong>
+                  <small>{itemOpening.gloss}</small>
+                  {selected ? <em>当前版本</em> : null}
+                </button>
+              );
+            }))}
+          </div>
+        </section>
+
+        {/* 导出 */}
+        <section className="nop-entry-section" aria-label="导出演示资产">
+          <h2 className="nop-entry-h2">导出这套资产</h2>
+          <p className="nop-entry-section-lead">
+            CSV 含 9 版 × 3 镜 = 27 镜分镜表；PNG 为当前版本的 1080 × 1920 海报。
+            导出的是静态预设内容，不是生成或投放结果。
+          </p>
+          <div className="nop-entry-export-actions">
+            <button type="button" className="nop-entry-primary nop-entry-export-btn touch-manipulation" onClick={exportCsv}>
+              导出 CSV（27 镜）
+            </button>
+            <button type="button" className="nop-entry-ghost touch-manipulation" onClick={exportPng}>
+              导出 PNG（1080×1920）
+            </button>
+          </div>
+          {exportNote ? <p className="nop-entry-export-note" role="status">{exportNote}</p> : null}
+        </section>
+
+        <footer className="nop-entry-footer">
+          <VioletRing className="nop-entry-footer-ring" />
+          <p className="nop-entry-footer-brand">NOP AI · 全球分发 · 品牌内容资产</p>
+          <p>
+            本页为{DEMO_NOTICE}；画面为自绘示意，非真实生成结果。
+            案例数据与联系方式未核对，暂不展示。
+          </p>
+          <div className="mb-[calc(112px+env(safe-area-inset-bottom,0px))]">
+            <button
+              type="button"
+              onClick={onEnter}
+              style={enterButtonStyle}
+              className="nop-entry-primary planet-badge-btn touch-manipulation"
+              aria-label="进入 OneFlow 工作台"
+            >
+              进入 OneFlow 工作台
+            </button>
+          </div>
+          <p className="nop-entry-company">丸霹斯（杭州）科技有限公司</p>
+        </footer>
+      </main>
     </div>
   );
 }
