@@ -395,7 +395,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
     ctx.fillStyle = '#B7B6CA';
     ctx.font = '30px sans-serif';
     ctx.fillText(DEMO_NOTICE, 540, 1620);
-    ctx.fillText('画面为自绘示意，非真实生成结果', 540, 1676);
+    ctx.fillText('画面为品牌演示素材，非真实生成结果', 540, 1676);
     ctx.font = '32px sans-serif';
     ctx.fillText('丸霹斯（杭州）科技有限公司', 540, 1800);
 
@@ -697,7 +697,7 @@ export function StartupSplash({ onEnter }: StartupSplashProps) {
           <img className="nop-entry-globe" src={GLOBE_IMG} alt="" loading="lazy" />
           <p className="nop-entry-footer-brand">NOP AI · 全球分发 · 品牌内容资产</p>
           <p>
-            本页为{DEMO_NOTICE}；画面为自绘示意，非真实生成结果。
+            画面为品牌演示素材，静态预设演示，未接通生成/投放/获客/预约。
             案例数据与联系方式未核对，暂不展示。
           </p>
           <div className="mb-[calc(112px+env(safe-area-inset-bottom,0px))]">
