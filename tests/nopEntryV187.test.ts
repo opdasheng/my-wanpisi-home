@@ -30,7 +30,7 @@ test('V18.7 手机390x797 高度预算: 体验+双品牌片首屏同屏', () => 
   assert.match(v187, /\.nop-entry-hero-actions \.nop-entry-ghost \{\s*\n\s*flex: 1 1 0; min-height: 44px/);
   assert.match(v187, /button:nth-child\(4\) \{ display: none; \}/);
   assert.ok(splash.includes('体验矩阵创作'));
-  assert.ok(splash.includes('▶ 品牌片 00:35'));
+  assert.ok(splash.includes('▶ 宣传片 · 停一秒'));
   assert.ok(splash.includes('▶ 月球跳舞'));
 });
 
@@ -50,7 +50,7 @@ test('V18.7 桌面双栏与首次点击不变', () => {
 test('V18.7 导演台回路: 双片入口+返回官网, 记住状态保留', () => {
   const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
   assert.ok(splash.includes('export function BrandFilmDock'));
-  assert.ok(splash.includes('▶ 品牌片 / 月球跳舞'));
+  assert.ok(splash.includes('▶ 宣传片 / 月球跳舞'));
   assert.ok(splash.includes('返回官网'));
   assert.ok(main.includes('<BrandFilmDock'));
   assert.match(main, /onReturn=\{\(\) => \{\s*\n\s*setSplashDismissedFlag\(false\);\s*\n\s*setStage\('home'\);/);

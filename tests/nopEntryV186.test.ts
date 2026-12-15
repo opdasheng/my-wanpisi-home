@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 const splash = readFileSync('src/features/app/components/StartupSplash.tsx', 'utf8');
 test('V18.6 双品牌片双入口双切换', () => {
-  assert.ok(splash.includes('品牌片 00:35'));
+  assert.ok(splash.includes('宣传片 · 停一秒')); // V18.9 旧片下架
   assert.ok(splash.includes('月球跳舞'));
   assert.ok(splash.includes('nop-entry-film-tabs'));
 });
