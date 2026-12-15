@@ -785,3 +785,53 @@ export function BrandFilmDock({ onReturn }: { onReturn: () => void }) {
     </>
   );
 }
+
+/**
+ * V18.8 月球跳舞开屏 (用户流程 2026-12-15): 打开官网先一起跳舞,
+ * 点「进入主页」到 NOP AI 入口页, 主页再进工作台。
+ * 海报先行防黑屏, 视频静音自动播, 点画面出声; 加载失败按钮照常可进。
+ */
+export function MoonDanceSplash({ onEnterHome }: { onEnterHome: () => void }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [soundOn, setSoundOn] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const toggleSound = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = soundOn;
+    setSoundOn(!soundOn);
+    void video.play().catch(() => undefined);
+  };
+  return (
+    <div className="nop-moon-splash" role="dialog" aria-label="月球跳舞开屏">
+      {!videoFailed ? (
+        <video
+          ref={videoRef}
+          className="nop-moon-splash-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster="./assets/hero-poster.jpg"
+          src="./assets/temp.mp4"
+          onClick={toggleSound}
+          onError={() => setVideoFailed(true)}
+        />
+      ) : (
+        <img className="nop-moon-splash-video" src="./assets/hero-poster.jpg" alt="月球跳舞" />
+      )}
+      <div className="nop-moon-splash-shade" aria-hidden="true" />
+      <div className="nop-moon-splash-copy">
+        <p className="nop-moon-splash-eyebrow">NOP AI · ONEFLOW</p>
+        <h1>一起跳舞</h1>
+        <p className="nop-moon-splash-sub">在月球上起舞，把灵感变成电影。</p>
+        <button type="button" className="nop-moon-splash-enter touch-manipulation" onClick={onEnterHome}>
+          进入主页 →
+        </button>
+        <button type="button" className="nop-moon-splash-sound touch-manipulation" onClick={toggleSound}>
+          {soundOn ? '🔊 声音已开，点画面可静音' : '点画面出声'}
+        </button>
+      </div>
+    </div>
+  );
+}

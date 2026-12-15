@@ -53,7 +53,7 @@ test('V18.7 导演台回路: 双片入口+返回官网, 记住状态保留', () 
   assert.ok(splash.includes('▶ 品牌片 / 月球跳舞'));
   assert.ok(splash.includes('返回官网'));
   assert.ok(main.includes('<BrandFilmDock'));
-  assert.match(main, /onReturn=\{\(\) => \{\s*\n\s*setSplashDismissedFlag\(false\);\s*\n\s*setShowSplash\(true\);/);
+  assert.match(main, /onReturn=\{\(\) => \{\s*\n\s*setSplashDismissedFlag\(false\);\s*\n\s*setStage\('home'\);/);
   assert.match(css, /\.nop-film-dock\{position:fixed;right:12px;bottom:calc\(84px/);
   assert.match(css, /\.nop-film-dock button\{min-height:44px/);
 });

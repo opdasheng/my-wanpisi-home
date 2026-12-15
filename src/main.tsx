@@ -1,7 +1,7 @@
 import {StrictMode, Suspense, useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {AppErrorBoundary} from './features/app/components/AppErrorBoundary.tsx';
-import {BrandFilmDock, StartupSplash} from './features/app/components/StartupSplash.tsx';
+import {BrandFilmDock, MoonDanceSplash, StartupSplash} from './features/app/components/StartupSplash.tsx';
 import {importWithRetry, lazyWithRetry} from './features/app/utils/lazyWithRetry.ts';
 import './index.css';
 
@@ -39,16 +39,18 @@ function setSplashDismissedFlag(dismissed: boolean) {
 }
 
 function Root() {
-  const [showSplash, setShowSplash] = useState(shouldShowStartupSplash);
-  // 本会话已看过开屏：直接挂工作台；否则等预加载完成再挂到开屏底下。
-  const [mountApp, setMountApp] = useState(() => !shouldShowStartupSplash());
+  // V18.8 三段流程 (用户 2026-12-15): 月球跳舞开屏 -> NOP AI 主页 -> 工作台。
+  // 每次打开先跳舞, 进入主页按钮一键进不卡死; 返回官网回主页不再跳舞。
+  const [stage, setStage] = useState<'dance' | 'home' | 'app'>('dance');
+  const showSplash = stage !== 'app';
+  const [mountApp, setMountApp] = useState(false);
   // 工作台挂载尝试序号：崩溃后点「开始创作」递增，换一个新的 lazy
   // 组件重新导入/挂载（React.lazy 会缓存失败结果，不换组件重试无效）。
   const [attempt, setAttempt] = useState(0);
   // 工作台在开屏底下挂载崩溃：开屏保持可用，不整页替换成兜底页。
   const [appCrashed, setAppCrashed] = useState(false);
-  const showSplashRef = useRef(showSplash);
-  showSplashRef.current = showSplash;
+  const showSplashRef = useRef(true);
+  showSplashRef.current = stage !== 'app';
 
   const App = useMemo(
     () => lazyWithRetry(() => import('./App.tsx')),
@@ -58,9 +60,7 @@ function Root() {
   );
 
   useEffect(() => {
-    if (!showSplashRef.current) {
-      return;
-    }
+    // 开屏/主页期间后台预加载工作台, 点进工作台时已就绪。
     let cancelled = false;
     // 预加载失败不刷新、不弹窗、不禁用按钮：开屏照常可点，
     // 用户点进入时 lazy 导入会再试一次。旧逻辑预加载走自动刷新，
@@ -93,7 +93,7 @@ function Root() {
 
   const handleEnter = () => {
     setSplashDismissedFlag(true);
-    setShowSplash(false);
+    setStage('app');
     if (appCrashed) {
       // 底下预挂载的工作台崩过：换新 lazy 组件重新挂载，而不是
       // 把用户送进已经崩掉的树或兜底页。
@@ -126,16 +126,17 @@ function Root() {
           </Suspense>
         </AppErrorBoundary>
       ) : null}
-      {showSplash ? <StartupSplash onEnter={handleEnter} /> : null}
-      {!showSplash && mountApp ? (
+      {stage === 'dance' ? <MoonDanceSplash onEnterHome={() => setStage('home')} /> : null}
+      {stage === 'home' ? <StartupSplash onEnter={handleEnter} /> : null}
+      {stage === 'app' && mountApp ? (
         <BrandFilmDock
           onReturn={() => {
             setSplashDismissedFlag(false);
-            setShowSplash(true);
+            setStage('home');
           }}
         />
       ) : null}
-      {!mountApp && !showSplash ? (
+      {!mountApp && stage === 'app' ? (
         // 极慢网络下用户已点进入、工作台 chunk 还没到：深色底等待，
         // 与开屏背景同色，不闪白、不黑屏。
         <div style={{background: 'linear-gradient(180deg,#FFFFFF,#F3EEFF)', minHeight: '100vh'}} />
