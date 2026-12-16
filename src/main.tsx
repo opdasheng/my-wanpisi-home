@@ -1,7 +1,8 @@
 import {StrictMode, Suspense, useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {AppErrorBoundary} from './features/app/components/AppErrorBoundary.tsx';
-import {BrandFilmDock, MoonDanceSplash, StartupSplash} from './features/app/components/StartupSplash.tsx';
+import {BrandFilmDock, MoonDanceSplash} from './features/app/components/StartupSplash.tsx';
+import {V5Home} from './features/app/components/v5/V5Home.tsx';
 import {importWithRetry, lazyWithRetry} from './features/app/utils/lazyWithRetry.ts';
 import './index.css';
 
@@ -127,7 +128,7 @@ function Root() {
         </AppErrorBoundary>
       ) : null}
       {stage === 'dance' ? <MoonDanceSplash onEnterHome={() => setStage('home')} /> : null}
-      {stage === 'home' ? <StartupSplash onEnter={handleEnter} /> : null}
+      {stage === 'home' ? <V5Home onEnter={handleEnter} /> : null}
       {stage === 'app' && mountApp ? (
         <BrandFilmDock
           onReturn={() => {

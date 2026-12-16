@@ -1,0 +1,120 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { V5_CSS, V5_HTML, V5_JS } from './v5Content.ts';
+import { V5_IMAGES } from './v5Images.ts';
+
+/**
+ * V5 丸霹斯全球营销官网（GPT《一滴，全球》，用户 2026-12-16 批准部署）。
+ *
+ * 接法：iframe srcDoc 隔离运行 V5 静态源码，CSS/JS/全局变量不污染工作台；
+ * 离开主页进工作台时 iframe 卸载，canvas 动画与视频声音随之停止。
+ * 图片走压缩 WebP data URI；视频点击后才动态加载 base64 分片拼 blob，
+ * 经 postMessage 交给 iframe（母版保留在 GPT 原包）。
+ * V5 内的「OneFlow 工作台」链接改为 postMessage 触发 onEnter，不循环回官网。
+ * 海信案例数据与微信号按用户资料上（2026-12-16 用户确认）；
+ * 页面自带诚实标注（文案示例/排期仅本地演示）原样保留。
+ */
+
+type V5HomeProps = {
+  onEnter: () => void;
+};
+
+type V5VideoName = 'orbit' | 'orbit-mobile' | 'cases';
+
+const videoCache = new Map<V5VideoName, Promise<string>>();
+
+function loadV5Video(name: V5VideoName): Promise<string> {
+  const cached = videoCache.get(name);
+  if (cached) return cached;
+  const loaders: Record<V5VideoName, () => Promise<string[]>> = {
+    orbit: async () =>
+      (await Promise.all([import('./v5Orbit1.ts'), import('./v5Orbit2.ts'), import('./v5Orbit3.ts')])).map((m) => m.PART),
+    'orbit-mobile': async () =>
+      (await Promise.all([import('./v5OrbitMobile1.ts'), import('./v5OrbitMobile2.ts')])).map((m) => m.PART),
+    cases: async () =>
+      (await Promise.all([import('./v5Cases1.ts'), import('./v5Cases2.ts'), import('./v5Cases3.ts')])).map((m) => m.PART),
+  };
+  const promise = loaders[name]().then((parts) => {
+    const bytes = Uint8Array.from(atob(parts.join('')), (c) => c.charCodeAt(0));
+    return URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+  });
+  videoCache.set(name, promise);
+  return promise;
+}
+
+function buildSrcDoc(): string {
+  // 替换值含 $ 等字符, 必须用函数式替换避免 $'/$& 特殊模式损坏内容
+  const css = V5_CSS
+    .replaceAll('__V5_CAMPAIGN__', () => V5_IMAGES.campaign)
+    .replaceAll('__V5_ARTISTS__', () => V5_IMAGES.artists)
+    .replaceAll('__V5_NOP__', () => V5_IMAGES.nop);
+  const bridge = `
+    window.__V5_ASSETS = ${JSON.stringify(V5_IMAGES)};
+    window.__v5Video = (name) => new Promise((resolve) => {
+      const onMessage = (event) => {
+        if (event.data && event.data.type === 'v5-video-url' && event.data.name === name) {
+          window.removeEventListener('message', onMessage);
+          resolve(event.data.url);
+        }
+      };
+      window.addEventListener('message', onMessage);
+      window.parent.postMessage({ type: 'v5-video', name }, '*');
+    });
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('[data-v5-enter]');
+      if (link) {
+        event.preventDefault();
+        window.parent.postMessage({ type: 'v5-enter' }, '*');
+        return;
+      }
+      // srcDoc 内锚点默认跳转会把父页带回开屏, 改成 iframe 内滚动
+      const anchor = event.target.closest('a[href^="#"]');
+      if (anchor) {
+        const id = anchor.getAttribute('href').slice(1);
+        const target = id && document.getElementById(id);
+        if (target) {
+          event.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    });
+  `;
+  return V5_HTML
+    .replace('__V5_GLOBE__', () => V5_IMAGES.globe)
+    .replace('</head>', () => `<style>${css}</style></head>`)
+    .replace('</body>', () => `<script>${bridge}</script><script>${V5_JS}</script></body>`);
+}
+
+export function V5Home({ onEnter }: V5HomeProps) {
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const srcDoc = useMemo(buildSrcDoc, []);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      const data = event.data as { type?: string; name?: V5VideoName } | null;
+      if (!data) return;
+      if (data.type === 'v5-enter') {
+        onEnter();
+      } else if (data.type === 'v5-video' && data.name) {
+        void loadV5Video(data.name).then((url) => {
+          iframeRef.current?.contentWindow?.postMessage(
+            { type: 'v5-video-url', name: data.name, url },
+            '*',
+          );
+        });
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [onEnter]);
+
+  return (
+    <iframe
+      ref={iframeRef}
+      title="NOP AI 丸霹斯全球营销官网"
+      srcDoc={srcDoc}
+      className="fixed inset-0 z-50 h-[100dvh] w-full border-0"
+      style={{ background: '#05050B' }}
+    />
+  );
+}
