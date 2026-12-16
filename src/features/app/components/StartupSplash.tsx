@@ -213,6 +213,27 @@ function useFilm() {
 }
 
 function FilmDialog({ film }: { film: ReturnType<typeof useFilm> }) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [needSoundTap, setNeedSoundTap] = useState(false);
+  // V18.10 iOS: 异步 blob 丢手势, 带声自动播被拦停 00:00。
+  // ref 强制 muted 落 DOM 静音首播, 播起来后尝试出声, 被拦留「点出声」。
+  const attachVideo = (node: HTMLVideoElement | null) => {
+    videoRef.current = node;
+    if (!node) return;
+    node.muted = true;
+    node.defaultMuted = true;
+    void node.play().catch(() => undefined);
+  };
+  const tryUnmute = () => {
+    const video = videoRef.current;
+    if (!video || !video.muted) return;
+    video.muted = false;
+    void video.play().then(() => setNeedSoundTap(false)).catch(() => {
+      video.muted = true;
+      setNeedSoundTap(true);
+      void video.play().catch(() => undefined);
+    });
+  };
   if (!film.filmOpen) return null;
   return (
     <div className="nop-entry-film" role="dialog" aria-label="NOP AI 宣传片">
@@ -222,10 +243,13 @@ function FilmDialog({ film }: { film: ReturnType<typeof useFilm> }) {
         <button type="button" className={film.filmKind === 'moon' ? 'is-on' : ''} onClick={() => film.openFilm('moon')}>月球跳舞</button>
       </div>
       {film.filmKind === 'moon' ? (
-        <video key="moon" controls autoPlay playsInline preload="none" poster="./assets/hero-poster.jpg" src="./assets/temp.mp4" />
+        <video key="moon" ref={attachVideo} controls autoPlay muted playsInline preload="auto" poster="./assets/hero-poster.jpg" src="./assets/temp.mp4" onPlaying={tryUnmute} />
       ) : (
-        <video key="promo" controls autoPlay playsInline preload="none" poster={PROMO_POSTER} src={film.promoSrc || undefined} />
+        <video key="promo" ref={attachVideo} controls autoPlay muted playsInline preload="auto" poster={PROMO_POSTER} src={film.promoSrc || undefined} onPlaying={tryUnmute} />
       )}
+      {needSoundTap ? (
+        <button type="button" className="nop-entry-film-sound" onClick={tryUnmute}>🔇 点出声</button>
+      ) : null}
     </div>
   );
 }
@@ -795,6 +819,15 @@ export function MoonDanceSplash({ onEnterHome }: { onEnterHome: () => void }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [soundOn, setSoundOn] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  // V18.10 iOS: React muted 不落 DOM 致自动播被拦黑屏, ref 强制静音首播。
+  const attachSplashVideo = (node: HTMLVideoElement | null) => {
+    videoRef.current = node;
+    if (!node) return;
+    node.muted = true;
+    node.defaultMuted = true;
+    void node.play().catch(() => undefined);
+  };
   const toggleSound = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -804,22 +837,23 @@ export function MoonDanceSplash({ onEnterHome }: { onEnterHome: () => void }) {
   };
   return (
     <div className="nop-moon-splash" role="dialog" aria-label="月球跳舞开屏">
+      <img className="nop-moon-splash-video nop-moon-splash-poster" src="./assets/hero-poster.jpg" alt="月球跳舞" />
       {!videoFailed ? (
         <video
-          ref={videoRef}
-          className="nop-moon-splash-video"
+          ref={attachSplashVideo}
+          className={`nop-moon-splash-video${videoPlaying ? ' is-playing' : ''}`}
           autoPlay
           muted
           loop
           playsInline
+          preload="auto"
           poster="./assets/hero-poster.jpg"
           src="./assets/temp.mp4"
           onClick={toggleSound}
+          onPlaying={() => setVideoPlaying(true)}
           onError={() => setVideoFailed(true)}
         />
-      ) : (
-        <img className="nop-moon-splash-video" src="./assets/hero-poster.jpg" alt="月球跳舞" />
-      )}
+      ) : null}
       <div className="nop-moon-splash-shade" aria-hidden="true" />
       <div className="nop-moon-splash-copy">
         <p className="nop-moon-splash-eyebrow">NOP AI · ONEFLOW</p>

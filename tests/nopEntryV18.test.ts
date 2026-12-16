@@ -100,5 +100,5 @@ test('V18 诚实边界: 静态预设演示标注, 无未核对案例与联系方
   assert.doesNotMatch(splash, /1[3-9]\d{9}/);
   // V18.4 用户批准原包素材还原: campaign/brand 素材上线, 微信仍不公开
   assert.match(splash, /CAMPAIGN_IMG/);
-  assert.match(splash, /PROMO_DESKTOP_MP4_B64/); // V18.9 旧品牌片下架, 停一秒为主宣传片
+  assert.match(splash, /nopPromoDesktop1/); // V18.9 旧品牌片下架, 停一秒为主宣传片
 });

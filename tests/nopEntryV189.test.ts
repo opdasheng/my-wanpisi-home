@@ -14,7 +14,7 @@ test('V18.9 双版本按视口自动选, 点击才加载海报先行', () => {
   assert.match(splash, /import\('\.\/nopPromoMobile1\.ts'\)/);
   assert.match(splash, /import\('\.\/nopPromoDesktop1\.ts'\)/);
   assert.ok(splash.includes('poster={PROMO_POSTER}'));
-  assert.ok(splash.includes('preload="none"'));
+  assert.ok(splash.includes('preload="auto"'));
 });
 test('V18.9 压缩体积在预算内', () => {
   const d = [1,2,3,4].reduce((s,i)=>s+statSync(`src/features/app/components/nopPromoDesktop${i}.ts`).size,0);

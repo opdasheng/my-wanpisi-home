@@ -30,6 +30,7 @@ import {
   parseCharacterLockPlan,
   type CharacterLockPlanState,
 } from '../utils/characterLockPlan.ts';
+import AnchorPackPanel from './AnchorPackPanel.tsx';
 
 type CharacterLockWorkspaceProps = {
   onBack: () => void;
@@ -548,6 +549,8 @@ export default function CharacterLockWorkspace({
             </StudioPanel>
           </div>
         </div>
+
+        <AnchorPackPanel characterName={state.characterName} />
       </div>
     </StudioPage>
   );
