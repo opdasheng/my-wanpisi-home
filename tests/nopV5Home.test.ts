@@ -38,3 +38,15 @@ test('V5 隔离与进工作台: iframe srcDoc + postMessage, 无循环外链', (
   assert.ok(home.includes("import('./v5Cases1.ts')"));
   assert.ok(!content.includes("'.mp4'"));
 });
+
+test('V5 手机首屏工作台按钮: 父层悬浮常驻, 不依赖 V5 顶栏/汉堡菜单', () => {
+  // 根因: V5 移动端隐藏顶栏工作台链接, 另一个只在汉堡菜单内
+  assert.ok(content.includes('.link{display:none}'));
+  // 父层按钮: 文案/点击直达 onEnter/安全区/触控高度/z-index 高于 iframe(z-50)
+  assert.ok(home.includes('进入工作台'));
+  assert.ok(home.includes('data-testid="v5-enter-workbench"'));
+  assert.ok(home.includes('onClick={onEnter}'));
+  assert.ok(home.includes('env(safe-area-inset-bottom)'));
+  assert.ok(home.includes('min-h-[52px]'));
+  assert.ok(home.includes('z-[60]'));
+});

@@ -109,12 +109,38 @@ export function V5Home({ onEnter }: V5HomeProps) {
   }, [onEnter]);
 
   return (
-    <iframe
-      ref={iframeRef}
-      title="NOP AI 丸霹斯全球营销官网"
-      srcDoc={srcDoc}
-      className="fixed inset-0 z-50 h-[100dvh] w-full border-0"
-      style={{ background: '#05050B' }}
-    />
+    <>
+      <iframe
+        ref={iframeRef}
+        title="NOP AI 丸霹斯全球营销官网"
+        srcDoc={srcDoc}
+        className="fixed inset-0 z-50 h-[100dvh] w-full border-0"
+        style={{ background: '#05050B' }}
+      />
+      {/*
+        父层悬浮「进入工作台」：V5 移动端 CSS 把顶栏工作台链接隐藏
+        （≤900px .link{display:none}）、另一个只在汉堡菜单里，用户
+        2026-12-16 iPhone 实测首屏找不到工作台按钮。按钮放父层绕开
+        iframe 内 fixed 失效与 iOS Safari 安全区问题，首屏常驻可点。
+      */}
+      <button
+        type="button"
+        onClick={onEnter}
+        aria-label="进入 OneFlow 工作台"
+        data-testid="v5-enter-workbench"
+        className="fixed z-[60] flex min-h-[52px] items-center gap-2 rounded-full px-6 text-[16px] font-semibold text-white shadow-[0_12px_32px_rgba(82,63,157,0.55)] transition-transform active:scale-95"
+        style={{
+          right: 'max(16px, env(safe-area-inset-right))',
+          bottom: 'calc(16px + env(safe-area-inset-bottom))',
+          background: 'linear-gradient(135deg,#7B5AE9,#523F9D)',
+          border: '1px solid rgba(255,255,255,0.35)',
+          touchAction: 'manipulation',
+          WebkitTapHighlightColor: 'transparent',
+        }}
+      >
+        进入工作台
+        <span aria-hidden="true">→</span>
+      </button>
+    </>
   );
 }
