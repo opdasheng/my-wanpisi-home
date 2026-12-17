@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { V5_CSS, V5_HTML, V5_JS } from './v5Content.ts';
 import { V5_IMAGES } from './v5Images.ts';
+import { PROMO_POSTER } from '../nopPromoPoster.ts';
 
 /**
  * V5 丸霹斯全球营销官网（GPT《一滴，全球》，用户 2026-12-16 批准部署）。
@@ -26,10 +27,13 @@ function loadV5Video(name: V5VideoName): Promise<string> {
   const cached = videoCache.get(name);
   if (cached) return cached;
   const loaders: Record<V5VideoName, () => Promise<string[]>> = {
+    // 主宣传片统一《让世界，为你停一秒》40秒（2026-12-17 助手决定）：
+    // 桌面 1920x1080 / 手机 720x1280 双版本，与工作台同一分片；
+    // 原 V5《一滴，全球》48秒下架留档（v5Orbit* 文件保留不引用）。
     orbit: async () =>
-      (await Promise.all([import('./v5Orbit1.ts'), import('./v5Orbit2.ts'), import('./v5Orbit3.ts')])).map((m) => m.PART),
+      (await Promise.all([import('../nopPromoDesktop1.ts'), import('../nopPromoDesktop2.ts'), import('../nopPromoDesktop3.ts'), import('../nopPromoDesktop4.ts')])).map((m) => m.PART),
     'orbit-mobile': async () =>
-      (await Promise.all([import('./v5OrbitMobile1.ts'), import('./v5OrbitMobile2.ts')])).map((m) => m.PART),
+      (await Promise.all([import('../nopPromoMobile1.ts'), import('../nopPromoMobile2.ts')])).map((m) => m.PART),
     cases: async () =>
       (await Promise.all([import('./v5Cases1.ts'), import('./v5Cases2.ts'), import('./v5Cases3.ts')])).map((m) => m.PART),
   };
@@ -49,6 +53,7 @@ function buildSrcDoc(): string {
     .replaceAll('__V5_NOP__', () => V5_IMAGES.nop);
   const bridge = `
     window.__V5_ASSETS = ${JSON.stringify(V5_IMAGES)};
+    window.__PROMO_POSTER = ${JSON.stringify(PROMO_POSTER)};
     window.__v5Video = (name) => new Promise((resolve) => {
       const onMessage = (event) => {
         if (event.data && event.data.type === 'v5-video-url' && event.data.name === name) {
@@ -108,8 +113,8 @@ function buildSrcDoc(): string {
         if (!filmBtn) return;
         soundTried = false;
         const isCase = filmBtn.id === 'caseFilm';
-        const phone = matchMedia('(max-width:750px) and (orientation:portrait)').matches;
-        filmVideo.poster = window.__V5_ASSETS[isCase ? 'orbit' : phone ? 'orbitMobile' : 'orbit'];
+        const phone = matchMedia('(max-width:719px)').matches;
+        filmVideo.poster = isCase ? window.__V5_ASSETS.orbit : window.__PROMO_POSTER;
         filmVideo.muted = true;
         filmVideo.playsInline = true;
         filmDialog.classList.toggle('cases', isCase);
@@ -150,7 +155,7 @@ export function V5Home({ onEnter }: V5HomeProps) {
   // 主页空闲时预加载本机版本品牌片分片（手机竖版/桌面横版），
   // 点「品牌片」时 blob 已就绪，不再等几秒下载（2026-12-17 iPhone 反馈）。
   useEffect(() => {
-    const name: V5VideoName = window.matchMedia('(max-width: 750px) and (orientation: portrait)').matches
+    const name: V5VideoName = window.matchMedia('(max-width: 719px)').matches
       ? 'orbit-mobile'
       : 'orbit';
     const preload = () => {

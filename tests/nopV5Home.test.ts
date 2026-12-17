@@ -34,14 +34,14 @@ test('V5 隔离与进工作台: iframe srcDoc + postMessage, 无循环外链', (
   assert.ok(content.includes('data-v5-enter'));
   assert.ok(!content.includes('https://www.wanpisi.com/'));
   // 视频点击才动态加载分片, 不进首屏
-  assert.ok(home.includes("import('./v5Orbit1.ts')"));
+  assert.ok(home.includes("import('../nopPromoDesktop1.ts')"));
   assert.ok(home.includes("import('./v5Cases1.ts')"));
   assert.ok(!content.includes("'.mp4'"));
 });
 
 test('V5 手机品牌片: 竖版选版 + iOS 静音首播 + 点击立刻开弹窗 + 空闲预加载', () => {
   // 选版: 手机竖屏 orbit-mobile, 桌面 orbit, 案例 cases
-  assert.ok(content.includes("matchMedia('(max-width:750px) and (orientation:portrait)')"));
+  assert.ok(content.includes("matchMedia('(max-width:719px)')"));
   assert.ok(content.includes("phone?'orbit-mobile':'orbit'"));
   // iOS 手势链: 点击立刻开弹窗显加载提示, 静音首播, 被拦留点出声
   assert.ok(home.includes('宣传片加载中…'));
@@ -63,4 +63,23 @@ test('V5 手机首屏工作台按钮: 父层悬浮常驻, 不依赖 V5 顶栏/�
   assert.ok(home.includes('env(safe-area-inset-bottom)'));
   assert.ok(home.includes('min-h-[52px]'));
   assert.ok(home.includes('z-[60]'));
+});
+
+test('主宣传片统一停一秒40秒: 双版本分片+文案00:40, 案例66秒保留, 阈值719统一', () => {
+  // 桌面1920x1080 / 手机720x1280 同工作台分片, 一滴全球下架不引用
+  for (const part of ['nopPromoDesktop1', 'nopPromoDesktop4', 'nopPromoMobile1', 'nopPromoMobile2']) {
+    assert.ok(home.includes(part), part);
+  }
+  assert.ok(!home.includes('v5Orbit1'));
+  assert.ok(!home.includes('v5OrbitMobile1'));
+  // 案例区66秒保留
+  assert.ok(home.includes("import('./v5Cases1.ts')"));
+  // 文案
+  assert.ok(content.includes('宣传片·停一秒'));
+  assert.ok(content.includes('00:40'));
+  assert.ok(!content.includes('00:48'));
+  // 海报停一秒, 阈值与工作台719统一
+  assert.ok(home.includes('PROMO_POSTER'));
+  assert.ok(home.includes("(max-width: 719px)"));
+  assert.ok(!content.includes("matchMedia('(max-width:750px)"));
 });
