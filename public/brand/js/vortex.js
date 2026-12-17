@@ -52,7 +52,8 @@ export function initVortex() {
     if (source.naturalWidth) slice(source, 3, 1);
     paint();
   };
-  pic.src = window.__IMG['artists.webp'];
+  pic.fetchPriority='low';
+  pic.src = window.__IMG['artists.png'];
   new ResizeObserver(() => {
     w = root.clientWidth;
     h = root.clientHeight;

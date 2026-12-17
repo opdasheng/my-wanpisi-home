@@ -1,3 +1,4 @@
+import {setMarket} from './brief.js';
 import { $, $$, icon, save } from './shared.js';
 import { csvText } from './csv.js';
 import { createZones, local, next, stamp } from './zones.js';
@@ -102,10 +103,12 @@ export function initWorld(data) {
     $('#tour').innerHTML = icon('play') + '播放路线';
   }
 
+  let readyForInput=false;
   function choose(z, manual = true) {
     if (!z) return;
     if (manual) stopTour();
     chosen = z;
+    if(manual&&readyForInput)setMarket(z.title,reels.find(r=>r.city===z.city));
     globe.focus(z);
     list.hidden = true;
     seek.value = '';
@@ -239,6 +242,7 @@ export function initWorld(data) {
     $('#notice').textContent = '已生成 ' + items.length + ' 个城市的排期表。';
   };
   setRoute(routes.findIndex(row => row.id === 'reels'));
+  readyForInput=true;
   display();
   $('#notice').textContent = '先选择城市或整条路线。点击排期中的城市，可回看对应开场。';
   // 旅程只切换预览城市。真实加入排期仍需用户点按。

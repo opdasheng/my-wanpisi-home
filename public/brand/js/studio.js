@@ -8,7 +8,7 @@ export function initStudio({
   scenes,
   markets: catalog,
   directions
-}) {
+}, reels) {
   const markets = catalog.map(m => m.label),
     lang = catalog.map(m => m.language);
   const codes = catalog.map(m => m.code),
@@ -42,6 +42,7 @@ export function initStudio({
   } = createStarfield(art);
   let mt = 0;
   const modal = initMedia({
+    reels,
     pauseAuto,
     pauseStudio() {
       playing = false;

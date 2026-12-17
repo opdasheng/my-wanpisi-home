@@ -1,0 +1,179 @@
+/* Entry film and orbit. The rest of the page retains the V5 palette and breakpoints. */
+#voyage {
+  --ink:#ece9ff;
+  --cx:71%; --cy:43%;
+  --accent:#c3b1ff;
+  height:clamp(655px,calc(100svh - var(--head)),1130px);
+  position:relative; isolation:isolate; overflow:hidden; overflow:clip; overflow-anchor:none;
+  background:#02020a;color:white
+}
+#voyage [hidden]{display:none!important}
+#voyage canvas,.firmament,.eclipse{position:absolute;inset:0;width:100%;height:100%}
+.firmament{
+  background:linear-gradient(90deg,#04030ed9,transparent 81%),var(--img-sky) center center/cover;
+  opacity:.81;transition:opacity .6s
+}
+#voyage:not([data-stop="0"]) .firmament{opacity:.39}
+#gas{position:absolute;left:var(--cx);top:var(--cy);width:var(--gaswidth,109vw);transform:translate(-50%,-50%);mix-blend-mode:screen;will-change:transform;pointer-events:none}
+#gas img{display:block;width:100%;height:auto;filter:saturate(1.12)}
+#universe{display:block;touch-action:pan-y;cursor:grab;outline-offset:-5px}
+#universe:active {cursor:grabbing}
+.eclipse{pointer-events:none;background:linear-gradient(90deg,#0405108f,transparent 59%),linear-gradient(0deg,#05050b 0%,#05050be3 4%,transparent 33%,transparent 91%,#05050b70)}
+#voyage:not([data-stop="0"]) .eclipse{background:linear-gradient(90deg,#040510df 0%,#04051080 30%,transparent 56%),linear-gradient(0deg,#05050b 1%,transparent 26%)}
+.flightDeck{height:85%;position:relative;display:flex;align-items:center;pointer-events:none}
+#narrative{pointer-events:auto;max-width:48%;transition:opacity .25s,transform .25s}
+#chapterName{margin:23px 0 25px;font-size:clamp(74px,7.53vw,138px);line-height:1.14;letter-spacing:-.06em;font-weight:670;color:#fff;
+  background:linear-gradient(166deg,#fff 21%,#faf7ff 51%,#bdacff 94%);width:max-content;
+  padding-right:.09em;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#voyage:not([data-stop="0"]) #chapterName{font-size:clamp(68px,6.45vw,108px);margin:16px 0 17px}
+#chapterText{color:#d5d3e6;line-height:1.83;font-size:clamp(16px,1.38vw,22px);text-shadow:0 2px 8px #05051080;max-width:23em}
+.orbitKicker{display:flex;align-items:center;gap:15px;color:var(--accent);font:500 15px/1.4 "SFMono-Regular",Consolas,monospace;letter-spacing:.29em}
+.orbitKicker i{width:38px;height:1px;background:var(--accent);position:relative}
+.orbitKicker i:before{content:'';display:block;position:absolute;right:-1px;top:-3px;width:7px;height:7px;transform:rotate(45deg);background:currentColor;box-shadow:0 0 12px currentColor}
+#buttons{display:flex;align-items:center;gap:23px;margin-top:35px}
+#buttons button{border-radius:38px;height:56px;font-weight:600;padding-inline:27px}
+#buttons #go{color:#120c2e;background:linear-gradient(120deg,#f6f4ff,#c8b6ff);box-shadow:0 0 35px #9270ff4d}
+#buttons #watchOrbit{padding:0 8px;color:#fafaff}
+#watchOrbit svg{width:36px;height:36px;border:1px solid #ffffff55;padding:10px 8px 10px 11px;border-radius:50%;transition:.22s}
+#watchOrbit:hover svg{background:#956cff77;border-color:white}
+#buttons #go:hover{transform:translateY(-3px);box-shadow:0 0 45px #ba9aff91}
+#go svg{width:23px;height:23px}
+#watchOrbit small{letter-spacing:.01em;font-size:14px;color:#c0bbda}
+.mapline{position:absolute;right:6%;top:7%;color:#ddd9ff;text-align:right;pointer-events:none}
+#beacon{font:500 14px monospace;letter-spacing:.23em;display:block;text-shadow:0 1px 6px #0c0625}
+#hint{font-size:13px;letter-spacing:.1em;color:#c6c1df}
+#readout{position:absolute;right:6%;bottom:17.5%;display:flex;gap:8px;align-items:center;
+ font:500 15px/1.6 monospace;pointer-events:none;text-shadow:0 1px 5px #000}
+#localClock{color:var(--accent)}
+#scope{color:#bcb7cf;font-size:13px;margin-top:24px}
+.console{position:absolute;bottom:4.2%;left:0;right:0;display:flex;align-items:center;gap:38px}
+#runTrip{border:1px solid #ffffff4a;background:#090717a6;width:44px;height:44px;border-radius:50%;flex:none}
+#runTrip svg{width:15px}
+#findCountry{font-size:15px;height:44px;color:#e6e1fb}
+#track{display:flex;justify-content:space-between;flex:1;position:relative;gap:10px;--traveled:0%}
+#track:before,#track:after{position:absolute;content:'';top:8px;height:1px;background:#aaa7c74d;left:0;right:0;pointer-events:none}
+#track:after{width:var(--traveled);background:linear-gradient(90deg,#8c70e7,var(--accent));box-shadow:0 0 7px #ab98ff8c}
+#track button{position:relative;padding:23px 0 4px;color:#bbb6d3;font-size:15px;min-height:46px}
+#track button:before{content:'';width:7px;height:7px;border-radius:50%;position:absolute;top:5px;background:#938ba8;box-shadow:0 0 0 5px #080714;z-index:1}
+#track button[aria-pressed=true],#track button:hover,#findCountry:hover{color:white}
+#track button[aria-pressed=true]:before{background:#fff;box-shadow:0 0 0 5px #8d74db44,0 0 22px 4px var(--accent)}
+#stations,#continents{display:flex;gap:8px;flex-wrap:wrap}
+#stations{margin-top:22px;max-width:420px}
+#stations button,#continents button{border:1px solid #ffffff30;border-radius:99px;font-size:14px;color:#e1ddef;background:#070618a8;padding:7px 13px}
+#stations button:is(:hover,[aria-pressed=true]),#continents button:is(:hover,[aria-pressed=true]){color:var(--accent);background:#8d78c323;border-color:var(--accent)}
+#directory{width:min(94vw,710px);background:#0c0a1c;border:1px solid #514c6b;padding:28px;max-height:90svh;overflow:auto}
+#directory .x{top:19px;right:20px}
+#countryQuery{border:1px solid #504b67;border-radius:14px;color:white;background:#1e1b32;cursor:text;width:100%;padding:14px 17px;margin:24px 0 15px}
+#placeList{display:grid;grid-template-columns:1fr 1fr;gap:6px 21px;margin-top:18px;height:min(38svh,380px);overflow-y:auto}
+#placeList button{height:auto;min-height:45px;justify-content:start;white-space:normal;text-align:left;background:#ffffff06;padding:10px 13px;border-radius:8px}
+#placeList button:hover{background:#57479261}
+#placeList small{letter-spacing:.05em;color:#aba0df}
+#directory p,.cutnote{font-size:14px;color:#aaa2c1;margin-top:17px}
+#stories{border-block:1px solid #ffffff19;background:linear-gradient(#05050b,#0b081b);padding:95px 0}
+#filmstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.cut{min-width:0;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:9/16;display:flex;flex-direction:column;align-items:start;justify-content:flex-end;gap:0;text-align:left;padding:15px;border-radius:14px;box-shadow:inset 0 0 0 1px #ffffff2e}
+.cut:before,.cut:after{content:'';position:absolute;inset:0;z-index:-1}
+.cut:before{background-image:var(--grid);background-size:auto 208%;background-position:var(--pos) 1%;transition:transform .56s}
+.cut:after{background:linear-gradient(transparent 35%,#040316e6)}
+.cut:hover:before,.cut:focus-visible:before{transform:scale(1.095)}
+.cut:hover{transform:translateY(-5px)}
+.cut strong{font-size:clamp(19px,1.8vw,36px)}
+.cut small{letter-spacing:0;font-size:14px;line-height:1.7}
+.cut svg{position:absolute;top:10px;right:10px;background:#06021a70;padding:9px 8px 9px 10px;width:34px;height:34px;border-radius:50%;backdrop-filter:blur(10px)}
+@media(min-width:751px) and (max-width:1120px){
+  nav{gap:15px;margin-left:0;font-size:14px}.link{display:none}.header{gap:9px}#buttons{gap:15px}
+  #buttons button{padding-inline:19px;font-size:15px}#watchOrbit small{display:none}
+  #chapterText{max-width:22em}#narrative{max-width:51%}
+  #filmstrip{grid-template-columns:repeat(3,1fr)}
+  .console{gap:20px}.cut{aspect-ratio:3/4}
+}
+@media(max-width:750px){
+  #voyage{height:max(758px,calc(100svh - var(--head)));--cy:26%;--cx:50%}
+  #voyage:not([data-stop="0"]){height:max(849px,calc(100svh - var(--head)))}
+  #voyage .eclipse,#voyage:not([data-stop="0"]) .eclipse{background:linear-gradient(0deg,#05050b 1%,#05050bc9 33%,transparent 60%)}
+  .flightDeck{height:100%;display:block}
+  #narrative{position:absolute;left:0;right:0;top:51%;max-width:none;width:100%;text-align:center}
+  .orbitKicker{justify-content:center;font-size:13px;letter-spacing:.19em}
+  .orbitKicker i{width:18px}
+  #voyage #chapterName{font-size:clamp(49px,13.3vw,72px);margin:9px auto 11px}
+  #chapterText{font-size:15px;line-height:1.63;max-width:100%;margin:auto}
+  .mapline{right:5%;top:4%;font-size:12px}
+  #beacon,#hint{font-size:12px}
+  #buttons{justify-content:center;gap:13px;margin-top:19px}
+  #buttons button{height:47px;padding-inline:18px;font-size:15px;gap:7px}
+  #watchOrbit small,#findCountry span{display:none}
+  #watchOrbit svg{width:28px;height:28px;padding:7px 5px 7px 8px}
+  #go svg{width:19px;height:19px}
+  .console{bottom:3%;gap:11px}
+  #track{gap:6px}
+  #track button{font-size:13px;letter-spacing:-.035em}
+  #findCountry,#runTrip{height:32px;width:32px}
+  #readout{bottom:auto;top:4%;left:5%;right:auto;font-size:13px}
+  #scope{margin-top:12px;font-size:12px}
+  #voyage:not([data-stop="0"]) #narrative{top:47%}
+  #voyage:not([data-stop="0"]) #chapterName{font-size:44px;margin:7px auto 9px}
+  #stations{margin:13px auto 0;justify-content:center;gap:7px}
+  #stations button{padding:6px 10px;font-size:13px}
+  #stories{padding:60px 0}#filmstrip{grid-template-columns:repeat(3,1fr);gap:7px}
+  .cut{padding:9px}.cut small{font-size:12px}
+  .cut svg{width:27px;height:27px;padding:7px;top:7px;right:7px}
+  #directory{padding:17px}#directory .x{top:10px;right:11px}
+  #continents{gap:6px}#continents button{padding:6px 11px}
+  #placeList{column-gap:7px}#placeList button{font-size:14px}
+}
+@media(max-width:379px){#buttons button{padding-inline:12px;font-size:14px}#track button{font-size:12px}#findCountry{width:25px}#runTrip{width:26px;height:26px}.console{gap:6px}}
+#filmstrip>div{min-width:0}.cut{width:100%}.cut small{font:14px/1.65 sans-serif}
+.localLink{width:100%;font-size:14px;color:#cac2ed;padding:14px 0 4px}
+.localLink:hover{color:white}
+@media(max-width:750px){.cut small,.localLink{font-size:12px}}
+@media(min-width:751px) and (max-width:880px){#chapterName{font-size:64px}.header .contact{padding:0 14px}.header .brand{font-size:21px}nav{gap:10px}.end{gap:6px}}
+
+/* Desktop route strip keeps all three paths near the original six selectors. */
+@media (min-width:901px) and (max-width:1280px) {#routes button{padding-inline:14px}}
+@media (max-width:420px) {
+  .console {width:94%;gap:6px}
+  #track button{font-size:12px;white-space:nowrap}
+  #track{gap:3px}
+  #buttons{gap:7px}
+  #buttons button {white-space:nowrap;padding-inline:12px}
+}
+@media (max-width:350px) {
+  #track button {font-size:11px}
+  #buttons button{font-size:13px}
+  #voyage:not([data-stop="0"]){height:max(894px,calc(100svh - var(--head)))}
+  #stations button{padding:6px 8px}
+}
+
+/* The six portraits double as the geographic selector. */
+#voyage[data-stop="0"] #chapterName {font-size:clamp(60px,6.58vw,122px)}
+#voyage[data-stop="1"] #stations{flex-wrap:nowrap;gap:clamp(6px,.81vw,16px);max-width:100%;justify-content:flex-start}
+#voyage[data-stop="1"] #stations button{
+  display:flex;flex-direction:column;padding:0;gap:8px;background:none;border:0;
+  font-size:13px;white-space:nowrap;color:#bcb8d2
+}
+#voyage[data-stop="1"] #stations button:before{
+  content:"";width:clamp(40px,3.85vw,70px);aspect-ratio:1;
+  display:block;border-radius:50%;background-image:var(--frame);
+  background-size:305% auto;background-position:var(--pos) 7%;opacity:.64;
+  border:1px solid #fff4;transition:opacity .23s,transform .25s;
+}
+#voyage[data-stop="1"] #stations button:is(:hover,[aria-pressed=true]){color:#fff}
+#voyage[data-stop="1"] #stations button:is(:hover,[aria-pressed=true]):before{
+  opacity:1;transform:translateY(-2px);box-shadow:0 0 0 3px #161129,0 0 0 5px #b6a0ff,0 0 25px #a47afd77;
+}
+#chapterText b{font-size:1.2em;font-weight:500;color:white}
+#voyage .mapline{color:white;text-shadow:0 1px 9px #08011f}
+#watchOrbit small{color:white;text-shadow:0 1px 5px black}
+@media(max-width:880px) and (min-width:751px){
+ #voyage[data-stop="0"] #chapterName{font-size:6.7vw}
+ #chapterText{font-size:15px}
+}
+@media(max-width:750px) {
+ #voyage[data-stop="0"] #chapterName{font-size:clamp(42px,11.9vw,68px)}
+ #voyage[data-stop="1"] #stations{justify-content:center;gap:clamp(6px,2vw,16px);margin-top:20px}
+ #voyage[data-stop="1"] #stations button:before{width:clamp(34px,11vw,54px)}
+ #voyage[data-stop="1"] #stations button{font-size:12px}
+ #voyage[data-stop="1"] #narrative{top:46%}
+ #voyage[data-stop="1"] #buttons{margin-top:25px}
+ #chapterText{font-size:clamp(13px,3.87vw,16px)}
+}

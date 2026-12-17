@@ -4,7 +4,8 @@ export const $$ = selector => Array.from(document.querySelectorAll(selector));
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const icon = id => '<svg><use href="#' + id + '"/></svg>';
 export const source = new Image();
-source.src = window.__IMG['campaign.webp'];
+source.fetchPriority='low';
+source.src = window.__IMG['campaign.png'];
 
 // 下载不用服务端。稍后释放对象 URL，给浏览器足够的读取时间。
 export function save(blob, file) {

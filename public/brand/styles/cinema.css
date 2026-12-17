@@ -1,0 +1,122 @@
+/* V8 的触控区与 OneFlow 外层工作台保持距离。 */
+.mapline,.orbitKicker i,#voyage:not([data-stop="0"]) #heroProof,[hidden]{display:none!important}
+#voyage[data-stop="0"] canvas{cursor:pointer}
+#voyage #findCountry{position:absolute;z-index:3;right:6%;top:5%;width:auto;padding:0 17px;gap:9px;border:1px solid #eee5ff38;background:#09091c85;backdrop-filter:blur(13px);border-radius:50px}
+#findCountry svg{width:19px;height:19px}
+#findCountry span{display:inline}
+#voyage #findCountry:hover,#heroProof:hover span{color:white;border-color:#ccbbff}
+#heroProof{font-size:14px;margin-top:26px;gap:12px;color:#efeaff;min-height:32px}
+#heroProof span{font-weight:400;color:#c3b6e9;border-left:1px solid #e6e1ff44;padding-left:12px;line-height:1}
+.embedded .console{padding-right:165px}
+.embedded footer{padding-bottom:110px}
+#case .event{padding-block:clamp(65px,7vw,119px)}
+#projects,#chapters,#goals,.exports,.replay{display:flex;flex-wrap:wrap;gap:8px}
+#projects{margin-top:20px}
+#projects button,#chapters button,#goals button{border-radius:24px;font-size:14px;padding:8px 14px;color:#e4ddfa;background:#211f348c;border:1px solid #e8e7ff2a}
+:is(#projects,#goals,#chapters) button:is([aria-pressed=true],:hover){background:#d7c9ff;color:#150f30}
+#case-title{font-size:clamp(36px,4vw,78px)}
+#case .stats p{max-width:100%;margin-top:14px;color:#eeeaff;font-size:16px}
+#case .stats{margin:30px 0}
+#film[open]{width:min(95vw,1480px);display:grid;grid-template-columns:minmax(0,1fr) clamp(296px,25vw,368px);align-items:center;max-height:94svh;border:1px solid #ded1ff35;overflow:auto;background:#070610}
+#film video{max-height:89svh;aspect-ratio:16/9;width:100%;object-fit:contain;border-radius:0}
+#film .x,#talk .x{top:12px;right:12px;z-index:5;width:38px;height:38px;background:#1b172eee;border:1px solid #fff3}
+#film .x:hover,#talk .x:hover{background:#413557}
+.reelPanel{background:radial-gradient(ellipse at 100% 0%,#312458,transparent 77%),#100f1d;padding:28px 22px 24px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.filmHead{font-size:20px;font-weight:650;display:flex;align-items:center;gap:14px}
+#mark{font:14px monospace;color:#cebcff}
+#chapters{gap:7px}
+#chapters button{padding:6px 12px}
+.now{min-height:102px}
+#cue{font-size:21px;line-height:1.35}
+#lens{margin-top:8px;color:#d4cde7;line-height:1.55;font-size:15px}
+.replay{justify-content:space-between}
+.replay button,#makeCard,#forget{font-size:15px;color:#d6c8ff;min-height:36px}
+.replay button:hover,#makeCard:hover,#forget:hover{color:white}
+#pitch,#copyDraft{font-size:16px;min-height:46px;padding:10px 22px;border-radius:40px;background:linear-gradient(100deg,#e7deff,#bba4ff);color:#151124}
+#film.portrait video{aspect-ratio:9/16}
+#talk{background:radial-gradient(ellipse at 95% -12%,#392864,transparent 55%),#0e0d1a;overflow:auto;width:min(93vw,555px);max-height:94svh;padding:32px}
+#talk h3{font-size:27px}
+#talk .cap{font-size:13px;letter-spacing:.12em}
+.draftFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.draftFields label{font-size:14px;min-width:0;color:#e8e1ff}
+.draftFields input,#briefText{display:block;width:100%;background:#07061191;color:white;border:1px solid #dfcfff38;border-radius:12px;margin-top:8px;cursor:text;font-family:inherit;font-size:16px;line-height:1.55;padding:11px}
+#briefText{height:129px;resize:vertical;color:#ece9ff}
+#goals{margin-block:16px 10px;gap:6px}
+#goals button{padding:6px 12px}
+#forget{font-size:14px}
+.exports{margin-top:15px;gap:20px}
+#talk p,#copynote{font-size:14px;line-height:1.6;margin-top:9px}
+#copynote{min-height:24px;color:#cbb4ff}
+@media(max-width:900px){
+  .reelPanel{padding-inline:15px;gap:12px}
+  .embedded .console{padding-right:140px}
+}
+@media(max-width:750px){
+  #voyage #findCountry{right:4%;top:2%;height:38px;font-size:14px;padding:0 12px}
+  #voyage[data-stop="0"]{height:max(636px,calc(100svh - var(--head)))}
+  #voyage[data-stop="0"] #narrative{top:47%}
+  #heroProof{font-size:13px;gap:7px;margin-top:13px}
+  #heroProof span{padding-left:7px}
+  #voyage[data-stop="0"] #chapterName{font-size:clamp(40px,12.7vw,66px)}
+  #voyage[data-stop="0"] #buttons{margin-top:15px}
+  .embedded .console{padding-right:0;bottom:79px}
+  .embedded #voyage[data-stop="0"] #narrative{top:43%}
+  .embedded #voyage[data-stop="0"]{height:max(692px,calc(100svh - var(--head)))}
+  #runTrip{width:38px;height:38px}
+  #case-title{font-size:clamp(28px,7vw,40px)}
+  #projects button{padding:7px 11px}
+  #film[open]{display:flex;flex-direction:column;width:min(96vw,530px);height:auto;max-height:96svh}
+  #film video{flex:none;max-height:57svh}
+  #film.portrait video{height:clamp(270px,calc(95svh - 295px),64svh);max-height:64svh}
+  .reelPanel{padding:12px 14px 15px;gap:10px;display:grid;grid-template-columns:1fr auto;align-items:center}
+  .filmHead{display:none}
+  #chapters{grid-column:1/-1;gap:6px}
+  #chapters button{padding:5px 10px;flex:auto}
+  .now{grid-column:1/-1;min-height:67px}
+  #cue{font-size:18px}
+  #lens{font-size:14px;margin-top:3px}
+  .replay{justify-content:flex-start;gap:14px}
+  .replay button{font-size:14px}
+  #pitch{padding:10px 13px;font-size:14px}
+  #talk{padding:26px 18px 14px}
+  #talk h3{font-size:23px}
+  #goals button{padding:7px 8px}
+  #talk .wx{margin-top:15px}
+}
+@media(max-width:370px){
+  #goals{display:grid;grid-template-columns:1fr 1fr}
+  #heroProof{font-size:12px}
+  .replay{gap:6px}
+  #pitch{font-size:13px;padding-inline:7px}
+  .reelPanel{padding-inline:10px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  #film[open]{display:grid;grid-template-columns:minmax(0,1fr) 268px;width:97vw}
+  #film video{position:sticky;top:0;align-self:start;max-height:89svh}
+  .reelPanel{display:flex;align-items:stretch;padding-top:50px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition:none!important}}
+#cardView{width:min(92vw,60svh,540px);overflow:auto;max-height:94svh;border:1px solid #554c68}
+#cardView .x{top:12px;right:12px;background:#151127d9}
+#cardView img{display:block;width:100%}
+#cardView>div{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:14px;color:#d9d4ef}
+#getCard{border-radius:26px;padding:10px 18px;background:#d9caff;color:#110e22}
+.embedded :is(#film[open],#cardView,#talk,#directory,#all){max-height:calc(100svh - 98px);margin: auto auto max(78px,calc((100svh - 820px) / 2));}
+@media(max-width:750px){
+  .embedded #film.portrait video{height:clamp(228px,calc(100svh - 390px),62svh)}
+  .embedded #cardView{width:min(91vw,calc(75svh - 144px))}
+  .embedded #voyage[data-stop="0"]{height:max(590px,calc(100svh - var(--head)))}
+  .embedded #voyage:not([data-stop="0"]){height:max(772px,calc(100svh - var(--head)))}
+  .embedded #voyage:not([data-stop="0"]) #narrative{top:41%}
+  .embedded .console{bottom:77px}
+  #chapters button{flex:none}
+  #chapters{justify-content:center}
+}
+@media(max-height:708px) and (max-width:750px){
+  .embedded #voyage[data-stop="0"] #narrative{top:40%}
+  .embedded #voyage[data-stop="0"] #heroProof{display:none}
+  .embedded #voyage[data-stop="0"] #gas{top:23%;scale:.91;transform-origin:0 0}
+  .embedded #voyage[data-stop="0"] #chapterName{margin-block:6px}
+  .embedded .reelPanel{padding-block:8px;gap:6px}
+  .embedded #chapters button{padding:4px 8px}
+}

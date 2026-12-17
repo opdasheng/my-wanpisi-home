@@ -1,3 +1,4 @@
+import { setMarket } from './brief.js';
 import {$, $$, reduce, icon} from './shared.js';
 import {createSpace} from './space.js';
 
@@ -14,7 +15,7 @@ export function setupOrbit(data,zones,labels) {
   let filter=-1, locked=reduce, transition=false;
   const times=[.3,21,19.2];
   const modes=[
-    ['AI GLOBAL MARKETING','让世界看见','同一个品牌，在每座城市说当地话。','NOP AI 为你创作、分发 TikTok 短视频。','探索六座城市','LYRA','天琴座 · 启航点'],
+    ['AI GLOBAL MARKETING','让世界看见','用 AI 创作多语种短视频，','让 TikTok 账号矩阵把品牌带到当地。','探索六座城市','LYRA','天琴座 · 启航点'],
     ['CITY SPOTLIGHT','六城接力','','','查看当地排期','EARTH','点击城市 · 观看片段'],
     ['GLOBAL NETWORK','全球网络','转动地球，寻找下一个市场。','选择大洲，或点亮一个国家或地区。','查找目的地','EARTH','拖动地球 · 点选光点']
   ];
@@ -97,6 +98,7 @@ export function setupOrbit(data,zones,labels) {
         hold();group=i;chosen=lookup.get(hub);show();
       },group===i)));
     }
+    if(chosen&&!playing) setMarket(isCity?chosen.cn:display(chosen),isCity?chosen:null);
     const zone=chosen&&timeZones.has(chosen.city);
     const local=chosen&&(labels[chosen.city]||chosen.city);
     const focus=chapter===2&&chosen;
@@ -113,8 +115,8 @@ export function setupOrbit(data,zones,labels) {
     }
     $('#go span').textContent=focus&&zone?'查看当地排期':cta;
     const play=$('#watchOrbit');
-    play.dataset.orbit7=isCity?chosen.start:0;
-    play.innerHTML=icon('play')+(isCity?'播放此段':'观看影片 <small>00:38</small>');
+    play.dataset.orbit8=isCity?chosen.start:0;
+    play.innerHTML=icon('play')+(isCity?'播放此段':'互动短片 <small>46.5 秒</small>');
     $('#scope').hidden=chapter!==2;
     $('#scope').textContent='249 个地理节点仅作位置示意，实际服务依当地政策而定。';
     $('#readout').hidden=!chosen;
@@ -141,6 +143,10 @@ export function setupOrbit(data,zones,labels) {
       else{playing=true;elapsed=(chapter===1)?cityIndex*3.5:elapsed;sync()}
     }
   }
+  const sphere=$('#universe');
+  sphere.addEventListener('click',()=>{if(chapter===0)$('#go').click()});
+  sphere.addEventListener('keydown',e=>{if(chapter===0&&e.key==='Enter')$('#go').click()});
+  document.addEventListener('orbit:hold',hold);
   $('#runTrip').onclick=auto;
   $('#watchOrbit').addEventListener('click',hold);
   $$('#track button').forEach(b=>b.onclick=()=>{
@@ -188,7 +194,7 @@ export function setupOrbit(data,zones,labels) {
   $('#findCountry').onclick=openDirectory;
   data.reels.forEach(item=>{
     const cell=document.createElement('div');
-    const tile=button('',null);tile.className='cut';tile.dataset.orbit7=item.start;
+    const tile=button('',null);tile.className='cut';tile.dataset.orbit8=item.start;
     tile.setAttribute('aria-label',item.cn+'，从第 '+item.start+' 秒播放');
     tile.style.setProperty('--grid', 'url("' + window.__IMG['relay'+Math.floor(item.asset/3)+'.webp'] + '")');
     tile.style.setProperty('--pos',[1,50,99][item.asset%3]+'%');
