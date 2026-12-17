@@ -2,7 +2,7 @@ import {StrictMode, Suspense, useEffect, useMemo, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client';
 import {AppErrorBoundary} from './features/app/components/AppErrorBoundary.tsx';
 import {BrandFilmDock, MoonDanceSplash} from './features/app/components/StartupSplash.tsx';
-// V7 主页为独立静态站 public/brand/，全屏 iframe 嵌入；工作台链接 ?stage=app 直达。
+// V8 主页为独立静态站 public/brand/，全屏 iframe 嵌入；工作台链接 ?stage=app 直达。
 import {importWithRetry, lazyWithRetry} from './features/app/utils/lazyWithRetry.ts';
 import './index.css';
 
