@@ -395,6 +395,7 @@ export function initStudio({
       }
       if(playing&&movie===shot&&pendingTime===null&&preview.readyState>=2&&!preview.seeking){
         setTime(preview.currentTime);
+        if(preview.currentTime>=15){pause();setTime(15)}
       }
     }
     requestAnimationFrame(tick);

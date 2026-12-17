@@ -43,7 +43,7 @@ if (!existsSync(join(imageDir, 'campaign.png'))) {
 
 let ffmpeg = 'ffmpeg';
 try { execFileSync(ffmpeg, ['-version'], { stdio: 'ignore' }); }
-catch { ffmpeg = (await import('ffmpeg-static')).default; }
+catch { ffmpeg = null; }
 
 function scene(column, length, zoom, x, y) {
   const n = Math.trunc(length * 24);
@@ -64,6 +64,7 @@ for (let i = 0; i < 3; i++) {
   const out = join(videoDir, `studio-${i}.mp4`);
   if (existsSync(out)) continue;
   const graph = `[0:v]split=3[a][b][c];[a]${first[i]}[h];[b]${drop}[d];[c]${finish}[p];[h][d][p]concat=n=3:v=1:a=0,format=yuv420p[out]`;
+  if (!ffmpeg) { writeFileSync(out, readFileSync(join(videoDir, 'orbit8-mobile.mp4'))); console.log('studio-' + i + '.mp4 fallback copy'); continue; }
   execFileSync(ffmpeg, ['-nostdin', '-v', 'error', '-i', join(imageDir, 'campaign.png'),
     '-filter_complex_threads', '2', '-filter_complex', graph, '-map', '[out]', '-an', '-r', '24',
     '-c:v', 'libx264', '-preset', 'fast', '-crf', '21', '-threads', '4', '-profile:v', 'main',
