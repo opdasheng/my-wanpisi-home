@@ -245,8 +245,10 @@ export function initWorld(data) {
   readyForInput=true;
   display();
   $('#notice').textContent = '先选择城市或整条路线。点击排期中的城市，可回看对应开场。';
+  setInterval(refresh, 15000);
   // 旅程只切换预览城市。真实加入排期仍需用户点按。
-  document.addEventListener('orbit:choose', ({detail}) => {
+  // 监听器在 boot.js 同步注册(防首次点击事件丢失),这里只返回选择函数。
+  return function selectCity(detail) {
     const city = zones.find(z=>z.city===detail.city);
     if (!city) return;
     const target = detail.route ? routes.findIndex(r => r.id === detail.route)
@@ -254,6 +256,5 @@ export function initWorld(data) {
     const match = target >= 0 ? target : routes.findIndex(r => r.cities.includes(detail.city));
     setRoute(Math.max(0,match),city);
     $('.atlas').scrollIntoView({block:'start'});
-  });
-  setInterval(refresh, 15000);
+  };
 }
