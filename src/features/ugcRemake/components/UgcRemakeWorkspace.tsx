@@ -21,6 +21,7 @@ type LucideIcon,
 } from '../../../components/studio/techIconShim.tsx';
 
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
+import QaUgcPanel from './QaUgcPanel.tsx';
 import {
 UGC_CATEGORIES,
 UGC_SCENE_TEMPLATES,
@@ -228,6 +229,7 @@ const [notice, setNotice] = useState('');
 const [copiedKind, setCopiedKind] = useState('');
 const workspaceRef = useRef<HTMLDivElement>(null);
 const variantsRef = useRef<HTMLDivElement>(null);
+const qaRef = useRef<HTMLDivElement>(null);
 
 const scene = getSceneTemplate(selectedId);
 const { product, exampleFields } = useMemo(() => normalizeProductInput(form), [form]);
@@ -301,6 +303,13 @@ return (
 不从零想广告：选一个已被验证能留住人的场景，锁死分镜，只换钩子，一次测 3 版。
 学的是结构，不是抄别人的片子。
 </p>
+<button
+type="button"
+onClick={() => qaRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })}
+className="mt-3 min-h-11 rounded-full bg-gradient-to-r from-[#523F9D] to-[#7B5AE9] px-5 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(123,90,233,0.4)] transition active:scale-95"
+>
+问答式 UGC 模板 ↓ 提问 + 回答两段成片
+</button>
 </div>
 <button type="button" onClick={onBack} className="studio-button studio-button-secondary min-h-11">
 <ArrowLeft size={16} /> 回导演台
@@ -574,6 +583,10 @@ copiedKind === variant.kind ? 'studio-button-primary' : 'studio-button-secondary
 </StudioPanel>
 ))}
 </div>
+</div>
+
+<div ref={qaRef} className="scroll-mt-4">
+<QaUgcPanel form={form} onNotice={setNotice} />
 </div>
 
 <StudioPanel tone="soft" className="mt-4 flex items-start gap-3 p-4 sm:p-5">
