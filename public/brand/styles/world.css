@@ -1,0 +1,361 @@
+/* 互动地球、搜索面板与排期。宽度在 845px 以下时改用单列。 */
+
+#global {
+  background: radial-gradient(ellipse 44% 52% at 27% 46%,#24155066,transparent);
+  padding: 90px 0 30px;
+  border-top: 1px solid #ffffff12;
+}
+
+#global .sectiontop {
+  margin-top: 20px;
+}
+
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0,1.3fr) minmax(398px,1fr);
+  gap: 4%;
+  align-items: center;
+}
+
+.skybox {
+  position: relative;
+  height: clamp(505px,43vw,710px);
+  min-width: 0;
+}
+
+#globe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+#globe:active {
+  cursor: grabbing;
+}
+
+.mapHint,#tour {
+  position: absolute;
+  bottom: 7px;
+  font-size: 14px;
+  color: #b6b0cc;
+}
+
+.mapHint {
+  left: 0;
+  padding: 10px 0;
+}
+
+#tour {
+  right: 0;
+  border: 1px solid #ffffff33;
+  border-radius: 50px;
+  padding: 10px 18px;
+  color: white;
+  background: #0c091bde;
+}
+
+#tour svg {
+  width: 13px;
+}
+
+.destination {
+  position: relative;
+  min-width: 0;
+}
+
+.quick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+
+.quick button {
+  font-size: 14px;
+  padding: 8px 13px;
+  border: 1px solid #ffffff21;
+  border-radius: 50px;
+}
+
+.quick button:hover,.quick button.on,#tour:hover {
+  background: #8d6cff28;
+  border-color: #a98df8aa;
+  color: #d3c8ff;
+}
+
+.searchbox {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 16px;
+  border-radius: 13px;
+  background: #ffffff07;
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.searchbox input {
+  width: 100%;
+  background: none;
+  border: 0;
+  cursor: text;
+  min-width: 0;
+  color: white;
+}
+
+#matches {
+  position: absolute;
+  z-index: 4;
+  max-height: 290px;
+  overflow: auto;
+  background: #141126;
+  width: 100%;
+  box-shadow: 0 10px 40px #0009;
+  border-radius: 12px;
+}
+
+#matches button,#matches div {
+  padding: 12px 16px;
+  font-size: 15px;
+  text-align: left;
+  width: 100%;
+  justify-content: flex-start;
+  white-space: normal;
+}
+
+#matches button:hover,#matches button:focus {
+  background: #302360;
+}
+
+.arrival,.planner,.manifest .panelhead,.entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.arrival {
+  margin: 25px 0 16px;
+}
+
+.arrival h3 {
+  font-size: clamp(26px,2.9vw,46px);
+  line-height: 1.23;
+}
+
+.arrival>div:last-child {
+  text-align: right;
+  flex: none;
+}
+
+#clock {
+  display: block;
+  font: 500 23px monospace;
+  color: #c6bcff;
+}
+
+#global small {
+  color: #aca6c4;
+  letter-spacing: .06em;
+  font: 14px/1.6 monospace;
+}
+
+.idea {
+  display: flex;
+  gap: 21px;
+  align-items: center;
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+  min-height: 154px;
+}
+
+#product {
+  position: relative;
+  flex: 0 0 87px;
+  height: 119px;
+  border-radius: 10px;
+  background-image: var(--img-artists);
+  background-size: 306% 206%;
+}
+
+#product:after {
+  display: none;
+}
+
+#native {
+  display: block;
+  font: 500 clamp(21px,2vw,33px)/1.2 Georgia,serif;
+  margin: 7px 0;
+}
+
+#meaning,#when,#notice,#global .footnote,.planner label {
+  font-size: 14px;
+  color: #c2bdd4;
+}
+
+.planner {
+  margin: 21px 0 12px;
+  align-items: end;
+}
+
+.planner label {
+  flex: 1;
+  min-width: 0;
+}
+
+#hour {
+  background: #141024;
+  color: white;
+  border: 1px solid #ffffff30;
+  padding: 8px 14px;
+  border-radius: 13px;
+  width: 100%;
+  height: 49px;
+  display: block;
+  font-size: 17px;
+  margin-top: 6px;
+}
+
+.planner button {
+  height: 49px;
+  min-width: 40%;
+}
+
+.manifest {
+  margin: 38px 0 15px;
+  border: 1px solid var(--line);
+  background: #0e0c18;
+  border-radius: 20px;
+  padding: 23px 29px 14px;
+}
+
+.manifest h3 {
+  font-size: 21px;
+}
+
+#total {
+  color: var(--accent);
+  margin-left: 8px;
+}
+
+#savePlan {
+  font-size: 15px;
+  color: #cdbfff;
+}
+
+#savePlan:disabled {
+  opacity: .45;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 40px;
+  border-top: 1px solid #ffffff1c;
+  padding: 12px 0;
+}
+
+.entry button {
+  height: 40px;
+}
+
+.entry span {
+  font-size: 15px;
+}
+
+.entry small {
+  display: block;
+}
+
+#notice {
+  min-height: 20px;
+  color: #bfb0ff;
+}
+
+#caseFilm {
+  margin-bottom: 20px;
+}
+
+#film.cases {
+  width: min(94vw,1190px);
+}
+
+#film.cases video {
+  aspect-ratio: 16/9;
+}
+
+@media(max-width:1100px) {
+
+  nav {
+    margin-left: 0;
+    gap: 18px;
+  }
+
+  .atlas {
+    gap: 2%;
+  }
+}
+
+@media(max-width:845px) {
+
+  .atlas {
+    display: block;
+  }
+
+  .skybox {
+    height: min(112vw,500px);
+    margin-bottom: 24px;
+  }
+
+  #global {
+    padding: 53px 0 30px;
+  }
+
+  .entry {
+    grid-template-columns: 1fr 1fr 30px;
+    gap: 7px;
+  }
+
+  .entry b {
+    grid-column: 1/3;
+  }
+
+  .entry button {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+
+  .manifest {
+    padding: 18px 14px 8px;
+  }
+
+  .manifest h3 {
+    font-size: 17px;
+  }
+
+  .entry span {
+    font-size: 13px;
+  }
+
+  .quick {
+    gap: 6px;
+  }
+
+  .quick button {
+    flex: auto;
+    padding: 8px 9px;
+  }
+
+  .mapHint,#tour {
+    font-size: 13px;
+  }
+
+  .idea {
+    gap: 13px;
+  }
+
+  .planner button {
+    padding-inline: 16px;
+  }
+}

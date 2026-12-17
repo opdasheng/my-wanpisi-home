@@ -1,0 +1,2900 @@
+[
+  {
+    "countryCode": "AD",
+    "timeZone": "Europe/Andorra",
+    "longitude": 1.517,
+    "latitude": 42.5,
+    "city": "Andorra"
+  },
+  {
+    "countryCode": "AE",
+    "timeZone": "Asia/Dubai",
+    "longitude": 55.3,
+    "latitude": 25.3,
+    "city": "Dubai"
+  },
+  {
+    "countryCode": "AF",
+    "timeZone": "Asia/Kabul",
+    "longitude": 69.2,
+    "latitude": 34.517,
+    "city": "Kabul"
+  },
+  {
+    "countryCode": "AG",
+    "timeZone": "America/Antigua",
+    "longitude": -61.8,
+    "latitude": 17.05,
+    "city": "Antigua"
+  },
+  {
+    "countryCode": "AI",
+    "timeZone": "America/Anguilla",
+    "longitude": -63.067,
+    "latitude": 18.2,
+    "city": "Anguilla"
+  },
+  {
+    "countryCode": "AL",
+    "timeZone": "Europe/Tirane",
+    "longitude": 19.833,
+    "latitude": 41.333,
+    "city": "Tirane"
+  },
+  {
+    "countryCode": "AM",
+    "timeZone": "Asia/Yerevan",
+    "longitude": 44.5,
+    "latitude": 40.183,
+    "city": "Yerevan"
+  },
+  {
+    "countryCode": "AO",
+    "timeZone": "Africa/Luanda",
+    "longitude": 13.233,
+    "latitude": -8.8,
+    "city": "Luanda"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/Buenos_Aires",
+    "longitude": -58.45,
+    "latitude": -34.6,
+    "city": "Buenos Aires"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/Cordoba",
+    "longitude": -64.183,
+    "latitude": -31.4,
+    "city": "Cordoba"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/Salta",
+    "longitude": -65.417,
+    "latitude": -24.783,
+    "city": "Salta"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/Jujuy",
+    "longitude": -65.3,
+    "latitude": -24.183,
+    "city": "Jujuy"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/Tucuman",
+    "longitude": -65.217,
+    "latitude": -26.817,
+    "city": "Tucuman"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/Catamarca",
+    "longitude": -65.783,
+    "latitude": -28.467,
+    "city": "Catamarca"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/La_Rioja",
+    "longitude": -66.85,
+    "latitude": -29.433,
+    "city": "La Rioja"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/San_Juan",
+    "longitude": -68.517,
+    "latitude": -31.533,
+    "city": "San Juan"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/Mendoza",
+    "longitude": -68.817,
+    "latitude": -32.883,
+    "city": "Mendoza"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/San_Luis",
+    "longitude": -66.35,
+    "latitude": -33.317,
+    "city": "San Luis"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/Rio_Gallegos",
+    "longitude": -69.217,
+    "latitude": -51.633,
+    "city": "Rio Gallegos"
+  },
+  {
+    "countryCode": "AR",
+    "timeZone": "America/Argentina/Ushuaia",
+    "longitude": -68.3,
+    "latitude": -54.8,
+    "city": "Ushuaia"
+  },
+  {
+    "countryCode": "AS",
+    "timeZone": "Pacific/Pago_Pago",
+    "longitude": -170.7,
+    "latitude": -14.267,
+    "city": "Pago Pago"
+  },
+  {
+    "countryCode": "AT",
+    "timeZone": "Europe/Vienna",
+    "longitude": 16.333,
+    "latitude": 48.217,
+    "city": "Vienna"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Lord_Howe",
+    "longitude": 159.083,
+    "latitude": -31.55,
+    "city": "Lord Howe"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Antarctica/Macquarie",
+    "longitude": 158.95,
+    "latitude": -54.5,
+    "city": "Macquarie"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Hobart",
+    "longitude": 147.317,
+    "latitude": -42.883,
+    "city": "Hobart"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Melbourne",
+    "longitude": 144.967,
+    "latitude": -37.817,
+    "city": "Melbourne"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Sydney",
+    "longitude": 151.217,
+    "latitude": -33.867,
+    "city": "Sydney"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Broken_Hill",
+    "longitude": 141.45,
+    "latitude": -31.95,
+    "city": "Broken Hill"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Brisbane",
+    "longitude": 153.033,
+    "latitude": -27.467,
+    "city": "Brisbane"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Lindeman",
+    "longitude": 149.0,
+    "latitude": -20.267,
+    "city": "Lindeman"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Adelaide",
+    "longitude": 138.583,
+    "latitude": -34.917,
+    "city": "Adelaide"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Darwin",
+    "longitude": 130.833,
+    "latitude": -12.467,
+    "city": "Darwin"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Perth",
+    "longitude": 115.85,
+    "latitude": -31.95,
+    "city": "Perth"
+  },
+  {
+    "countryCode": "AU",
+    "timeZone": "Australia/Eucla",
+    "longitude": 128.867,
+    "latitude": -31.717,
+    "city": "Eucla"
+  },
+  {
+    "countryCode": "AW",
+    "timeZone": "America/Aruba",
+    "longitude": -69.967,
+    "latitude": 12.5,
+    "city": "Aruba"
+  },
+  {
+    "countryCode": "AX",
+    "timeZone": "Europe/Mariehamn",
+    "longitude": 19.95,
+    "latitude": 60.1,
+    "city": "Mariehamn"
+  },
+  {
+    "countryCode": "AZ",
+    "timeZone": "Asia/Baku",
+    "longitude": 49.85,
+    "latitude": 40.383,
+    "city": "Baku"
+  },
+  {
+    "countryCode": "BA",
+    "timeZone": "Europe/Sarajevo",
+    "longitude": 18.417,
+    "latitude": 43.867,
+    "city": "Sarajevo"
+  },
+  {
+    "countryCode": "BB",
+    "timeZone": "America/Barbados",
+    "longitude": -59.617,
+    "latitude": 13.1,
+    "city": "Barbados"
+  },
+  {
+    "countryCode": "BD",
+    "timeZone": "Asia/Dhaka",
+    "longitude": 90.417,
+    "latitude": 23.717,
+    "city": "Dhaka"
+  },
+  {
+    "countryCode": "BE",
+    "timeZone": "Europe/Brussels",
+    "longitude": 4.333,
+    "latitude": 50.833,
+    "city": "Brussels"
+  },
+  {
+    "countryCode": "BF",
+    "timeZone": "Africa/Ouagadougou",
+    "longitude": -1.517,
+    "latitude": 12.367,
+    "city": "Ouagadougou"
+  },
+  {
+    "countryCode": "BG",
+    "timeZone": "Europe/Sofia",
+    "longitude": 23.317,
+    "latitude": 42.683,
+    "city": "Sofia"
+  },
+  {
+    "countryCode": "BH",
+    "timeZone": "Asia/Bahrain",
+    "longitude": 50.583,
+    "latitude": 26.383,
+    "city": "Bahrain"
+  },
+  {
+    "countryCode": "BI",
+    "timeZone": "Africa/Bujumbura",
+    "longitude": 29.367,
+    "latitude": -3.383,
+    "city": "Bujumbura"
+  },
+  {
+    "countryCode": "BJ",
+    "timeZone": "Africa/Porto-Novo",
+    "longitude": 2.617,
+    "latitude": 6.483,
+    "city": "Porto-Novo"
+  },
+  {
+    "countryCode": "BL",
+    "timeZone": "America/St_Barthelemy",
+    "longitude": -62.85,
+    "latitude": 17.883,
+    "city": "St Barthelemy"
+  },
+  {
+    "countryCode": "BM",
+    "timeZone": "Atlantic/Bermuda",
+    "longitude": -64.767,
+    "latitude": 32.283,
+    "city": "Bermuda"
+  },
+  {
+    "countryCode": "BN",
+    "timeZone": "Asia/Brunei",
+    "longitude": 114.917,
+    "latitude": 4.933,
+    "city": "Brunei"
+  },
+  {
+    "countryCode": "BO",
+    "timeZone": "America/La_Paz",
+    "longitude": -68.15,
+    "latitude": -16.5,
+    "city": "La Paz"
+  },
+  {
+    "countryCode": "BQ",
+    "timeZone": "America/Kralendijk",
+    "longitude": -68.267,
+    "latitude": 12.15,
+    "city": "Kralendijk"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Noronha",
+    "longitude": -32.417,
+    "latitude": -3.85,
+    "city": "Noronha"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Belem",
+    "longitude": -48.483,
+    "latitude": -1.45,
+    "city": "Belem"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Fortaleza",
+    "longitude": -38.5,
+    "latitude": -3.717,
+    "city": "Fortaleza"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Recife",
+    "longitude": -34.9,
+    "latitude": -8.05,
+    "city": "Recife"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Araguaina",
+    "longitude": -48.2,
+    "latitude": -7.2,
+    "city": "Araguaina"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Maceio",
+    "longitude": -35.717,
+    "latitude": -9.667,
+    "city": "Maceio"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Bahia",
+    "longitude": -38.517,
+    "latitude": -12.983,
+    "city": "Bahia"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Sao_Paulo",
+    "longitude": -46.617,
+    "latitude": -23.533,
+    "city": "Sao Paulo"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Campo_Grande",
+    "longitude": -54.617,
+    "latitude": -20.45,
+    "city": "Campo Grande"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Cuiaba",
+    "longitude": -56.083,
+    "latitude": -15.583,
+    "city": "Cuiaba"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Santarem",
+    "longitude": -54.867,
+    "latitude": -2.433,
+    "city": "Santarem"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Porto_Velho",
+    "longitude": -63.9,
+    "latitude": -8.767,
+    "city": "Porto Velho"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Boa_Vista",
+    "longitude": -60.667,
+    "latitude": 2.817,
+    "city": "Boa Vista"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Manaus",
+    "longitude": -60.017,
+    "latitude": -3.133,
+    "city": "Manaus"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Eirunepe",
+    "longitude": -69.867,
+    "latitude": -6.667,
+    "city": "Eirunepe"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Rio_Branco",
+    "longitude": -67.8,
+    "latitude": -9.967,
+    "city": "Rio Branco"
+  },
+  {
+    "countryCode": "BS",
+    "timeZone": "America/Nassau",
+    "longitude": -77.35,
+    "latitude": 25.083,
+    "city": "Nassau"
+  },
+  {
+    "countryCode": "BT",
+    "timeZone": "Asia/Thimphu",
+    "longitude": 89.65,
+    "latitude": 27.467,
+    "city": "Thimphu"
+  },
+  {
+    "countryCode": "BW",
+    "timeZone": "Africa/Gaborone",
+    "longitude": 25.917,
+    "latitude": -24.65,
+    "city": "Gaborone"
+  },
+  {
+    "countryCode": "BY",
+    "timeZone": "Europe/Minsk",
+    "longitude": 27.567,
+    "latitude": 53.9,
+    "city": "Minsk"
+  },
+  {
+    "countryCode": "BZ",
+    "timeZone": "America/Belize",
+    "longitude": -88.2,
+    "latitude": 17.5,
+    "city": "Belize"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/St_Johns",
+    "longitude": -52.717,
+    "latitude": 47.567,
+    "city": "St Johns"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Halifax",
+    "longitude": -63.6,
+    "latitude": 44.65,
+    "city": "Halifax"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Glace_Bay",
+    "longitude": -59.95,
+    "latitude": 46.2,
+    "city": "Glace Bay"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Moncton",
+    "longitude": -64.783,
+    "latitude": 46.1,
+    "city": "Moncton"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Goose_Bay",
+    "longitude": -60.417,
+    "latitude": 53.333,
+    "city": "Goose Bay"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Blanc-Sablon",
+    "longitude": -57.117,
+    "latitude": 51.417,
+    "city": "Blanc-Sablon"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Toronto",
+    "longitude": -79.383,
+    "latitude": 43.65,
+    "city": "Toronto"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Iqaluit",
+    "longitude": -68.467,
+    "latitude": 63.733,
+    "city": "Iqaluit"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Atikokan",
+    "longitude": -91.617,
+    "latitude": 48.75,
+    "city": "Atikokan"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Winnipeg",
+    "longitude": -97.15,
+    "latitude": 49.883,
+    "city": "Winnipeg"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Resolute",
+    "longitude": -94.817,
+    "latitude": 74.683,
+    "city": "Resolute"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Rankin_Inlet",
+    "longitude": -92.067,
+    "latitude": 62.817,
+    "city": "Rankin Inlet"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Regina",
+    "longitude": -104.65,
+    "latitude": 50.4,
+    "city": "Regina"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Swift_Current",
+    "longitude": -107.833,
+    "latitude": 50.283,
+    "city": "Swift Current"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Edmonton",
+    "longitude": -113.467,
+    "latitude": 53.55,
+    "city": "Edmonton"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Cambridge_Bay",
+    "longitude": -105.05,
+    "latitude": 69.1,
+    "city": "Cambridge Bay"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Inuvik",
+    "longitude": -133.717,
+    "latitude": 68.333,
+    "city": "Inuvik"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Vancouver",
+    "longitude": -123.117,
+    "latitude": 49.267,
+    "city": "Vancouver"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Creston",
+    "longitude": -116.517,
+    "latitude": 49.1,
+    "city": "Creston"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Dawson_Creek",
+    "longitude": -120.233,
+    "latitude": 55.767,
+    "city": "Dawson Creek"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Fort_Nelson",
+    "longitude": -122.7,
+    "latitude": 58.8,
+    "city": "Fort Nelson"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Whitehorse",
+    "longitude": -135.05,
+    "latitude": 60.717,
+    "city": "Whitehorse"
+  },
+  {
+    "countryCode": "CA",
+    "timeZone": "America/Dawson",
+    "longitude": -139.417,
+    "latitude": 64.067,
+    "city": "Dawson"
+  },
+  {
+    "countryCode": "CC",
+    "timeZone": "Indian/Cocos",
+    "longitude": 96.917,
+    "latitude": -12.167,
+    "city": "Cocos"
+  },
+  {
+    "countryCode": "CD",
+    "timeZone": "Africa/Kinshasa",
+    "longitude": 15.3,
+    "latitude": -4.3,
+    "city": "Kinshasa"
+  },
+  {
+    "countryCode": "CD",
+    "timeZone": "Africa/Lubumbashi",
+    "longitude": 27.467,
+    "latitude": -11.667,
+    "city": "Lubumbashi"
+  },
+  {
+    "countryCode": "CF",
+    "timeZone": "Africa/Bangui",
+    "longitude": 18.583,
+    "latitude": 4.367,
+    "city": "Bangui"
+  },
+  {
+    "countryCode": "CG",
+    "timeZone": "Africa/Brazzaville",
+    "longitude": 15.283,
+    "latitude": -4.267,
+    "city": "Brazzaville"
+  },
+  {
+    "countryCode": "CH",
+    "timeZone": "Europe/Zurich",
+    "longitude": 8.533,
+    "latitude": 47.383,
+    "city": "Zurich"
+  },
+  {
+    "countryCode": "CI",
+    "timeZone": "Africa/Abidjan",
+    "longitude": -4.033,
+    "latitude": 5.317,
+    "city": "Abidjan"
+  },
+  {
+    "countryCode": "CK",
+    "timeZone": "Pacific/Rarotonga",
+    "longitude": -159.767,
+    "latitude": -21.233,
+    "city": "Rarotonga"
+  },
+  {
+    "countryCode": "CL",
+    "timeZone": "America/Santiago",
+    "longitude": -70.667,
+    "latitude": -33.45,
+    "city": "Santiago"
+  },
+  {
+    "countryCode": "CL",
+    "timeZone": "America/Coyhaique",
+    "longitude": -72.067,
+    "latitude": -45.567,
+    "city": "Coyhaique"
+  },
+  {
+    "countryCode": "CL",
+    "timeZone": "America/Punta_Arenas",
+    "longitude": -70.917,
+    "latitude": -53.15,
+    "city": "Punta Arenas"
+  },
+  {
+    "countryCode": "CL",
+    "timeZone": "Pacific/Easter",
+    "longitude": -109.433,
+    "latitude": -27.15,
+    "city": "Easter"
+  },
+  {
+    "countryCode": "CM",
+    "timeZone": "Africa/Douala",
+    "longitude": 9.7,
+    "latitude": 4.05,
+    "city": "Douala"
+  },
+  {
+    "countryCode": "CN",
+    "timeZone": "Asia/Shanghai",
+    "longitude": 121.467,
+    "latitude": 31.233,
+    "city": "Shanghai"
+  },
+  {
+    "countryCode": "CN",
+    "timeZone": "Asia/Urumqi",
+    "longitude": 87.583,
+    "latitude": 43.8,
+    "city": "Urumqi"
+  },
+  {
+    "countryCode": "CO",
+    "timeZone": "America/Bogota",
+    "longitude": -74.083,
+    "latitude": 4.6,
+    "city": "Bogota"
+  },
+  {
+    "countryCode": "CR",
+    "timeZone": "America/Costa_Rica",
+    "longitude": -84.083,
+    "latitude": 9.933,
+    "city": "Costa Rica"
+  },
+  {
+    "countryCode": "CU",
+    "timeZone": "America/Havana",
+    "longitude": -82.367,
+    "latitude": 23.133,
+    "city": "Havana"
+  },
+  {
+    "countryCode": "CV",
+    "timeZone": "Atlantic/Cape_Verde",
+    "longitude": -23.517,
+    "latitude": 14.917,
+    "city": "Cape Verde"
+  },
+  {
+    "countryCode": "CW",
+    "timeZone": "America/Curacao",
+    "longitude": -69.0,
+    "latitude": 12.183,
+    "city": "Curacao"
+  },
+  {
+    "countryCode": "CX",
+    "timeZone": "Indian/Christmas",
+    "longitude": 105.717,
+    "latitude": -10.417,
+    "city": "Christmas"
+  },
+  {
+    "countryCode": "CY",
+    "timeZone": "Asia/Nicosia",
+    "longitude": 33.367,
+    "latitude": 35.167,
+    "city": "Nicosia"
+  },
+  {
+    "countryCode": "CY",
+    "timeZone": "Asia/Famagusta",
+    "longitude": 33.95,
+    "latitude": 35.117,
+    "city": "Famagusta"
+  },
+  {
+    "countryCode": "CZ",
+    "timeZone": "Europe/Prague",
+    "longitude": 14.433,
+    "latitude": 50.083,
+    "city": "Prague"
+  },
+  {
+    "countryCode": "DE",
+    "timeZone": "Europe/Berlin",
+    "longitude": 13.367,
+    "latitude": 52.5,
+    "city": "Berlin"
+  },
+  {
+    "countryCode": "DE",
+    "timeZone": "Europe/Busingen",
+    "longitude": 8.683,
+    "latitude": 47.7,
+    "city": "Busingen"
+  },
+  {
+    "countryCode": "DJ",
+    "timeZone": "Africa/Djibouti",
+    "longitude": 43.15,
+    "latitude": 11.6,
+    "city": "Djibouti"
+  },
+  {
+    "countryCode": "DK",
+    "timeZone": "Europe/Copenhagen",
+    "longitude": 12.583,
+    "latitude": 55.667,
+    "city": "Copenhagen"
+  },
+  {
+    "countryCode": "DM",
+    "timeZone": "America/Dominica",
+    "longitude": -61.4,
+    "latitude": 15.3,
+    "city": "Dominica"
+  },
+  {
+    "countryCode": "DO",
+    "timeZone": "America/Santo_Domingo",
+    "longitude": -69.9,
+    "latitude": 18.467,
+    "city": "Santo Domingo"
+  },
+  {
+    "countryCode": "DZ",
+    "timeZone": "Africa/Algiers",
+    "longitude": 3.05,
+    "latitude": 36.783,
+    "city": "Algiers"
+  },
+  {
+    "countryCode": "EC",
+    "timeZone": "America/Guayaquil",
+    "longitude": -79.833,
+    "latitude": -2.167,
+    "city": "Guayaquil"
+  },
+  {
+    "countryCode": "EC",
+    "timeZone": "Pacific/Galapagos",
+    "longitude": -89.6,
+    "latitude": -0.9,
+    "city": "Galapagos"
+  },
+  {
+    "countryCode": "EE",
+    "timeZone": "Europe/Tallinn",
+    "longitude": 24.75,
+    "latitude": 59.417,
+    "city": "Tallinn"
+  },
+  {
+    "countryCode": "EG",
+    "timeZone": "Africa/Cairo",
+    "longitude": 31.25,
+    "latitude": 30.05,
+    "city": "Cairo"
+  },
+  {
+    "countryCode": "EH",
+    "timeZone": "Africa/El_Aaiun",
+    "longitude": -13.2,
+    "latitude": 27.15,
+    "city": "El Aaiun"
+  },
+  {
+    "countryCode": "ER",
+    "timeZone": "Africa/Asmara",
+    "longitude": 38.883,
+    "latitude": 15.333,
+    "city": "Asmara"
+  },
+  {
+    "countryCode": "ES",
+    "timeZone": "Europe/Madrid",
+    "longitude": -3.683,
+    "latitude": 40.4,
+    "city": "Madrid"
+  },
+  {
+    "countryCode": "ES",
+    "timeZone": "Africa/Ceuta",
+    "longitude": -5.317,
+    "latitude": 35.883,
+    "city": "Ceuta"
+  },
+  {
+    "countryCode": "ES",
+    "timeZone": "Atlantic/Canary",
+    "longitude": -15.4,
+    "latitude": 28.1,
+    "city": "Canary"
+  },
+  {
+    "countryCode": "ET",
+    "timeZone": "Africa/Addis_Ababa",
+    "longitude": 38.7,
+    "latitude": 9.033,
+    "city": "Addis Ababa"
+  },
+  {
+    "countryCode": "FI",
+    "timeZone": "Europe/Helsinki",
+    "longitude": 24.967,
+    "latitude": 60.167,
+    "city": "Helsinki"
+  },
+  {
+    "countryCode": "FJ",
+    "timeZone": "Pacific/Fiji",
+    "longitude": 178.417,
+    "latitude": -18.133,
+    "city": "Fiji"
+  },
+  {
+    "countryCode": "FK",
+    "timeZone": "Atlantic/Stanley",
+    "longitude": -57.85,
+    "latitude": -51.7,
+    "city": "Stanley"
+  },
+  {
+    "countryCode": "FM",
+    "timeZone": "Pacific/Chuuk",
+    "longitude": 151.783,
+    "latitude": 7.417,
+    "city": "Chuuk"
+  },
+  {
+    "countryCode": "FM",
+    "timeZone": "Pacific/Pohnpei",
+    "longitude": 158.217,
+    "latitude": 6.967,
+    "city": "Pohnpei"
+  },
+  {
+    "countryCode": "FM",
+    "timeZone": "Pacific/Kosrae",
+    "longitude": 162.983,
+    "latitude": 5.317,
+    "city": "Kosrae"
+  },
+  {
+    "countryCode": "FO",
+    "timeZone": "Atlantic/Faroe",
+    "longitude": -6.767,
+    "latitude": 62.017,
+    "city": "Faroe"
+  },
+  {
+    "countryCode": "FR",
+    "timeZone": "Europe/Paris",
+    "longitude": 2.333,
+    "latitude": 48.867,
+    "city": "Paris"
+  },
+  {
+    "countryCode": "GA",
+    "timeZone": "Africa/Libreville",
+    "longitude": 9.45,
+    "latitude": 0.383,
+    "city": "Libreville"
+  },
+  {
+    "countryCode": "GB",
+    "timeZone": "Europe/London",
+    "longitude": -0.117,
+    "latitude": 51.5,
+    "city": "London"
+  },
+  {
+    "countryCode": "GD",
+    "timeZone": "America/Grenada",
+    "longitude": -61.75,
+    "latitude": 12.05,
+    "city": "Grenada"
+  },
+  {
+    "countryCode": "GE",
+    "timeZone": "Asia/Tbilisi",
+    "longitude": 44.817,
+    "latitude": 41.717,
+    "city": "Tbilisi"
+  },
+  {
+    "countryCode": "GF",
+    "timeZone": "America/Cayenne",
+    "longitude": -52.333,
+    "latitude": 4.933,
+    "city": "Cayenne"
+  },
+  {
+    "countryCode": "GG",
+    "timeZone": "Europe/Guernsey",
+    "longitude": -2.533,
+    "latitude": 49.45,
+    "city": "Guernsey"
+  },
+  {
+    "countryCode": "GH",
+    "timeZone": "Africa/Accra",
+    "longitude": -0.217,
+    "latitude": 5.55,
+    "city": "Accra"
+  },
+  {
+    "countryCode": "GI",
+    "timeZone": "Europe/Gibraltar",
+    "longitude": -5.35,
+    "latitude": 36.133,
+    "city": "Gibraltar"
+  },
+  {
+    "countryCode": "GL",
+    "timeZone": "America/Nuuk",
+    "longitude": -51.733,
+    "latitude": 64.183,
+    "city": "Nuuk"
+  },
+  {
+    "countryCode": "GL",
+    "timeZone": "America/Danmarkshavn",
+    "longitude": -18.667,
+    "latitude": 76.767,
+    "city": "Danmarkshavn"
+  },
+  {
+    "countryCode": "GL",
+    "timeZone": "America/Scoresbysund",
+    "longitude": -21.967,
+    "latitude": 70.483,
+    "city": "Scoresbysund"
+  },
+  {
+    "countryCode": "GL",
+    "timeZone": "America/Thule",
+    "longitude": -68.783,
+    "latitude": 76.567,
+    "city": "Thule"
+  },
+  {
+    "countryCode": "GM",
+    "timeZone": "Africa/Banjul",
+    "longitude": -16.65,
+    "latitude": 13.467,
+    "city": "Banjul"
+  },
+  {
+    "countryCode": "GN",
+    "timeZone": "Africa/Conakry",
+    "longitude": -13.717,
+    "latitude": 9.517,
+    "city": "Conakry"
+  },
+  {
+    "countryCode": "GP",
+    "timeZone": "America/Guadeloupe",
+    "longitude": -61.533,
+    "latitude": 16.233,
+    "city": "Guadeloupe"
+  },
+  {
+    "countryCode": "GQ",
+    "timeZone": "Africa/Malabo",
+    "longitude": 8.783,
+    "latitude": 3.75,
+    "city": "Malabo"
+  },
+  {
+    "countryCode": "GR",
+    "timeZone": "Europe/Athens",
+    "longitude": 23.717,
+    "latitude": 37.967,
+    "city": "Athens"
+  },
+  {
+    "countryCode": "GS",
+    "timeZone": "Atlantic/South_Georgia",
+    "longitude": -36.533,
+    "latitude": -54.267,
+    "city": "South Georgia"
+  },
+  {
+    "countryCode": "GT",
+    "timeZone": "America/Guatemala",
+    "longitude": -90.517,
+    "latitude": 14.633,
+    "city": "Guatemala"
+  },
+  {
+    "countryCode": "GU",
+    "timeZone": "Pacific/Guam",
+    "longitude": 144.75,
+    "latitude": 13.467,
+    "city": "Guam"
+  },
+  {
+    "countryCode": "GW",
+    "timeZone": "Africa/Bissau",
+    "longitude": -15.583,
+    "latitude": 11.85,
+    "city": "Bissau"
+  },
+  {
+    "countryCode": "GY",
+    "timeZone": "America/Guyana",
+    "longitude": -58.167,
+    "latitude": 6.8,
+    "city": "Guyana"
+  },
+  {
+    "countryCode": "HK",
+    "timeZone": "Asia/Hong_Kong",
+    "longitude": 114.15,
+    "latitude": 22.283,
+    "city": "Hong Kong"
+  },
+  {
+    "countryCode": "HN",
+    "timeZone": "America/Tegucigalpa",
+    "longitude": -87.217,
+    "latitude": 14.1,
+    "city": "Tegucigalpa"
+  },
+  {
+    "countryCode": "HR",
+    "timeZone": "Europe/Zagreb",
+    "longitude": 15.967,
+    "latitude": 45.8,
+    "city": "Zagreb"
+  },
+  {
+    "countryCode": "HT",
+    "timeZone": "America/Port-au-Prince",
+    "longitude": -72.333,
+    "latitude": 18.533,
+    "city": "Port-au-Prince"
+  },
+  {
+    "countryCode": "HU",
+    "timeZone": "Europe/Budapest",
+    "longitude": 19.083,
+    "latitude": 47.5,
+    "city": "Budapest"
+  },
+  {
+    "countryCode": "ID",
+    "timeZone": "Asia/Jakarta",
+    "longitude": 106.8,
+    "latitude": -6.167,
+    "city": "Jakarta"
+  },
+  {
+    "countryCode": "ID",
+    "timeZone": "Asia/Pontianak",
+    "longitude": 109.333,
+    "latitude": -0.033,
+    "city": "Pontianak"
+  },
+  {
+    "countryCode": "ID",
+    "timeZone": "Asia/Makassar",
+    "longitude": 119.4,
+    "latitude": -5.117,
+    "city": "Makassar"
+  },
+  {
+    "countryCode": "ID",
+    "timeZone": "Asia/Jayapura",
+    "longitude": 140.7,
+    "latitude": -2.533,
+    "city": "Jayapura"
+  },
+  {
+    "countryCode": "IE",
+    "timeZone": "Europe/Dublin",
+    "longitude": -6.25,
+    "latitude": 53.333,
+    "city": "Dublin"
+  },
+  {
+    "countryCode": "IL",
+    "timeZone": "Asia/Jerusalem",
+    "longitude": 35.217,
+    "latitude": 31.767,
+    "city": "Jerusalem"
+  },
+  {
+    "countryCode": "IM",
+    "timeZone": "Europe/Isle_of_Man",
+    "longitude": -4.467,
+    "latitude": 54.15,
+    "city": "Isle of Man"
+  },
+  {
+    "countryCode": "IN",
+    "timeZone": "Asia/Kolkata",
+    "longitude": 88.367,
+    "latitude": 22.533,
+    "city": "Kolkata"
+  },
+  {
+    "countryCode": "IO",
+    "timeZone": "Indian/Chagos",
+    "longitude": 72.417,
+    "latitude": -7.333,
+    "city": "Chagos"
+  },
+  {
+    "countryCode": "IQ",
+    "timeZone": "Asia/Baghdad",
+    "longitude": 44.417,
+    "latitude": 33.35,
+    "city": "Baghdad"
+  },
+  {
+    "countryCode": "IR",
+    "timeZone": "Asia/Tehran",
+    "longitude": 51.433,
+    "latitude": 35.667,
+    "city": "Tehran"
+  },
+  {
+    "countryCode": "IS",
+    "timeZone": "Atlantic/Reykjavik",
+    "longitude": -21.85,
+    "latitude": 64.15,
+    "city": "Reykjavik"
+  },
+  {
+    "countryCode": "IT",
+    "timeZone": "Europe/Rome",
+    "longitude": 12.483,
+    "latitude": 41.9,
+    "city": "Rome"
+  },
+  {
+    "countryCode": "JE",
+    "timeZone": "Europe/Jersey",
+    "longitude": -2.1,
+    "latitude": 49.183,
+    "city": "Jersey"
+  },
+  {
+    "countryCode": "JM",
+    "timeZone": "America/Jamaica",
+    "longitude": -76.783,
+    "latitude": 17.967,
+    "city": "Jamaica"
+  },
+  {
+    "countryCode": "JO",
+    "timeZone": "Asia/Amman",
+    "longitude": 35.933,
+    "latitude": 31.95,
+    "city": "Amman"
+  },
+  {
+    "countryCode": "JP",
+    "timeZone": "Asia/Tokyo",
+    "longitude": 139.733,
+    "latitude": 35.65,
+    "city": "Tokyo"
+  },
+  {
+    "countryCode": "KE",
+    "timeZone": "Africa/Nairobi",
+    "longitude": 36.817,
+    "latitude": -1.283,
+    "city": "Nairobi"
+  },
+  {
+    "countryCode": "KG",
+    "timeZone": "Asia/Bishkek",
+    "longitude": 74.6,
+    "latitude": 42.9,
+    "city": "Bishkek"
+  },
+  {
+    "countryCode": "KH",
+    "timeZone": "Asia/Phnom_Penh",
+    "longitude": 104.917,
+    "latitude": 11.55,
+    "city": "Phnom Penh"
+  },
+  {
+    "countryCode": "KI",
+    "timeZone": "Pacific/Tarawa",
+    "longitude": 173.0,
+    "latitude": 1.417,
+    "city": "Tarawa"
+  },
+  {
+    "countryCode": "KI",
+    "timeZone": "Pacific/Kanton",
+    "longitude": -171.717,
+    "latitude": -2.783,
+    "city": "Kanton"
+  },
+  {
+    "countryCode": "KI",
+    "timeZone": "Pacific/Kiritimati",
+    "longitude": -157.333,
+    "latitude": 1.867,
+    "city": "Kiritimati"
+  },
+  {
+    "countryCode": "KM",
+    "timeZone": "Indian/Comoro",
+    "longitude": 43.267,
+    "latitude": -11.683,
+    "city": "Comoro"
+  },
+  {
+    "countryCode": "KN",
+    "timeZone": "America/St_Kitts",
+    "longitude": -62.717,
+    "latitude": 17.3,
+    "city": "St Kitts"
+  },
+  {
+    "countryCode": "KP",
+    "timeZone": "Asia/Pyongyang",
+    "longitude": 125.75,
+    "latitude": 39.017,
+    "city": "Pyongyang"
+  },
+  {
+    "countryCode": "KR",
+    "timeZone": "Asia/Seoul",
+    "longitude": 126.967,
+    "latitude": 37.55,
+    "city": "Seoul"
+  },
+  {
+    "countryCode": "KW",
+    "timeZone": "Asia/Kuwait",
+    "longitude": 47.983,
+    "latitude": 29.333,
+    "city": "Kuwait"
+  },
+  {
+    "countryCode": "KY",
+    "timeZone": "America/Cayman",
+    "longitude": -81.383,
+    "latitude": 19.3,
+    "city": "Cayman"
+  },
+  {
+    "countryCode": "KZ",
+    "timeZone": "Asia/Almaty",
+    "longitude": 76.95,
+    "latitude": 43.25,
+    "city": "Almaty"
+  },
+  {
+    "countryCode": "KZ",
+    "timeZone": "Asia/Qyzylorda",
+    "longitude": 65.467,
+    "latitude": 44.8,
+    "city": "Qyzylorda"
+  },
+  {
+    "countryCode": "KZ",
+    "timeZone": "Asia/Qostanay",
+    "longitude": 63.617,
+    "latitude": 53.2,
+    "city": "Qostanay"
+  },
+  {
+    "countryCode": "KZ",
+    "timeZone": "Asia/Aqtobe",
+    "longitude": 57.167,
+    "latitude": 50.283,
+    "city": "Aqtobe"
+  },
+  {
+    "countryCode": "KZ",
+    "timeZone": "Asia/Aqtau",
+    "longitude": 50.267,
+    "latitude": 44.517,
+    "city": "Aqtau"
+  },
+  {
+    "countryCode": "KZ",
+    "timeZone": "Asia/Atyrau",
+    "longitude": 51.933,
+    "latitude": 47.117,
+    "city": "Atyrau"
+  },
+  {
+    "countryCode": "KZ",
+    "timeZone": "Asia/Oral",
+    "longitude": 51.35,
+    "latitude": 51.217,
+    "city": "Oral"
+  },
+  {
+    "countryCode": "LA",
+    "timeZone": "Asia/Vientiane",
+    "longitude": 102.6,
+    "latitude": 17.967,
+    "city": "Vientiane"
+  },
+  {
+    "countryCode": "LB",
+    "timeZone": "Asia/Beirut",
+    "longitude": 35.5,
+    "latitude": 33.883,
+    "city": "Beirut"
+  },
+  {
+    "countryCode": "LC",
+    "timeZone": "America/St_Lucia",
+    "longitude": -61.0,
+    "latitude": 14.017,
+    "city": "St Lucia"
+  },
+  {
+    "countryCode": "LI",
+    "timeZone": "Europe/Vaduz",
+    "longitude": 9.517,
+    "latitude": 47.15,
+    "city": "Vaduz"
+  },
+  {
+    "countryCode": "LK",
+    "timeZone": "Asia/Colombo",
+    "longitude": 79.85,
+    "latitude": 6.933,
+    "city": "Colombo"
+  },
+  {
+    "countryCode": "LR",
+    "timeZone": "Africa/Monrovia",
+    "longitude": -10.783,
+    "latitude": 6.3,
+    "city": "Monrovia"
+  },
+  {
+    "countryCode": "LS",
+    "timeZone": "Africa/Maseru",
+    "longitude": 27.5,
+    "latitude": -29.467,
+    "city": "Maseru"
+  },
+  {
+    "countryCode": "LT",
+    "timeZone": "Europe/Vilnius",
+    "longitude": 25.317,
+    "latitude": 54.683,
+    "city": "Vilnius"
+  },
+  {
+    "countryCode": "LU",
+    "timeZone": "Europe/Luxembourg",
+    "longitude": 6.15,
+    "latitude": 49.6,
+    "city": "Luxembourg"
+  },
+  {
+    "countryCode": "LV",
+    "timeZone": "Europe/Riga",
+    "longitude": 24.1,
+    "latitude": 56.95,
+    "city": "Riga"
+  },
+  {
+    "countryCode": "LY",
+    "timeZone": "Africa/Tripoli",
+    "longitude": 13.183,
+    "latitude": 32.9,
+    "city": "Tripoli"
+  },
+  {
+    "countryCode": "MA",
+    "timeZone": "Africa/Casablanca",
+    "longitude": -7.583,
+    "latitude": 33.65,
+    "city": "Casablanca"
+  },
+  {
+    "countryCode": "MC",
+    "timeZone": "Europe/Monaco",
+    "longitude": 7.383,
+    "latitude": 43.7,
+    "city": "Monaco"
+  },
+  {
+    "countryCode": "MD",
+    "timeZone": "Europe/Chisinau",
+    "longitude": 28.833,
+    "latitude": 47.0,
+    "city": "Chisinau"
+  },
+  {
+    "countryCode": "ME",
+    "timeZone": "Europe/Podgorica",
+    "longitude": 19.267,
+    "latitude": 42.433,
+    "city": "Podgorica"
+  },
+  {
+    "countryCode": "MF",
+    "timeZone": "America/Marigot",
+    "longitude": -63.083,
+    "latitude": 18.067,
+    "city": "Marigot"
+  },
+  {
+    "countryCode": "MG",
+    "timeZone": "Indian/Antananarivo",
+    "longitude": 47.517,
+    "latitude": -18.917,
+    "city": "Antananarivo"
+  },
+  {
+    "countryCode": "MH",
+    "timeZone": "Pacific/Majuro",
+    "longitude": 171.2,
+    "latitude": 7.15,
+    "city": "Majuro"
+  },
+  {
+    "countryCode": "MH",
+    "timeZone": "Pacific/Kwajalein",
+    "longitude": 167.333,
+    "latitude": 9.083,
+    "city": "Kwajalein"
+  },
+  {
+    "countryCode": "MK",
+    "timeZone": "Europe/Skopje",
+    "longitude": 21.433,
+    "latitude": 41.983,
+    "city": "Skopje"
+  },
+  {
+    "countryCode": "ML",
+    "timeZone": "Africa/Bamako",
+    "longitude": -8.0,
+    "latitude": 12.65,
+    "city": "Bamako"
+  },
+  {
+    "countryCode": "MM",
+    "timeZone": "Asia/Yangon",
+    "longitude": 96.167,
+    "latitude": 16.783,
+    "city": "Yangon"
+  },
+  {
+    "countryCode": "MN",
+    "timeZone": "Asia/Ulaanbaatar",
+    "longitude": 106.883,
+    "latitude": 47.917,
+    "city": "Ulaanbaatar"
+  },
+  {
+    "countryCode": "MN",
+    "timeZone": "Asia/Hovd",
+    "longitude": 91.65,
+    "latitude": 48.017,
+    "city": "Hovd"
+  },
+  {
+    "countryCode": "MO",
+    "timeZone": "Asia/Macau",
+    "longitude": 113.533,
+    "latitude": 22.183,
+    "city": "Macau"
+  },
+  {
+    "countryCode": "MP",
+    "timeZone": "Pacific/Saipan",
+    "longitude": 145.75,
+    "latitude": 15.2,
+    "city": "Saipan"
+  },
+  {
+    "countryCode": "MQ",
+    "timeZone": "America/Martinique",
+    "longitude": -61.083,
+    "latitude": 14.6,
+    "city": "Martinique"
+  },
+  {
+    "countryCode": "MR",
+    "timeZone": "Africa/Nouakchott",
+    "longitude": -15.95,
+    "latitude": 18.1,
+    "city": "Nouakchott"
+  },
+  {
+    "countryCode": "MS",
+    "timeZone": "America/Montserrat",
+    "longitude": -62.217,
+    "latitude": 16.717,
+    "city": "Montserrat"
+  },
+  {
+    "countryCode": "MT",
+    "timeZone": "Europe/Malta",
+    "longitude": 14.517,
+    "latitude": 35.9,
+    "city": "Malta"
+  },
+  {
+    "countryCode": "MU",
+    "timeZone": "Indian/Mauritius",
+    "longitude": 57.5,
+    "latitude": -20.167,
+    "city": "Mauritius"
+  },
+  {
+    "countryCode": "MV",
+    "timeZone": "Indian/Maldives",
+    "longitude": 73.5,
+    "latitude": 4.167,
+    "city": "Maldives"
+  },
+  {
+    "countryCode": "MW",
+    "timeZone": "Africa/Blantyre",
+    "longitude": 35.0,
+    "latitude": -15.783,
+    "city": "Blantyre"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Mexico_City",
+    "longitude": -99.15,
+    "latitude": 19.4,
+    "city": "Mexico City"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Cancun",
+    "longitude": -86.767,
+    "latitude": 21.083,
+    "city": "Cancun"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Merida",
+    "longitude": -89.617,
+    "latitude": 20.967,
+    "city": "Merida"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Monterrey",
+    "longitude": -100.317,
+    "latitude": 25.667,
+    "city": "Monterrey"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Matamoros",
+    "longitude": -97.5,
+    "latitude": 25.833,
+    "city": "Matamoros"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Chihuahua",
+    "longitude": -106.083,
+    "latitude": 28.633,
+    "city": "Chihuahua"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Ciudad_Juarez",
+    "longitude": -106.483,
+    "latitude": 31.733,
+    "city": "Ciudad Juarez"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Ojinaga",
+    "longitude": -104.417,
+    "latitude": 29.567,
+    "city": "Ojinaga"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Mazatlan",
+    "longitude": -106.417,
+    "latitude": 23.217,
+    "city": "Mazatlan"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Bahia_Banderas",
+    "longitude": -105.25,
+    "latitude": 20.8,
+    "city": "Bahia Banderas"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Hermosillo",
+    "longitude": -110.967,
+    "latitude": 29.067,
+    "city": "Hermosillo"
+  },
+  {
+    "countryCode": "MX",
+    "timeZone": "America/Tijuana",
+    "longitude": -117.017,
+    "latitude": 32.533,
+    "city": "Tijuana"
+  },
+  {
+    "countryCode": "MY",
+    "timeZone": "Asia/Kuala_Lumpur",
+    "longitude": 101.7,
+    "latitude": 3.167,
+    "city": "Kuala Lumpur"
+  },
+  {
+    "countryCode": "MY",
+    "timeZone": "Asia/Kuching",
+    "longitude": 110.333,
+    "latitude": 1.55,
+    "city": "Kuching"
+  },
+  {
+    "countryCode": "MZ",
+    "timeZone": "Africa/Maputo",
+    "longitude": 32.583,
+    "latitude": -25.967,
+    "city": "Maputo"
+  },
+  {
+    "countryCode": "NA",
+    "timeZone": "Africa/Windhoek",
+    "longitude": 17.1,
+    "latitude": -22.567,
+    "city": "Windhoek"
+  },
+  {
+    "countryCode": "NC",
+    "timeZone": "Pacific/Noumea",
+    "longitude": 166.45,
+    "latitude": -22.267,
+    "city": "Noumea"
+  },
+  {
+    "countryCode": "NE",
+    "timeZone": "Africa/Niamey",
+    "longitude": 2.117,
+    "latitude": 13.517,
+    "city": "Niamey"
+  },
+  {
+    "countryCode": "NF",
+    "timeZone": "Pacific/Norfolk",
+    "longitude": 167.967,
+    "latitude": -29.05,
+    "city": "Norfolk"
+  },
+  {
+    "countryCode": "NG",
+    "timeZone": "Africa/Lagos",
+    "longitude": 3.4,
+    "latitude": 6.45,
+    "city": "Lagos"
+  },
+  {
+    "countryCode": "NI",
+    "timeZone": "America/Managua",
+    "longitude": -86.283,
+    "latitude": 12.15,
+    "city": "Managua"
+  },
+  {
+    "countryCode": "NL",
+    "timeZone": "Europe/Amsterdam",
+    "longitude": 4.9,
+    "latitude": 52.367,
+    "city": "Amsterdam"
+  },
+  {
+    "countryCode": "NO",
+    "timeZone": "Europe/Oslo",
+    "longitude": 10.75,
+    "latitude": 59.917,
+    "city": "Oslo"
+  },
+  {
+    "countryCode": "NP",
+    "timeZone": "Asia/Kathmandu",
+    "longitude": 85.317,
+    "latitude": 27.717,
+    "city": "Kathmandu"
+  },
+  {
+    "countryCode": "NR",
+    "timeZone": "Pacific/Nauru",
+    "longitude": 166.917,
+    "latitude": -0.517,
+    "city": "Nauru"
+  },
+  {
+    "countryCode": "NU",
+    "timeZone": "Pacific/Niue",
+    "longitude": -169.917,
+    "latitude": -19.017,
+    "city": "Niue"
+  },
+  {
+    "countryCode": "NZ",
+    "timeZone": "Pacific/Auckland",
+    "longitude": 174.767,
+    "latitude": -36.867,
+    "city": "Auckland"
+  },
+  {
+    "countryCode": "NZ",
+    "timeZone": "Pacific/Chatham",
+    "longitude": -176.55,
+    "latitude": -43.95,
+    "city": "Chatham"
+  },
+  {
+    "countryCode": "OM",
+    "timeZone": "Asia/Muscat",
+    "longitude": 58.583,
+    "latitude": 23.6,
+    "city": "Muscat"
+  },
+  {
+    "countryCode": "PA",
+    "timeZone": "America/Panama",
+    "longitude": -79.533,
+    "latitude": 8.967,
+    "city": "Panama"
+  },
+  {
+    "countryCode": "PE",
+    "timeZone": "America/Lima",
+    "longitude": -77.05,
+    "latitude": -12.05,
+    "city": "Lima"
+  },
+  {
+    "countryCode": "PF",
+    "timeZone": "Pacific/Tahiti",
+    "longitude": -149.567,
+    "latitude": -17.533,
+    "city": "Tahiti"
+  },
+  {
+    "countryCode": "PF",
+    "timeZone": "Pacific/Marquesas",
+    "longitude": -139.5,
+    "latitude": -9.0,
+    "city": "Marquesas"
+  },
+  {
+    "countryCode": "PF",
+    "timeZone": "Pacific/Gambier",
+    "longitude": -134.95,
+    "latitude": -23.133,
+    "city": "Gambier"
+  },
+  {
+    "countryCode": "PG",
+    "timeZone": "Pacific/Port_Moresby",
+    "longitude": 147.167,
+    "latitude": -9.5,
+    "city": "Port Moresby"
+  },
+  {
+    "countryCode": "PG",
+    "timeZone": "Pacific/Bougainville",
+    "longitude": 155.567,
+    "latitude": -6.217,
+    "city": "Bougainville"
+  },
+  {
+    "countryCode": "PH",
+    "timeZone": "Asia/Manila",
+    "longitude": 120.967,
+    "latitude": 14.583,
+    "city": "Manila"
+  },
+  {
+    "countryCode": "PK",
+    "timeZone": "Asia/Karachi",
+    "longitude": 67.05,
+    "latitude": 24.867,
+    "city": "Karachi"
+  },
+  {
+    "countryCode": "PL",
+    "timeZone": "Europe/Warsaw",
+    "longitude": 21.0,
+    "latitude": 52.25,
+    "city": "Warsaw"
+  },
+  {
+    "countryCode": "PM",
+    "timeZone": "America/Miquelon",
+    "longitude": -56.333,
+    "latitude": 47.05,
+    "city": "Miquelon"
+  },
+  {
+    "countryCode": "PN",
+    "timeZone": "Pacific/Pitcairn",
+    "longitude": -130.083,
+    "latitude": -25.067,
+    "city": "Pitcairn"
+  },
+  {
+    "countryCode": "PR",
+    "timeZone": "America/Puerto_Rico",
+    "longitude": -66.1,
+    "latitude": 18.467,
+    "city": "Puerto Rico"
+  },
+  {
+    "countryCode": "PS",
+    "timeZone": "Asia/Gaza",
+    "longitude": 34.467,
+    "latitude": 31.5,
+    "city": "Gaza"
+  },
+  {
+    "countryCode": "PS",
+    "timeZone": "Asia/Hebron",
+    "longitude": 35.083,
+    "latitude": 31.533,
+    "city": "Hebron"
+  },
+  {
+    "countryCode": "PT",
+    "timeZone": "Europe/Lisbon",
+    "longitude": -9.133,
+    "latitude": 38.717,
+    "city": "Lisbon"
+  },
+  {
+    "countryCode": "PT",
+    "timeZone": "Atlantic/Madeira",
+    "longitude": -16.9,
+    "latitude": 32.633,
+    "city": "Madeira"
+  },
+  {
+    "countryCode": "PT",
+    "timeZone": "Atlantic/Azores",
+    "longitude": -25.667,
+    "latitude": 37.733,
+    "city": "Azores"
+  },
+  {
+    "countryCode": "PW",
+    "timeZone": "Pacific/Palau",
+    "longitude": 134.483,
+    "latitude": 7.333,
+    "city": "Palau"
+  },
+  {
+    "countryCode": "PY",
+    "timeZone": "America/Asuncion",
+    "longitude": -57.667,
+    "latitude": -25.267,
+    "city": "Asuncion"
+  },
+  {
+    "countryCode": "QA",
+    "timeZone": "Asia/Qatar",
+    "longitude": 51.533,
+    "latitude": 25.283,
+    "city": "Qatar"
+  },
+  {
+    "countryCode": "RE",
+    "timeZone": "Indian/Reunion",
+    "longitude": 55.467,
+    "latitude": -20.867,
+    "city": "Reunion"
+  },
+  {
+    "countryCode": "RO",
+    "timeZone": "Europe/Bucharest",
+    "longitude": 26.1,
+    "latitude": 44.433,
+    "city": "Bucharest"
+  },
+  {
+    "countryCode": "RS",
+    "timeZone": "Europe/Belgrade",
+    "longitude": 20.5,
+    "latitude": 44.833,
+    "city": "Belgrade"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Europe/Kaliningrad",
+    "longitude": 20.5,
+    "latitude": 54.717,
+    "city": "Kaliningrad"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Europe/Moscow",
+    "longitude": 37.617,
+    "latitude": 55.75,
+    "city": "Moscow"
+  },
+  {
+    "countryCode": "UA",
+    "timeZone": "Europe/Simferopol",
+    "longitude": 34.1,
+    "latitude": 44.95,
+    "city": "Simferopol"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Europe/Kirov",
+    "longitude": 49.65,
+    "latitude": 58.6,
+    "city": "Kirov"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Europe/Volgograd",
+    "longitude": 44.417,
+    "latitude": 48.733,
+    "city": "Volgograd"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Europe/Astrakhan",
+    "longitude": 48.05,
+    "latitude": 46.35,
+    "city": "Astrakhan"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Europe/Saratov",
+    "longitude": 46.033,
+    "latitude": 51.567,
+    "city": "Saratov"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Europe/Ulyanovsk",
+    "longitude": 48.4,
+    "latitude": 54.333,
+    "city": "Ulyanovsk"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Europe/Samara",
+    "longitude": 50.15,
+    "latitude": 53.2,
+    "city": "Samara"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Yekaterinburg",
+    "longitude": 60.6,
+    "latitude": 56.85,
+    "city": "Yekaterinburg"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Omsk",
+    "longitude": 73.4,
+    "latitude": 55.0,
+    "city": "Omsk"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Novosibirsk",
+    "longitude": 82.917,
+    "latitude": 55.033,
+    "city": "Novosibirsk"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Barnaul",
+    "longitude": 83.75,
+    "latitude": 53.367,
+    "city": "Barnaul"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Tomsk",
+    "longitude": 84.967,
+    "latitude": 56.5,
+    "city": "Tomsk"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Novokuznetsk",
+    "longitude": 87.117,
+    "latitude": 53.75,
+    "city": "Novokuznetsk"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Krasnoyarsk",
+    "longitude": 92.833,
+    "latitude": 56.017,
+    "city": "Krasnoyarsk"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Irkutsk",
+    "longitude": 104.333,
+    "latitude": 52.267,
+    "city": "Irkutsk"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Chita",
+    "longitude": 113.467,
+    "latitude": 52.05,
+    "city": "Chita"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Yakutsk",
+    "longitude": 129.667,
+    "latitude": 62.0,
+    "city": "Yakutsk"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Khandyga",
+    "longitude": 135.55,
+    "latitude": 62.65,
+    "city": "Khandyga"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Vladivostok",
+    "longitude": 131.933,
+    "latitude": 43.167,
+    "city": "Vladivostok"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Ust-Nera",
+    "longitude": 143.217,
+    "latitude": 64.55,
+    "city": "Ust-Nera"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Magadan",
+    "longitude": 150.8,
+    "latitude": 59.567,
+    "city": "Magadan"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Sakhalin",
+    "longitude": 142.7,
+    "latitude": 46.967,
+    "city": "Sakhalin"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Srednekolymsk",
+    "longitude": 153.717,
+    "latitude": 67.467,
+    "city": "Srednekolymsk"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Kamchatka",
+    "longitude": 158.65,
+    "latitude": 53.017,
+    "city": "Kamchatka"
+  },
+  {
+    "countryCode": "RU",
+    "timeZone": "Asia/Anadyr",
+    "longitude": 177.483,
+    "latitude": 64.75,
+    "city": "Anadyr"
+  },
+  {
+    "countryCode": "RW",
+    "timeZone": "Africa/Kigali",
+    "longitude": 30.067,
+    "latitude": -1.95,
+    "city": "Kigali"
+  },
+  {
+    "countryCode": "SA",
+    "timeZone": "Asia/Riyadh",
+    "longitude": 46.717,
+    "latitude": 24.633,
+    "city": "Riyadh"
+  },
+  {
+    "countryCode": "SB",
+    "timeZone": "Pacific/Guadalcanal",
+    "longitude": 160.2,
+    "latitude": -9.533,
+    "city": "Guadalcanal"
+  },
+  {
+    "countryCode": "SC",
+    "timeZone": "Indian/Mahe",
+    "longitude": 55.467,
+    "latitude": -4.667,
+    "city": "Mahe"
+  },
+  {
+    "countryCode": "SD",
+    "timeZone": "Africa/Khartoum",
+    "longitude": 32.533,
+    "latitude": 15.6,
+    "city": "Khartoum"
+  },
+  {
+    "countryCode": "SE",
+    "timeZone": "Europe/Stockholm",
+    "longitude": 18.05,
+    "latitude": 59.333,
+    "city": "Stockholm"
+  },
+  {
+    "countryCode": "SG",
+    "timeZone": "Asia/Singapore",
+    "longitude": 103.85,
+    "latitude": 1.283,
+    "city": "Singapore"
+  },
+  {
+    "countryCode": "SH",
+    "timeZone": "Atlantic/St_Helena",
+    "longitude": -5.7,
+    "latitude": -15.917,
+    "city": "St Helena"
+  },
+  {
+    "countryCode": "SI",
+    "timeZone": "Europe/Ljubljana",
+    "longitude": 14.517,
+    "latitude": 46.05,
+    "city": "Ljubljana"
+  },
+  {
+    "countryCode": "SJ",
+    "timeZone": "Arctic/Longyearbyen",
+    "longitude": 16.0,
+    "latitude": 78.0,
+    "city": "Longyearbyen"
+  },
+  {
+    "countryCode": "SK",
+    "timeZone": "Europe/Bratislava",
+    "longitude": 17.117,
+    "latitude": 48.15,
+    "city": "Bratislava"
+  },
+  {
+    "countryCode": "SL",
+    "timeZone": "Africa/Freetown",
+    "longitude": -13.25,
+    "latitude": 8.5,
+    "city": "Freetown"
+  },
+  {
+    "countryCode": "SM",
+    "timeZone": "Europe/San_Marino",
+    "longitude": 12.467,
+    "latitude": 43.917,
+    "city": "San Marino"
+  },
+  {
+    "countryCode": "SN",
+    "timeZone": "Africa/Dakar",
+    "longitude": -17.433,
+    "latitude": 14.667,
+    "city": "Dakar"
+  },
+  {
+    "countryCode": "SO",
+    "timeZone": "Africa/Mogadishu",
+    "longitude": 45.367,
+    "latitude": 2.067,
+    "city": "Mogadishu"
+  },
+  {
+    "countryCode": "SR",
+    "timeZone": "America/Paramaribo",
+    "longitude": -55.167,
+    "latitude": 5.833,
+    "city": "Paramaribo"
+  },
+  {
+    "countryCode": "SS",
+    "timeZone": "Africa/Juba",
+    "longitude": 31.617,
+    "latitude": 4.85,
+    "city": "Juba"
+  },
+  {
+    "countryCode": "ST",
+    "timeZone": "Africa/Sao_Tome",
+    "longitude": 6.733,
+    "latitude": 0.333,
+    "city": "Sao Tome"
+  },
+  {
+    "countryCode": "SV",
+    "timeZone": "America/El_Salvador",
+    "longitude": -89.2,
+    "latitude": 13.7,
+    "city": "El Salvador"
+  },
+  {
+    "countryCode": "SX",
+    "timeZone": "America/Lower_Princes",
+    "longitude": -63.033,
+    "latitude": 18.05,
+    "city": "Lower Princes"
+  },
+  {
+    "countryCode": "SY",
+    "timeZone": "Asia/Damascus",
+    "longitude": 36.3,
+    "latitude": 33.5,
+    "city": "Damascus"
+  },
+  {
+    "countryCode": "SZ",
+    "timeZone": "Africa/Mbabane",
+    "longitude": 31.1,
+    "latitude": -26.3,
+    "city": "Mbabane"
+  },
+  {
+    "countryCode": "TC",
+    "timeZone": "America/Grand_Turk",
+    "longitude": -71.133,
+    "latitude": 21.467,
+    "city": "Grand Turk"
+  },
+  {
+    "countryCode": "TD",
+    "timeZone": "Africa/Ndjamena",
+    "longitude": 15.05,
+    "latitude": 12.117,
+    "city": "Ndjamena"
+  },
+  {
+    "countryCode": "TF",
+    "timeZone": "Indian/Kerguelen",
+    "longitude": 70.217,
+    "latitude": -49.35,
+    "city": "Kerguelen"
+  },
+  {
+    "countryCode": "TG",
+    "timeZone": "Africa/Lome",
+    "longitude": 1.217,
+    "latitude": 6.133,
+    "city": "Lome"
+  },
+  {
+    "countryCode": "TH",
+    "timeZone": "Asia/Bangkok",
+    "longitude": 100.517,
+    "latitude": 13.75,
+    "city": "Bangkok"
+  },
+  {
+    "countryCode": "TJ",
+    "timeZone": "Asia/Dushanbe",
+    "longitude": 68.8,
+    "latitude": 38.583,
+    "city": "Dushanbe"
+  },
+  {
+    "countryCode": "TK",
+    "timeZone": "Pacific/Fakaofo",
+    "longitude": -171.233,
+    "latitude": -9.367,
+    "city": "Fakaofo"
+  },
+  {
+    "countryCode": "TL",
+    "timeZone": "Asia/Dili",
+    "longitude": 125.583,
+    "latitude": -8.55,
+    "city": "Dili"
+  },
+  {
+    "countryCode": "TM",
+    "timeZone": "Asia/Ashgabat",
+    "longitude": 58.383,
+    "latitude": 37.95,
+    "city": "Ashgabat"
+  },
+  {
+    "countryCode": "TN",
+    "timeZone": "Africa/Tunis",
+    "longitude": 10.183,
+    "latitude": 36.8,
+    "city": "Tunis"
+  },
+  {
+    "countryCode": "TO",
+    "timeZone": "Pacific/Tongatapu",
+    "longitude": -175.2,
+    "latitude": -21.133,
+    "city": "Tongatapu"
+  },
+  {
+    "countryCode": "TR",
+    "timeZone": "Europe/Istanbul",
+    "longitude": 28.967,
+    "latitude": 41.017,
+    "city": "Istanbul"
+  },
+  {
+    "countryCode": "TT",
+    "timeZone": "America/Port_of_Spain",
+    "longitude": -61.517,
+    "latitude": 10.65,
+    "city": "Port of Spain"
+  },
+  {
+    "countryCode": "TV",
+    "timeZone": "Pacific/Funafuti",
+    "longitude": 179.217,
+    "latitude": -8.517,
+    "city": "Funafuti"
+  },
+  {
+    "countryCode": "TW",
+    "timeZone": "Asia/Taipei",
+    "longitude": 121.5,
+    "latitude": 25.05,
+    "city": "Taipei"
+  },
+  {
+    "countryCode": "TZ",
+    "timeZone": "Africa/Dar_es_Salaam",
+    "longitude": 39.283,
+    "latitude": -6.8,
+    "city": "Dar es Salaam"
+  },
+  {
+    "countryCode": "UA",
+    "timeZone": "Europe/Kyiv",
+    "longitude": 30.517,
+    "latitude": 50.433,
+    "city": "Kyiv"
+  },
+  {
+    "countryCode": "UG",
+    "timeZone": "Africa/Kampala",
+    "longitude": 32.417,
+    "latitude": 0.317,
+    "city": "Kampala"
+  },
+  {
+    "countryCode": "UM",
+    "timeZone": "Pacific/Midway",
+    "longitude": -177.367,
+    "latitude": 28.217,
+    "city": "Midway"
+  },
+  {
+    "countryCode": "UM",
+    "timeZone": "Pacific/Wake",
+    "longitude": 166.617,
+    "latitude": 19.283,
+    "city": "Wake"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/New_York",
+    "longitude": -74.0,
+    "latitude": 40.7,
+    "city": "New York"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Detroit",
+    "longitude": -83.033,
+    "latitude": 42.317,
+    "city": "Detroit"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Kentucky/Louisville",
+    "longitude": -85.75,
+    "latitude": 38.25,
+    "city": "Louisville"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Kentucky/Monticello",
+    "longitude": -84.833,
+    "latitude": 36.817,
+    "city": "Monticello"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Indiana/Indianapolis",
+    "longitude": -86.15,
+    "latitude": 39.767,
+    "city": "Indianapolis"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Indiana/Vincennes",
+    "longitude": -87.517,
+    "latitude": 38.667,
+    "city": "Vincennes"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Indiana/Winamac",
+    "longitude": -86.6,
+    "latitude": 41.05,
+    "city": "Winamac"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Indiana/Marengo",
+    "longitude": -86.333,
+    "latitude": 38.367,
+    "city": "Marengo"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Indiana/Petersburg",
+    "longitude": -87.267,
+    "latitude": 38.483,
+    "city": "Petersburg"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Indiana/Vevay",
+    "longitude": -85.067,
+    "latitude": 38.733,
+    "city": "Vevay"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Chicago",
+    "longitude": -87.65,
+    "latitude": 41.85,
+    "city": "Chicago"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Indiana/Tell_City",
+    "longitude": -86.75,
+    "latitude": 37.95,
+    "city": "Tell City"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Indiana/Knox",
+    "longitude": -86.617,
+    "latitude": 41.283,
+    "city": "Knox"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Menominee",
+    "longitude": -87.6,
+    "latitude": 45.1,
+    "city": "Menominee"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/North_Dakota/Center",
+    "longitude": -101.283,
+    "latitude": 47.1,
+    "city": "Center"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/North_Dakota/New_Salem",
+    "longitude": -101.4,
+    "latitude": 46.833,
+    "city": "New Salem"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/North_Dakota/Beulah",
+    "longitude": -101.767,
+    "latitude": 47.25,
+    "city": "Beulah"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Denver",
+    "longitude": -104.983,
+    "latitude": 39.733,
+    "city": "Denver"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Boise",
+    "longitude": -116.2,
+    "latitude": 43.6,
+    "city": "Boise"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Phoenix",
+    "longitude": -112.067,
+    "latitude": 33.433,
+    "city": "Phoenix"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Los_Angeles",
+    "longitude": -118.233,
+    "latitude": 34.05,
+    "city": "Los Angeles"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Anchorage",
+    "longitude": -149.9,
+    "latitude": 61.217,
+    "city": "Anchorage"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Juneau",
+    "longitude": -134.417,
+    "latitude": 58.3,
+    "city": "Juneau"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Sitka",
+    "longitude": -135.3,
+    "latitude": 57.167,
+    "city": "Sitka"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Metlakatla",
+    "longitude": -131.567,
+    "latitude": 55.117,
+    "city": "Metlakatla"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Yakutat",
+    "longitude": -139.717,
+    "latitude": 59.533,
+    "city": "Yakutat"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Nome",
+    "longitude": -165.4,
+    "latitude": 64.5,
+    "city": "Nome"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "America/Adak",
+    "longitude": -176.65,
+    "latitude": 51.867,
+    "city": "Adak"
+  },
+  {
+    "countryCode": "US",
+    "timeZone": "Pacific/Honolulu",
+    "longitude": -157.85,
+    "latitude": 21.3,
+    "city": "Honolulu"
+  },
+  {
+    "countryCode": "UY",
+    "timeZone": "America/Montevideo",
+    "longitude": -56.2,
+    "latitude": -34.9,
+    "city": "Montevideo"
+  },
+  {
+    "countryCode": "UZ",
+    "timeZone": "Asia/Samarkand",
+    "longitude": 66.8,
+    "latitude": 39.667,
+    "city": "Samarkand"
+  },
+  {
+    "countryCode": "UZ",
+    "timeZone": "Asia/Tashkent",
+    "longitude": 69.3,
+    "latitude": 41.333,
+    "city": "Tashkent"
+  },
+  {
+    "countryCode": "VA",
+    "timeZone": "Europe/Vatican",
+    "longitude": 12.45,
+    "latitude": 41.9,
+    "city": "Vatican"
+  },
+  {
+    "countryCode": "VC",
+    "timeZone": "America/St_Vincent",
+    "longitude": -61.233,
+    "latitude": 13.15,
+    "city": "St Vincent"
+  },
+  {
+    "countryCode": "VE",
+    "timeZone": "America/Caracas",
+    "longitude": -66.933,
+    "latitude": 10.5,
+    "city": "Caracas"
+  },
+  {
+    "countryCode": "VG",
+    "timeZone": "America/Tortola",
+    "longitude": -64.617,
+    "latitude": 18.45,
+    "city": "Tortola"
+  },
+  {
+    "countryCode": "VI",
+    "timeZone": "America/St_Thomas",
+    "longitude": -64.933,
+    "latitude": 18.35,
+    "city": "St Thomas"
+  },
+  {
+    "countryCode": "VN",
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "longitude": 106.667,
+    "latitude": 10.75,
+    "city": "Ho Chi Minh"
+  },
+  {
+    "countryCode": "VU",
+    "timeZone": "Pacific/Efate",
+    "longitude": 168.417,
+    "latitude": -17.667,
+    "city": "Efate"
+  },
+  {
+    "countryCode": "WF",
+    "timeZone": "Pacific/Wallis",
+    "longitude": -176.167,
+    "latitude": -13.3,
+    "city": "Wallis"
+  },
+  {
+    "countryCode": "WS",
+    "timeZone": "Pacific/Apia",
+    "longitude": -171.733,
+    "latitude": -13.833,
+    "city": "Apia"
+  },
+  {
+    "countryCode": "YE",
+    "timeZone": "Asia/Aden",
+    "longitude": 45.2,
+    "latitude": 12.75,
+    "city": "Aden"
+  },
+  {
+    "countryCode": "YT",
+    "timeZone": "Indian/Mayotte",
+    "longitude": 45.233,
+    "latitude": -12.783,
+    "city": "Mayotte"
+  },
+  {
+    "countryCode": "ZA",
+    "timeZone": "Africa/Johannesburg",
+    "longitude": 28.0,
+    "latitude": -26.25,
+    "city": "Johannesburg"
+  },
+  {
+    "countryCode": "ZM",
+    "timeZone": "Africa/Lusaka",
+    "longitude": 28.283,
+    "latitude": -15.417,
+    "city": "Lusaka"
+  },
+  {
+    "countryCode": "ZW",
+    "timeZone": "Africa/Harare",
+    "longitude": 31.05,
+    "latitude": -17.833,
+    "city": "Harare"
+  },
+  {
+    "countryCode": "BR",
+    "timeZone": "America/Sao_Paulo",
+    "longitude": -43.2,
+    "latitude": -22.91,
+    "city": "Rio de Janeiro"
+  },
+  {
+    "countryCode": "CN",
+    "timeZone": "Asia/Shanghai",
+    "longitude": 108.94,
+    "latitude": 34.34,
+    "city": "Xian"
+  },
+  {
+    "countryCode": "CN",
+    "timeZone": "Asia/Shanghai",
+    "longitude": 118.67,
+    "latitude": 24.88,
+    "city": "Quanzhou"
+  },
+  {
+    "countryCode": "KE",
+    "timeZone": "Africa/Nairobi",
+    "longitude": 39.67,
+    "latitude": -4.04,
+    "city": "Mombasa"
+  },
+  {
+    "countryCode": "EG",
+    "timeZone": "Africa/Cairo",
+    "longitude": 32.55,
+    "latitude": 29.97,
+    "city": "Suez"
+  },
+  {
+    "countryCode": "GR",
+    "timeZone": "Europe/Athens",
+    "longitude": 23.65,
+    "latitude": 37.94,
+    "city": "Piraeus"
+  }
+]

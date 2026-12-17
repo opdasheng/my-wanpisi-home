@@ -1,0 +1,142 @@
+[
+  {
+    "city": "Tokyo",
+    "language": "日语",
+    "headline": "夜の一滴。",
+    "translation": "睡前的一滴。",
+    "imageIndex": 0
+  },
+  {
+    "city": "Seoul",
+    "language": "韩语",
+    "headline": "잠들기 전, 딱 한 방울.",
+    "translation": "入睡前，只需一滴。",
+    "imageIndex": 1
+  },
+  {
+    "city": "Bangkok",
+    "language": "泰语",
+    "headline": "คืนนี้ลองแค่หยดเดียว",
+    "translation": "今晚，试试只用一滴。",
+    "imageIndex": 2
+  },
+  {
+    "city": "Jakarta",
+    "language": "印尼语",
+    "headline": "Satu tetes sebelum tidur.",
+    "translation": "睡前来一滴。",
+    "imageIndex": 0
+  },
+  {
+    "city": "Singapore",
+    "language": "英语",
+    "headline": "Last step before lights out.",
+    "translation": "关灯前的最后一步。",
+    "imageIndex": 1
+  },
+  {
+    "city": "Sydney",
+    "language": "英语",
+    "headline": "My post-beach ritual.",
+    "translation": "从海滩回家后的护肤习惯。",
+    "imageIndex": 2
+  },
+  {
+    "city": "Paris",
+    "language": "法语",
+    "headline": "Mon dernier geste du soir.",
+    "translation": "我每晚护肤的最后一步。",
+    "imageIndex": 0
+  },
+  {
+    "city": "Madrid",
+    "language": "西班牙语",
+    "headline": "Mi ritual de noche.",
+    "translation": "我的夜间护肤仪式。",
+    "imageIndex": 1
+  },
+  {
+    "city": "Berlin",
+    "language": "德语",
+    "headline": "Ein Tropfen vor dem Schlafen.",
+    "translation": "睡前一滴。",
+    "imageIndex": 2
+  },
+  {
+    "city": "Rome",
+    "language": "意大利语",
+    "headline": "Una goccia prima di dormire.",
+    "translation": "临睡前的一滴。",
+    "imageIndex": 0
+  },
+  {
+    "city": "London",
+    "language": "英语",
+    "headline": "Tea, a book, a drop of this.",
+    "translation": "一杯茶，一本书，一滴精华。",
+    "imageIndex": 1
+  },
+  {
+    "city": "Riyadh",
+    "language": "阿拉伯语",
+    "headline": "قطرة واحدة قبل النوم",
+    "translation": "睡前只用一滴。",
+    "imageIndex": 2
+  },
+  {
+    "city": "Dubai",
+    "language": "阿拉伯语",
+    "headline": "روتيني بعد يوم طويل",
+    "translation": "忙碌一天后的护肤习惯。",
+    "imageIndex": 0
+  },
+  {
+    "city": "Cairo",
+    "language": "阿拉伯语",
+    "headline": "آخر خطوة قبل النوم",
+    "translation": "入睡前的最后一步。",
+    "imageIndex": 1
+  },
+  {
+    "city": "Nairobi",
+    "language": "斯瓦希里语",
+    "headline": "Tone moja kabla ya kulala.",
+    "translation": "临睡前的一滴。",
+    "imageIndex": 2
+  },
+  {
+    "city": "Johannesburg",
+    "language": "英语",
+    "headline": "My wind-down starts here.",
+    "translation": "从这一刻开始放松。",
+    "imageIndex": 0
+  },
+  {
+    "city": "New York",
+    "language": "英语",
+    "headline": "One drop before bed.",
+    "translation": "睡前一滴。",
+    "imageIndex": 1
+  },
+  {
+    "city": "Los Angeles",
+    "language": "英语",
+    "headline": "Golden hour to bedtime.",
+    "translation": "从日落到入睡。",
+    "imageIndex": 2
+  },
+  {
+    "city": "Mexico City",
+    "language": "西班牙语",
+    "headline": "¿Qué uso antes de dormir?",
+    "translation": "我睡前用什么？",
+    "imageIndex": 0
+  },
+  {
+    "city": "Rio de Janeiro",
+    "language": "葡萄牙语",
+    "headline": "Uma gota antes de dormir.",
+    "translation": "临睡前的一滴。",
+    "imageIndex": 1
+  }
+]

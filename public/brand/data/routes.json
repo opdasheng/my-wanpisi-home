@@ -1,0 +1,76 @@
+[
+  {
+    "id": "global",
+    "title": "环球首映",
+    "collection": "cities",
+    "cities": [
+      "Sydney",
+      "Tokyo",
+      "Riyadh",
+      "Paris",
+      "New York",
+      "Rio de Janeiro"
+    ]
+  },
+  {
+    "id": "apac",
+    "title": "亚太",
+    "collection": "cities",
+    "cities": [
+      "Tokyo",
+      "Seoul",
+      "Bangkok",
+      "Jakarta",
+      "Singapore",
+      "Sydney"
+    ]
+  },
+  {
+    "id": "europe",
+    "title": "欧洲",
+    "collection": "cities",
+    "cities": [
+      "Paris",
+      "Madrid",
+      "Berlin",
+      "Rome",
+      "London"
+    ]
+  },
+  {
+    "id": "mea",
+    "title": "中东与非洲",
+    "collection": "cities",
+    "cities": [
+      "Riyadh",
+      "Dubai",
+      "Cairo",
+      "Nairobi",
+      "Johannesburg"
+    ]
+  },
+  {
+    "id": "americas",
+    "title": "美洲",
+    "collection": "cities",
+    "cities": [
+      "New York",
+      "Los Angeles",
+      "Mexico City",
+      "Rio de Janeiro"
+    ]
+  },
+  {
+    "id": "showcase",
+    "title": "多品类展映",
+    "collection": "categories",
+    "cities": [
+      "Tokyo",
+      "Jakarta",
+      "Paris",
+      "New York",
+      "Mexico City",
+      "Rio de Janeiro"
+    ]
+  }
+]

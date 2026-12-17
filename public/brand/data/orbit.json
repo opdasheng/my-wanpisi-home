@@ -1,0 +1,2855 @@
+{
+  "nodes": [
+    {
+      "iso": "AD",
+      "region": 1,
+      "city": "Andorra",
+      "lon": 1.517,
+      "lat": 42.5
+    },
+    {
+      "iso": "AE",
+      "region": 0,
+      "city": "Dubai",
+      "lon": 55.3,
+      "lat": 25.3
+    },
+    {
+      "iso": "AF",
+      "region": 0,
+      "city": "Kabul",
+      "lon": 69.2,
+      "lat": 34.517
+    },
+    {
+      "iso": "AG",
+      "region": 3,
+      "city": "Antigua",
+      "lon": -61.8,
+      "lat": 17.05
+    },
+    {
+      "iso": "AI",
+      "region": 3,
+      "city": "Anguilla",
+      "lon": -63.067,
+      "lat": 18.2
+    },
+    {
+      "iso": "AL",
+      "region": 1,
+      "city": "Tirane",
+      "lon": 19.833,
+      "lat": 41.333
+    },
+    {
+      "iso": "AM",
+      "region": 0,
+      "city": "Yerevan",
+      "lon": 44.5,
+      "lat": 40.183
+    },
+    {
+      "iso": "AO",
+      "region": 2,
+      "city": "Luanda",
+      "lon": 13.233,
+      "lat": -8.8
+    },
+    {
+      "iso": "AR",
+      "region": 4,
+      "city": "Buenos Aires",
+      "lon": -58.45,
+      "lat": -34.6
+    },
+    {
+      "iso": "AS",
+      "region": 5,
+      "city": "Pago Pago",
+      "lon": -170.7,
+      "lat": -14.267
+    },
+    {
+      "iso": "AT",
+      "region": 1,
+      "city": "Vienna",
+      "lon": 16.333,
+      "lat": 48.217
+    },
+    {
+      "iso": "AU",
+      "region": 5,
+      "city": "Sydney",
+      "lon": 151.217,
+      "lat": -33.867
+    },
+    {
+      "iso": "AW",
+      "region": 3,
+      "city": "Aruba",
+      "lon": -69.967,
+      "lat": 12.5
+    },
+    {
+      "iso": "AX",
+      "region": 1,
+      "city": "Mariehamn",
+      "lon": 19.95,
+      "lat": 60.1
+    },
+    {
+      "iso": "AZ",
+      "region": 0,
+      "city": "Baku",
+      "lon": 49.85,
+      "lat": 40.383
+    },
+    {
+      "iso": "BA",
+      "region": 1,
+      "city": "Sarajevo",
+      "lon": 18.417,
+      "lat": 43.867
+    },
+    {
+      "iso": "BB",
+      "region": 3,
+      "city": "Barbados",
+      "lon": -59.617,
+      "lat": 13.1
+    },
+    {
+      "iso": "BD",
+      "region": 0,
+      "city": "Dhaka",
+      "lon": 90.417,
+      "lat": 23.717
+    },
+    {
+      "iso": "BE",
+      "region": 1,
+      "city": "Brussels",
+      "lon": 4.333,
+      "lat": 50.833
+    },
+    {
+      "iso": "BF",
+      "region": 2,
+      "city": "Ouagadougou",
+      "lon": -1.517,
+      "lat": 12.367
+    },
+    {
+      "iso": "BG",
+      "region": 1,
+      "city": "Sofia",
+      "lon": 23.317,
+      "lat": 42.683
+    },
+    {
+      "iso": "BH",
+      "region": 0,
+      "city": "Bahrain",
+      "lon": 50.583,
+      "lat": 26.383
+    },
+    {
+      "iso": "BI",
+      "region": 2,
+      "city": "Bujumbura",
+      "lon": 29.367,
+      "lat": -3.383
+    },
+    {
+      "iso": "BJ",
+      "region": 2,
+      "city": "Porto-Novo",
+      "lon": 2.617,
+      "lat": 6.483
+    },
+    {
+      "iso": "BL",
+      "region": 3,
+      "city": "St Barthelemy",
+      "lon": -62.85,
+      "lat": 17.883
+    },
+    {
+      "iso": "BM",
+      "region": 3,
+      "city": "Bermuda",
+      "lon": -64.767,
+      "lat": 32.283
+    },
+    {
+      "iso": "BN",
+      "region": 0,
+      "city": "Brunei",
+      "lon": 114.917,
+      "lat": 4.933
+    },
+    {
+      "iso": "BO",
+      "region": 4,
+      "city": "La Paz",
+      "lon": -68.15,
+      "lat": -16.5
+    },
+    {
+      "iso": "BQ",
+      "region": 3,
+      "city": "Kralendijk",
+      "lon": -68.267,
+      "lat": 12.15
+    },
+    {
+      "iso": "BR",
+      "region": 4,
+      "city": "Rio de Janeiro",
+      "lon": -43.2,
+      "lat": -22.91
+    },
+    {
+      "iso": "BS",
+      "region": 3,
+      "city": "Nassau",
+      "lon": -77.35,
+      "lat": 25.083
+    },
+    {
+      "iso": "BT",
+      "region": 0,
+      "city": "Thimphu",
+      "lon": 89.65,
+      "lat": 27.467
+    },
+    {
+      "iso": "BW",
+      "region": 2,
+      "city": "Gaborone",
+      "lon": 25.917,
+      "lat": -24.65
+    },
+    {
+      "iso": "BY",
+      "region": 1,
+      "city": "Minsk",
+      "lon": 27.567,
+      "lat": 53.9
+    },
+    {
+      "iso": "BZ",
+      "region": 3,
+      "city": "Belize",
+      "lon": -88.2,
+      "lat": 17.5
+    },
+    {
+      "iso": "CA",
+      "region": 3,
+      "city": "Toronto",
+      "lon": -79.383,
+      "lat": 43.65
+    },
+    {
+      "iso": "CC",
+      "region": 5,
+      "city": "Cocos",
+      "lon": 96.917,
+      "lat": -12.167
+    },
+    {
+      "iso": "CD",
+      "region": 2,
+      "city": "Kinshasa",
+      "lon": 15.3,
+      "lat": -4.3
+    },
+    {
+      "iso": "CF",
+      "region": 2,
+      "city": "Bangui",
+      "lon": 18.583,
+      "lat": 4.367
+    },
+    {
+      "iso": "CG",
+      "region": 2,
+      "city": "Brazzaville",
+      "lon": 15.283,
+      "lat": -4.267
+    },
+    {
+      "iso": "CH",
+      "region": 1,
+      "city": "Zurich",
+      "lon": 8.533,
+      "lat": 47.383
+    },
+    {
+      "iso": "CI",
+      "region": 2,
+      "city": "Abidjan",
+      "lon": -4.033,
+      "lat": 5.317
+    },
+    {
+      "iso": "CK",
+      "region": 5,
+      "city": "Rarotonga",
+      "lon": -159.767,
+      "lat": -21.233
+    },
+    {
+      "iso": "CL",
+      "region": 4,
+      "city": "Santiago",
+      "lon": -70.667,
+      "lat": -33.45
+    },
+    {
+      "iso": "CM",
+      "region": 2,
+      "city": "Douala",
+      "lon": 9.7,
+      "lat": 4.05
+    },
+    {
+      "iso": "CN",
+      "region": 0,
+      "city": "Shanghai",
+      "lon": 121.467,
+      "lat": 31.233
+    },
+    {
+      "iso": "CO",
+      "region": 4,
+      "city": "Bogota",
+      "lon": -74.083,
+      "lat": 4.6
+    },
+    {
+      "iso": "CR",
+      "region": 3,
+      "city": "Costa Rica",
+      "lon": -84.083,
+      "lat": 9.933
+    },
+    {
+      "iso": "CU",
+      "region": 3,
+      "city": "Havana",
+      "lon": -82.367,
+      "lat": 23.133
+    },
+    {
+      "iso": "CV",
+      "region": 2,
+      "city": "Cape Verde",
+      "lon": -23.517,
+      "lat": 14.917
+    },
+    {
+      "iso": "CW",
+      "region": 3,
+      "city": "Curacao",
+      "lon": -69.0,
+      "lat": 12.183
+    },
+    {
+      "iso": "CX",
+      "region": 5,
+      "city": "Christmas",
+      "lon": 105.717,
+      "lat": -10.417
+    },
+    {
+      "iso": "CY",
+      "region": 0,
+      "city": "Nicosia",
+      "lon": 33.367,
+      "lat": 35.167
+    },
+    {
+      "iso": "CZ",
+      "region": 1,
+      "city": "Prague",
+      "lon": 14.433,
+      "lat": 50.083
+    },
+    {
+      "iso": "DE",
+      "region": 1,
+      "city": "Berlin",
+      "lon": 13.367,
+      "lat": 52.5
+    },
+    {
+      "iso": "DJ",
+      "region": 2,
+      "city": "Djibouti",
+      "lon": 43.15,
+      "lat": 11.6
+    },
+    {
+      "iso": "DK",
+      "region": 1,
+      "city": "Copenhagen",
+      "lon": 12.583,
+      "lat": 55.667
+    },
+    {
+      "iso": "DM",
+      "region": 3,
+      "city": "Dominica",
+      "lon": -61.4,
+      "lat": 15.3
+    },
+    {
+      "iso": "DO",
+      "region": 3,
+      "city": "Santo Domingo",
+      "lon": -69.9,
+      "lat": 18.467
+    },
+    {
+      "iso": "DZ",
+      "region": 2,
+      "city": "Algiers",
+      "lon": 3.05,
+      "lat": 36.783
+    },
+    {
+      "iso": "EC",
+      "region": 4,
+      "city": "Guayaquil",
+      "lon": -79.833,
+      "lat": -2.167
+    },
+    {
+      "iso": "EE",
+      "region": 1,
+      "city": "Tallinn",
+      "lon": 24.75,
+      "lat": 59.417
+    },
+    {
+      "iso": "EG",
+      "region": 2,
+      "city": "Cairo",
+      "lon": 31.25,
+      "lat": 30.05
+    },
+    {
+      "iso": "EH",
+      "region": 2,
+      "city": "El Aaiun",
+      "lon": -13.2,
+      "lat": 27.15
+    },
+    {
+      "iso": "ER",
+      "region": 2,
+      "city": "Asmara",
+      "lon": 38.883,
+      "lat": 15.333
+    },
+    {
+      "iso": "ES",
+      "region": 1,
+      "city": "Madrid",
+      "lon": -3.683,
+      "lat": 40.4
+    },
+    {
+      "iso": "ET",
+      "region": 2,
+      "city": "Addis Ababa",
+      "lon": 38.7,
+      "lat": 9.033
+    },
+    {
+      "iso": "FI",
+      "region": 1,
+      "city": "Helsinki",
+      "lon": 24.967,
+      "lat": 60.167
+    },
+    {
+      "iso": "FJ",
+      "region": 5,
+      "city": "Fiji",
+      "lon": 178.417,
+      "lat": -18.133
+    },
+    {
+      "iso": "FK",
+      "region": 4,
+      "city": "Stanley",
+      "lon": -57.85,
+      "lat": -51.7
+    },
+    {
+      "iso": "FM",
+      "region": 5,
+      "city": "Chuuk",
+      "lon": 151.783,
+      "lat": 7.417
+    },
+    {
+      "iso": "FO",
+      "region": 1,
+      "city": "Faroe",
+      "lon": -6.767,
+      "lat": 62.017
+    },
+    {
+      "iso": "FR",
+      "region": 1,
+      "city": "Paris",
+      "lon": 2.333,
+      "lat": 48.867
+    },
+    {
+      "iso": "GA",
+      "region": 2,
+      "city": "Libreville",
+      "lon": 9.45,
+      "lat": 0.383
+    },
+    {
+      "iso": "GB",
+      "region": 1,
+      "city": "London",
+      "lon": -0.117,
+      "lat": 51.5
+    },
+    {
+      "iso": "GD",
+      "region": 3,
+      "city": "Grenada",
+      "lon": -61.75,
+      "lat": 12.05
+    },
+    {
+      "iso": "GE",
+      "region": 0,
+      "city": "Tbilisi",
+      "lon": 44.817,
+      "lat": 41.717
+    },
+    {
+      "iso": "GF",
+      "region": 4,
+      "city": "Cayenne",
+      "lon": -52.333,
+      "lat": 4.933
+    },
+    {
+      "iso": "GG",
+      "region": 1,
+      "city": "Guernsey",
+      "lon": -2.533,
+      "lat": 49.45
+    },
+    {
+      "iso": "GH",
+      "region": 2,
+      "city": "Accra",
+      "lon": -0.217,
+      "lat": 5.55
+    },
+    {
+      "iso": "GI",
+      "region": 1,
+      "city": "Gibraltar",
+      "lon": -5.35,
+      "lat": 36.133
+    },
+    {
+      "iso": "GL",
+      "region": 3,
+      "city": "Nuuk",
+      "lon": -51.733,
+      "lat": 64.183
+    },
+    {
+      "iso": "GM",
+      "region": 2,
+      "city": "Banjul",
+      "lon": -16.65,
+      "lat": 13.467
+    },
+    {
+      "iso": "GN",
+      "region": 2,
+      "city": "Conakry",
+      "lon": -13.717,
+      "lat": 9.517
+    },
+    {
+      "iso": "GP",
+      "region": 3,
+      "city": "Guadeloupe",
+      "lon": -61.533,
+      "lat": 16.233
+    },
+    {
+      "iso": "GQ",
+      "region": 2,
+      "city": "Malabo",
+      "lon": 8.783,
+      "lat": 3.75
+    },
+    {
+      "iso": "GR",
+      "region": 1,
+      "city": "Athens",
+      "lon": 23.717,
+      "lat": 37.967
+    },
+    {
+      "iso": "GS",
+      "region": 6,
+      "city": "South Georgia",
+      "lon": -36.533,
+      "lat": -54.267
+    },
+    {
+      "iso": "GT",
+      "region": 3,
+      "city": "Guatemala",
+      "lon": -90.517,
+      "lat": 14.633
+    },
+    {
+      "iso": "GU",
+      "region": 5,
+      "city": "Guam",
+      "lon": 144.75,
+      "lat": 13.467
+    },
+    {
+      "iso": "GW",
+      "region": 2,
+      "city": "Bissau",
+      "lon": -15.583,
+      "lat": 11.85
+    },
+    {
+      "iso": "GY",
+      "region": 4,
+      "city": "Guyana",
+      "lon": -58.167,
+      "lat": 6.8
+    },
+    {
+      "iso": "HK",
+      "region": 0,
+      "city": "Hong Kong",
+      "lon": 114.15,
+      "lat": 22.283
+    },
+    {
+      "iso": "HN",
+      "region": 3,
+      "city": "Tegucigalpa",
+      "lon": -87.217,
+      "lat": 14.1
+    },
+    {
+      "iso": "HR",
+      "region": 1,
+      "city": "Zagreb",
+      "lon": 15.967,
+      "lat": 45.8
+    },
+    {
+      "iso": "HT",
+      "region": 3,
+      "city": "Port-au-Prince",
+      "lon": -72.333,
+      "lat": 18.533
+    },
+    {
+      "iso": "HU",
+      "region": 1,
+      "city": "Budapest",
+      "lon": 19.083,
+      "lat": 47.5
+    },
+    {
+      "iso": "ID",
+      "region": 0,
+      "city": "Jakarta",
+      "lon": 106.8,
+      "lat": -6.167
+    },
+    {
+      "iso": "IE",
+      "region": 1,
+      "city": "Dublin",
+      "lon": -6.25,
+      "lat": 53.333
+    },
+    {
+      "iso": "IL",
+      "region": 0,
+      "city": "Jerusalem",
+      "lon": 35.217,
+      "lat": 31.767
+    },
+    {
+      "iso": "IM",
+      "region": 1,
+      "city": "Isle of Man",
+      "lon": -4.467,
+      "lat": 54.15
+    },
+    {
+      "iso": "IN",
+      "region": 0,
+      "city": "Kolkata",
+      "lon": 88.367,
+      "lat": 22.533
+    },
+    {
+      "iso": "IO",
+      "region": 2,
+      "city": "Chagos",
+      "lon": 72.417,
+      "lat": -7.333
+    },
+    {
+      "iso": "IQ",
+      "region": 0,
+      "city": "Baghdad",
+      "lon": 44.417,
+      "lat": 33.35
+    },
+    {
+      "iso": "IR",
+      "region": 0,
+      "city": "Tehran",
+      "lon": 51.433,
+      "lat": 35.667
+    },
+    {
+      "iso": "IS",
+      "region": 1,
+      "city": "Reykjavik",
+      "lon": -21.85,
+      "lat": 64.15
+    },
+    {
+      "iso": "IT",
+      "region": 1,
+      "city": "Rome",
+      "lon": 12.483,
+      "lat": 41.9
+    },
+    {
+      "iso": "JE",
+      "region": 1,
+      "city": "Jersey",
+      "lon": -2.1,
+      "lat": 49.183
+    },
+    {
+      "iso": "JM",
+      "region": 3,
+      "city": "Jamaica",
+      "lon": -76.783,
+      "lat": 17.967
+    },
+    {
+      "iso": "JO",
+      "region": 0,
+      "city": "Amman",
+      "lon": 35.933,
+      "lat": 31.95
+    },
+    {
+      "iso": "JP",
+      "region": 0,
+      "city": "Tokyo",
+      "lon": 139.733,
+      "lat": 35.65
+    },
+    {
+      "iso": "KE",
+      "region": 2,
+      "city": "Nairobi",
+      "lon": 36.817,
+      "lat": -1.283
+    },
+    {
+      "iso": "KG",
+      "region": 0,
+      "city": "Bishkek",
+      "lon": 74.6,
+      "lat": 42.9
+    },
+    {
+      "iso": "KH",
+      "region": 0,
+      "city": "Phnom Penh",
+      "lon": 104.917,
+      "lat": 11.55
+    },
+    {
+      "iso": "KI",
+      "region": 5,
+      "city": "Tarawa",
+      "lon": 173.0,
+      "lat": 1.417
+    },
+    {
+      "iso": "KM",
+      "region": 2,
+      "city": "Comoro",
+      "lon": 43.267,
+      "lat": -11.683
+    },
+    {
+      "iso": "KN",
+      "region": 3,
+      "city": "St Kitts",
+      "lon": -62.717,
+      "lat": 17.3
+    },
+    {
+      "iso": "KP",
+      "region": 0,
+      "city": "Pyongyang",
+      "lon": 125.75,
+      "lat": 39.017
+    },
+    {
+      "iso": "KR",
+      "region": 0,
+      "city": "Seoul",
+      "lon": 126.967,
+      "lat": 37.55
+    },
+    {
+      "iso": "KW",
+      "region": 0,
+      "city": "Kuwait",
+      "lon": 47.983,
+      "lat": 29.333
+    },
+    {
+      "iso": "KY",
+      "region": 3,
+      "city": "Cayman",
+      "lon": -81.383,
+      "lat": 19.3
+    },
+    {
+      "iso": "KZ",
+      "region": 0,
+      "city": "Almaty",
+      "lon": 76.95,
+      "lat": 43.25
+    },
+    {
+      "iso": "LA",
+      "region": 0,
+      "city": "Vientiane",
+      "lon": 102.6,
+      "lat": 17.967
+    },
+    {
+      "iso": "LB",
+      "region": 0,
+      "city": "Beirut",
+      "lon": 35.5,
+      "lat": 33.883
+    },
+    {
+      "iso": "LC",
+      "region": 3,
+      "city": "St Lucia",
+      "lon": -61.0,
+      "lat": 14.017
+    },
+    {
+      "iso": "LI",
+      "region": 1,
+      "city": "Vaduz",
+      "lon": 9.517,
+      "lat": 47.15
+    },
+    {
+      "iso": "LK",
+      "region": 0,
+      "city": "Colombo",
+      "lon": 79.85,
+      "lat": 6.933
+    },
+    {
+      "iso": "LR",
+      "region": 2,
+      "city": "Monrovia",
+      "lon": -10.783,
+      "lat": 6.3
+    },
+    {
+      "iso": "LS",
+      "region": 2,
+      "city": "Maseru",
+      "lon": 27.5,
+      "lat": -29.467
+    },
+    {
+      "iso": "LT",
+      "region": 1,
+      "city": "Vilnius",
+      "lon": 25.317,
+      "lat": 54.683
+    },
+    {
+      "iso": "LU",
+      "region": 1,
+      "city": "Luxembourg",
+      "lon": 6.15,
+      "lat": 49.6
+    },
+    {
+      "iso": "LV",
+      "region": 1,
+      "city": "Riga",
+      "lon": 24.1,
+      "lat": 56.95
+    },
+    {
+      "iso": "LY",
+      "region": 2,
+      "city": "Tripoli",
+      "lon": 13.183,
+      "lat": 32.9
+    },
+    {
+      "iso": "MA",
+      "region": 2,
+      "city": "Casablanca",
+      "lon": -7.583,
+      "lat": 33.65
+    },
+    {
+      "iso": "MC",
+      "region": 1,
+      "city": "Monaco",
+      "lon": 7.383,
+      "lat": 43.7
+    },
+    {
+      "iso": "MD",
+      "region": 1,
+      "city": "Chisinau",
+      "lon": 28.833,
+      "lat": 47.0
+    },
+    {
+      "iso": "ME",
+      "region": 1,
+      "city": "Podgorica",
+      "lon": 19.267,
+      "lat": 42.433
+    },
+    {
+      "iso": "MF",
+      "region": 3,
+      "city": "Marigot",
+      "lon": -63.083,
+      "lat": 18.067
+    },
+    {
+      "iso": "MG",
+      "region": 2,
+      "city": "Antananarivo",
+      "lon": 47.517,
+      "lat": -18.917
+    },
+    {
+      "iso": "MH",
+      "region": 5,
+      "city": "Majuro",
+      "lon": 171.2,
+      "lat": 7.15
+    },
+    {
+      "iso": "MK",
+      "region": 1,
+      "city": "Skopje",
+      "lon": 21.433,
+      "lat": 41.983
+    },
+    {
+      "iso": "ML",
+      "region": 2,
+      "city": "Bamako",
+      "lon": -8.0,
+      "lat": 12.65
+    },
+    {
+      "iso": "MM",
+      "region": 0,
+      "city": "Yangon",
+      "lon": 96.167,
+      "lat": 16.783
+    },
+    {
+      "iso": "MN",
+      "region": 0,
+      "city": "Ulaanbaatar",
+      "lon": 106.883,
+      "lat": 47.917
+    },
+    {
+      "iso": "MO",
+      "region": 0,
+      "city": "Macau",
+      "lon": 113.533,
+      "lat": 22.183
+    },
+    {
+      "iso": "MP",
+      "region": 5,
+      "city": "Saipan",
+      "lon": 145.75,
+      "lat": 15.2
+    },
+    {
+      "iso": "MQ",
+      "region": 3,
+      "city": "Martinique",
+      "lon": -61.083,
+      "lat": 14.6
+    },
+    {
+      "iso": "MR",
+      "region": 2,
+      "city": "Nouakchott",
+      "lon": -15.95,
+      "lat": 18.1
+    },
+    {
+      "iso": "MS",
+      "region": 3,
+      "city": "Montserrat",
+      "lon": -62.217,
+      "lat": 16.717
+    },
+    {
+      "iso": "MT",
+      "region": 1,
+      "city": "Malta",
+      "lon": 14.517,
+      "lat": 35.9
+    },
+    {
+      "iso": "MU",
+      "region": 2,
+      "city": "Mauritius",
+      "lon": 57.5,
+      "lat": -20.167
+    },
+    {
+      "iso": "MV",
+      "region": 0,
+      "city": "Maldives",
+      "lon": 73.5,
+      "lat": 4.167
+    },
+    {
+      "iso": "MW",
+      "region": 2,
+      "city": "Blantyre",
+      "lon": 35.0,
+      "lat": -15.783
+    },
+    {
+      "iso": "MX",
+      "region": 3,
+      "city": "Mexico City",
+      "lon": -99.15,
+      "lat": 19.4
+    },
+    {
+      "iso": "MY",
+      "region": 0,
+      "city": "Kuala Lumpur",
+      "lon": 101.7,
+      "lat": 3.167
+    },
+    {
+      "iso": "MZ",
+      "region": 2,
+      "city": "Maputo",
+      "lon": 32.583,
+      "lat": -25.967
+    },
+    {
+      "iso": "NA",
+      "region": 2,
+      "city": "Windhoek",
+      "lon": 17.1,
+      "lat": -22.567
+    },
+    {
+      "iso": "NC",
+      "region": 5,
+      "city": "Noumea",
+      "lon": 166.45,
+      "lat": -22.267
+    },
+    {
+      "iso": "NE",
+      "region": 2,
+      "city": "Niamey",
+      "lon": 2.117,
+      "lat": 13.517
+    },
+    {
+      "iso": "NF",
+      "region": 5,
+      "city": "Norfolk",
+      "lon": 167.967,
+      "lat": -29.05
+    },
+    {
+      "iso": "NG",
+      "region": 2,
+      "city": "Lagos",
+      "lon": 3.4,
+      "lat": 6.45
+    },
+    {
+      "iso": "NI",
+      "region": 3,
+      "city": "Managua",
+      "lon": -86.283,
+      "lat": 12.15
+    },
+    {
+      "iso": "NL",
+      "region": 1,
+      "city": "Amsterdam",
+      "lon": 4.9,
+      "lat": 52.367
+    },
+    {
+      "iso": "NO",
+      "region": 1,
+      "city": "Oslo",
+      "lon": 10.75,
+      "lat": 59.917
+    },
+    {
+      "iso": "NP",
+      "region": 0,
+      "city": "Kathmandu",
+      "lon": 85.317,
+      "lat": 27.717
+    },
+    {
+      "iso": "NR",
+      "region": 5,
+      "city": "Nauru",
+      "lon": 166.917,
+      "lat": -0.517
+    },
+    {
+      "iso": "NU",
+      "region": 5,
+      "city": "Niue",
+      "lon": -169.917,
+      "lat": -19.017
+    },
+    {
+      "iso": "NZ",
+      "region": 5,
+      "city": "Auckland",
+      "lon": 174.767,
+      "lat": -36.867
+    },
+    {
+      "iso": "OM",
+      "region": 0,
+      "city": "Muscat",
+      "lon": 58.583,
+      "lat": 23.6
+    },
+    {
+      "iso": "PA",
+      "region": 3,
+      "city": "Panama",
+      "lon": -79.533,
+      "lat": 8.967
+    },
+    {
+      "iso": "PE",
+      "region": 4,
+      "city": "Lima",
+      "lon": -77.05,
+      "lat": -12.05
+    },
+    {
+      "iso": "PF",
+      "region": 5,
+      "city": "Tahiti",
+      "lon": -149.567,
+      "lat": -17.533
+    },
+    {
+      "iso": "PG",
+      "region": 5,
+      "city": "Port Moresby",
+      "lon": 147.167,
+      "lat": -9.5
+    },
+    {
+      "iso": "PH",
+      "region": 0,
+      "city": "Manila",
+      "lon": 120.967,
+      "lat": 14.583
+    },
+    {
+      "iso": "PK",
+      "region": 0,
+      "city": "Karachi",
+      "lon": 67.05,
+      "lat": 24.867
+    },
+    {
+      "iso": "PL",
+      "region": 1,
+      "city": "Warsaw",
+      "lon": 21.0,
+      "lat": 52.25
+    },
+    {
+      "iso": "PM",
+      "region": 3,
+      "city": "Miquelon",
+      "lon": -56.333,
+      "lat": 47.05
+    },
+    {
+      "iso": "PN",
+      "region": 5,
+      "city": "Pitcairn",
+      "lon": -130.083,
+      "lat": -25.067
+    },
+    {
+      "iso": "PR",
+      "region": 3,
+      "city": "Puerto Rico",
+      "lon": -66.1,
+      "lat": 18.467
+    },
+    {
+      "iso": "PS",
+      "region": 0,
+      "city": "Gaza",
+      "lon": 34.467,
+      "lat": 31.5
+    },
+    {
+      "iso": "PT",
+      "region": 1,
+      "city": "Lisbon",
+      "lon": -9.133,
+      "lat": 38.717
+    },
+    {
+      "iso": "PW",
+      "region": 5,
+      "city": "Palau",
+      "lon": 134.483,
+      "lat": 7.333
+    },
+    {
+      "iso": "PY",
+      "region": 4,
+      "city": "Asuncion",
+      "lon": -57.667,
+      "lat": -25.267
+    },
+    {
+      "iso": "QA",
+      "region": 0,
+      "city": "Qatar",
+      "lon": 51.533,
+      "lat": 25.283
+    },
+    {
+      "iso": "RE",
+      "region": 2,
+      "city": "Reunion",
+      "lon": 55.467,
+      "lat": -20.867
+    },
+    {
+      "iso": "RO",
+      "region": 1,
+      "city": "Bucharest",
+      "lon": 26.1,
+      "lat": 44.433
+    },
+    {
+      "iso": "RS",
+      "region": 1,
+      "city": "Belgrade",
+      "lon": 20.5,
+      "lat": 44.833
+    },
+    {
+      "iso": "RU",
+      "region": 1,
+      "city": "Moscow",
+      "lon": 37.617,
+      "lat": 55.75
+    },
+    {
+      "iso": "UA",
+      "region": 1,
+      "city": "Kyiv",
+      "lon": 30.517,
+      "lat": 50.433
+    },
+    {
+      "iso": "RW",
+      "region": 2,
+      "city": "Kigali",
+      "lon": 30.067,
+      "lat": -1.95
+    },
+    {
+      "iso": "SA",
+      "region": 0,
+      "city": "Riyadh",
+      "lon": 46.717,
+      "lat": 24.633
+    },
+    {
+      "iso": "SB",
+      "region": 5,
+      "city": "Guadalcanal",
+      "lon": 160.2,
+      "lat": -9.533
+    },
+    {
+      "iso": "SC",
+      "region": 2,
+      "city": "Mahe",
+      "lon": 55.467,
+      "lat": -4.667
+    },
+    {
+      "iso": "SD",
+      "region": 2,
+      "city": "Khartoum",
+      "lon": 32.533,
+      "lat": 15.6
+    },
+    {
+      "iso": "SE",
+      "region": 1,
+      "city": "Stockholm",
+      "lon": 18.05,
+      "lat": 59.333
+    },
+    {
+      "iso": "SG",
+      "region": 0,
+      "city": "Singapore",
+      "lon": 103.85,
+      "lat": 1.283
+    },
+    {
+      "iso": "SH",
+      "region": 2,
+      "city": "St Helena",
+      "lon": -5.7,
+      "lat": -15.917
+    },
+    {
+      "iso": "SI",
+      "region": 1,
+      "city": "Ljubljana",
+      "lon": 14.517,
+      "lat": 46.05
+    },
+    {
+      "iso": "SJ",
+      "region": 1,
+      "city": "Longyearbyen",
+      "lon": 16.0,
+      "lat": 78.0
+    },
+    {
+      "iso": "SK",
+      "region": 1,
+      "city": "Bratislava",
+      "lon": 17.117,
+      "lat": 48.15
+    },
+    {
+      "iso": "SL",
+      "region": 2,
+      "city": "Freetown",
+      "lon": -13.25,
+      "lat": 8.5
+    },
+    {
+      "iso": "SM",
+      "region": 1,
+      "city": "San Marino",
+      "lon": 12.467,
+      "lat": 43.917
+    },
+    {
+      "iso": "SN",
+      "region": 2,
+      "city": "Dakar",
+      "lon": -17.433,
+      "lat": 14.667
+    },
+    {
+      "iso": "SO",
+      "region": 2,
+      "city": "Mogadishu",
+      "lon": 45.367,
+      "lat": 2.067
+    },
+    {
+      "iso": "SR",
+      "region": 4,
+      "city": "Paramaribo",
+      "lon": -55.167,
+      "lat": 5.833
+    },
+    {
+      "iso": "SS",
+      "region": 2,
+      "city": "Juba",
+      "lon": 31.617,
+      "lat": 4.85
+    },
+    {
+      "iso": "ST",
+      "region": 2,
+      "city": "Sao Tome",
+      "lon": 6.733,
+      "lat": 0.333
+    },
+    {
+      "iso": "SV",
+      "region": 3,
+      "city": "El Salvador",
+      "lon": -89.2,
+      "lat": 13.7
+    },
+    {
+      "iso": "SX",
+      "region": 3,
+      "city": "Lower Princes",
+      "lon": -63.033,
+      "lat": 18.05
+    },
+    {
+      "iso": "SY",
+      "region": 0,
+      "city": "Damascus",
+      "lon": 36.3,
+      "lat": 33.5
+    },
+    {
+      "iso": "SZ",
+      "region": 2,
+      "city": "Mbabane",
+      "lon": 31.1,
+      "lat": -26.3
+    },
+    {
+      "iso": "TC",
+      "region": 3,
+      "city": "Grand Turk",
+      "lon": -71.133,
+      "lat": 21.467
+    },
+    {
+      "iso": "TD",
+      "region": 2,
+      "city": "Ndjamena",
+      "lon": 15.05,
+      "lat": 12.117
+    },
+    {
+      "iso": "TF",
+      "region": 6,
+      "city": "Kerguelen",
+      "lon": 70.217,
+      "lat": -49.35
+    },
+    {
+      "iso": "TG",
+      "region": 2,
+      "city": "Lome",
+      "lon": 1.217,
+      "lat": 6.133
+    },
+    {
+      "iso": "TH",
+      "region": 0,
+      "city": "Bangkok",
+      "lon": 100.517,
+      "lat": 13.75
+    },
+    {
+      "iso": "TJ",
+      "region": 0,
+      "city": "Dushanbe",
+      "lon": 68.8,
+      "lat": 38.583
+    },
+    {
+      "iso": "TK",
+      "region": 5,
+      "city": "Fakaofo",
+      "lon": -171.233,
+      "lat": -9.367
+    },
+    {
+      "iso": "TL",
+      "region": 0,
+      "city": "Dili",
+      "lon": 125.583,
+      "lat": -8.55
+    },
+    {
+      "iso": "TM",
+      "region": 0,
+      "city": "Ashgabat",
+      "lon": 58.383,
+      "lat": 37.95
+    },
+    {
+      "iso": "TN",
+      "region": 2,
+      "city": "Tunis",
+      "lon": 10.183,
+      "lat": 36.8
+    },
+    {
+      "iso": "TO",
+      "region": 5,
+      "city": "Tongatapu",
+      "lon": -175.2,
+      "lat": -21.133
+    },
+    {
+      "iso": "TR",
+      "region": 0,
+      "city": "Istanbul",
+      "lon": 28.967,
+      "lat": 41.017
+    },
+    {
+      "iso": "TT",
+      "region": 3,
+      "city": "Port of Spain",
+      "lon": -61.517,
+      "lat": 10.65
+    },
+    {
+      "iso": "TV",
+      "region": 5,
+      "city": "Funafuti",
+      "lon": 179.217,
+      "lat": -8.517
+    },
+    {
+      "iso": "TW",
+      "region": 0,
+      "city": "Taipei",
+      "lon": 121.5,
+      "lat": 25.05
+    },
+    {
+      "iso": "TZ",
+      "region": 2,
+      "city": "Dar es Salaam",
+      "lon": 39.283,
+      "lat": -6.8
+    },
+    {
+      "iso": "UG",
+      "region": 2,
+      "city": "Kampala",
+      "lon": 32.417,
+      "lat": 0.317
+    },
+    {
+      "iso": "UM",
+      "region": 5,
+      "city": "Midway",
+      "lon": -177.367,
+      "lat": 28.217
+    },
+    {
+      "iso": "US",
+      "region": 3,
+      "city": "New York",
+      "lon": -74.0,
+      "lat": 40.7
+    },
+    {
+      "iso": "UY",
+      "region": 4,
+      "city": "Montevideo",
+      "lon": -56.2,
+      "lat": -34.9
+    },
+    {
+      "iso": "UZ",
+      "region": 0,
+      "city": "Tashkent",
+      "lon": 69.3,
+      "lat": 41.333
+    },
+    {
+      "iso": "VA",
+      "region": 1,
+      "city": "Vatican",
+      "lon": 12.45,
+      "lat": 41.9
+    },
+    {
+      "iso": "VC",
+      "region": 3,
+      "city": "St Vincent",
+      "lon": -61.233,
+      "lat": 13.15
+    },
+    {
+      "iso": "VE",
+      "region": 4,
+      "city": "Caracas",
+      "lon": -66.933,
+      "lat": 10.5
+    },
+    {
+      "iso": "VG",
+      "region": 3,
+      "city": "Tortola",
+      "lon": -64.617,
+      "lat": 18.45
+    },
+    {
+      "iso": "VI",
+      "region": 3,
+      "city": "St Thomas",
+      "lon": -64.933,
+      "lat": 18.35
+    },
+    {
+      "iso": "VN",
+      "region": 0,
+      "city": "Ho Chi Minh",
+      "lon": 106.667,
+      "lat": 10.75
+    },
+    {
+      "iso": "VU",
+      "region": 5,
+      "city": "Efate",
+      "lon": 168.417,
+      "lat": -17.667
+    },
+    {
+      "iso": "WF",
+      "region": 5,
+      "city": "Wallis",
+      "lon": -176.167,
+      "lat": -13.3
+    },
+    {
+      "iso": "WS",
+      "region": 5,
+      "city": "Apia",
+      "lon": -171.733,
+      "lat": -13.833
+    },
+    {
+      "iso": "YE",
+      "region": 0,
+      "city": "Aden",
+      "lon": 45.2,
+      "lat": 12.75
+    },
+    {
+      "iso": "YT",
+      "region": 2,
+      "city": "Mayotte",
+      "lon": 45.233,
+      "lat": -12.783
+    },
+    {
+      "iso": "ZA",
+      "region": 2,
+      "city": "Johannesburg",
+      "lon": 28.0,
+      "lat": -26.25
+    },
+    {
+      "iso": "ZM",
+      "region": 2,
+      "city": "Lusaka",
+      "lon": 28.283,
+      "lat": -15.417
+    },
+    {
+      "iso": "ZW",
+      "region": 2,
+      "city": "Harare",
+      "lon": 31.05,
+      "lat": -17.833
+    },
+    {
+      "iso": "AQ",
+      "region": 6,
+      "city": "South Pole",
+      "lon": 0,
+      "lat": -89.9
+    },
+    {
+      "iso": "BV",
+      "region": 6,
+      "city": "Bouvet",
+      "lon": 3.38,
+      "lat": -54.42
+    },
+    {
+      "iso": "HM",
+      "region": 6,
+      "city": "Heard",
+      "lon": 73.51,
+      "lat": -53.11
+    }
+  ],
+  "regions": [
+    {
+      "name": "亚洲",
+      "hub": "CN"
+    },
+    {
+      "name": "欧洲",
+      "hub": "DE"
+    },
+    {
+      "name": "非洲",
+      "hub": "KE"
+    },
+    {
+      "name": "北美洲",
+      "hub": "US"
+    },
+    {
+      "name": "南美洲",
+      "hub": "BR"
+    },
+    {
+      "name": "大洋洲",
+      "hub": "AU"
+    },
+    {
+      "name": "南极洲",
+      "hub": "AQ"
+    }
+  ],
+  "links": [
+    [
+      "DE",
+      "AD"
+    ],
+    [
+      "CN",
+      "AE"
+    ],
+    [
+      "CN",
+      "AF"
+    ],
+    [
+      "US",
+      "AG"
+    ],
+    [
+      "US",
+      "AI"
+    ],
+    [
+      "DE",
+      "AL"
+    ],
+    [
+      "CN",
+      "AM"
+    ],
+    [
+      "KE",
+      "AO"
+    ],
+    [
+      "BR",
+      "AR"
+    ],
+    [
+      "AU",
+      "AS"
+    ],
+    [
+      "DE",
+      "AT"
+    ],
+    [
+      "US",
+      "AW"
+    ],
+    [
+      "DE",
+      "AX"
+    ],
+    [
+      "CN",
+      "AZ"
+    ],
+    [
+      "DE",
+      "BA"
+    ],
+    [
+      "US",
+      "BB"
+    ],
+    [
+      "CN",
+      "BD"
+    ],
+    [
+      "DE",
+      "BE"
+    ],
+    [
+      "KE",
+      "BF"
+    ],
+    [
+      "DE",
+      "BG"
+    ],
+    [
+      "CN",
+      "BH"
+    ],
+    [
+      "KE",
+      "BI"
+    ],
+    [
+      "KE",
+      "BJ"
+    ],
+    [
+      "US",
+      "BL"
+    ],
+    [
+      "US",
+      "BM"
+    ],
+    [
+      "CN",
+      "BN"
+    ],
+    [
+      "BR",
+      "BO"
+    ],
+    [
+      "US",
+      "BQ"
+    ],
+    [
+      "US",
+      "BS"
+    ],
+    [
+      "CN",
+      "BT"
+    ],
+    [
+      "KE",
+      "BW"
+    ],
+    [
+      "DE",
+      "BY"
+    ],
+    [
+      "US",
+      "BZ"
+    ],
+    [
+      "US",
+      "CA"
+    ],
+    [
+      "AU",
+      "CC"
+    ],
+    [
+      "KE",
+      "CD"
+    ],
+    [
+      "KE",
+      "CF"
+    ],
+    [
+      "KE",
+      "CG"
+    ],
+    [
+      "DE",
+      "CH"
+    ],
+    [
+      "KE",
+      "CI"
+    ],
+    [
+      "AU",
+      "CK"
+    ],
+    [
+      "BR",
+      "CL"
+    ],
+    [
+      "KE",
+      "CM"
+    ],
+    [
+      "BR",
+      "CO"
+    ],
+    [
+      "US",
+      "CR"
+    ],
+    [
+      "US",
+      "CU"
+    ],
+    [
+      "KE",
+      "CV"
+    ],
+    [
+      "US",
+      "CW"
+    ],
+    [
+      "AU",
+      "CX"
+    ],
+    [
+      "CN",
+      "CY"
+    ],
+    [
+      "DE",
+      "CZ"
+    ],
+    [
+      "KE",
+      "DJ"
+    ],
+    [
+      "DE",
+      "DK"
+    ],
+    [
+      "US",
+      "DM"
+    ],
+    [
+      "US",
+      "DO"
+    ],
+    [
+      "KE",
+      "DZ"
+    ],
+    [
+      "BR",
+      "EC"
+    ],
+    [
+      "DE",
+      "EE"
+    ],
+    [
+      "KE",
+      "EG"
+    ],
+    [
+      "KE",
+      "EH"
+    ],
+    [
+      "KE",
+      "ER"
+    ],
+    [
+      "DE",
+      "ES"
+    ],
+    [
+      "KE",
+      "ET"
+    ],
+    [
+      "DE",
+      "FI"
+    ],
+    [
+      "AU",
+      "FJ"
+    ],
+    [
+      "BR",
+      "FK"
+    ],
+    [
+      "AU",
+      "FM"
+    ],
+    [
+      "DE",
+      "FO"
+    ],
+    [
+      "DE",
+      "FR"
+    ],
+    [
+      "KE",
+      "GA"
+    ],
+    [
+      "DE",
+      "GB"
+    ],
+    [
+      "US",
+      "GD"
+    ],
+    [
+      "CN",
+      "GE"
+    ],
+    [
+      "BR",
+      "GF"
+    ],
+    [
+      "DE",
+      "GG"
+    ],
+    [
+      "KE",
+      "GH"
+    ],
+    [
+      "DE",
+      "GI"
+    ],
+    [
+      "US",
+      "GL"
+    ],
+    [
+      "KE",
+      "GM"
+    ],
+    [
+      "KE",
+      "GN"
+    ],
+    [
+      "US",
+      "GP"
+    ],
+    [
+      "KE",
+      "GQ"
+    ],
+    [
+      "DE",
+      "GR"
+    ],
+    [
+      "AQ",
+      "GS"
+    ],
+    [
+      "US",
+      "GT"
+    ],
+    [
+      "AU",
+      "GU"
+    ],
+    [
+      "KE",
+      "GW"
+    ],
+    [
+      "BR",
+      "GY"
+    ],
+    [
+      "CN",
+      "HK"
+    ],
+    [
+      "US",
+      "HN"
+    ],
+    [
+      "DE",
+      "HR"
+    ],
+    [
+      "US",
+      "HT"
+    ],
+    [
+      "DE",
+      "HU"
+    ],
+    [
+      "CN",
+      "ID"
+    ],
+    [
+      "DE",
+      "IE"
+    ],
+    [
+      "CN",
+      "IL"
+    ],
+    [
+      "DE",
+      "IM"
+    ],
+    [
+      "CN",
+      "IN"
+    ],
+    [
+      "KE",
+      "IO"
+    ],
+    [
+      "CN",
+      "IQ"
+    ],
+    [
+      "CN",
+      "IR"
+    ],
+    [
+      "DE",
+      "IS"
+    ],
+    [
+      "DE",
+      "IT"
+    ],
+    [
+      "DE",
+      "JE"
+    ],
+    [
+      "US",
+      "JM"
+    ],
+    [
+      "CN",
+      "JO"
+    ],
+    [
+      "CN",
+      "JP"
+    ],
+    [
+      "CN",
+      "KG"
+    ],
+    [
+      "CN",
+      "KH"
+    ],
+    [
+      "AU",
+      "KI"
+    ],
+    [
+      "KE",
+      "KM"
+    ],
+    [
+      "US",
+      "KN"
+    ],
+    [
+      "CN",
+      "KP"
+    ],
+    [
+      "CN",
+      "KR"
+    ],
+    [
+      "CN",
+      "KW"
+    ],
+    [
+      "US",
+      "KY"
+    ],
+    [
+      "CN",
+      "KZ"
+    ],
+    [
+      "CN",
+      "LA"
+    ],
+    [
+      "CN",
+      "LB"
+    ],
+    [
+      "US",
+      "LC"
+    ],
+    [
+      "DE",
+      "LI"
+    ],
+    [
+      "CN",
+      "LK"
+    ],
+    [
+      "KE",
+      "LR"
+    ],
+    [
+      "KE",
+      "LS"
+    ],
+    [
+      "DE",
+      "LT"
+    ],
+    [
+      "DE",
+      "LU"
+    ],
+    [
+      "DE",
+      "LV"
+    ],
+    [
+      "KE",
+      "LY"
+    ],
+    [
+      "KE",
+      "MA"
+    ],
+    [
+      "DE",
+      "MC"
+    ],
+    [
+      "DE",
+      "MD"
+    ],
+    [
+      "DE",
+      "ME"
+    ],
+    [
+      "US",
+      "MF"
+    ],
+    [
+      "KE",
+      "MG"
+    ],
+    [
+      "AU",
+      "MH"
+    ],
+    [
+      "DE",
+      "MK"
+    ],
+    [
+      "KE",
+      "ML"
+    ],
+    [
+      "CN",
+      "MM"
+    ],
+    [
+      "CN",
+      "MN"
+    ],
+    [
+      "CN",
+      "MO"
+    ],
+    [
+      "AU",
+      "MP"
+    ],
+    [
+      "US",
+      "MQ"
+    ],
+    [
+      "KE",
+      "MR"
+    ],
+    [
+      "US",
+      "MS"
+    ],
+    [
+      "DE",
+      "MT"
+    ],
+    [
+      "KE",
+      "MU"
+    ],
+    [
+      "CN",
+      "MV"
+    ],
+    [
+      "KE",
+      "MW"
+    ],
+    [
+      "US",
+      "MX"
+    ],
+    [
+      "CN",
+      "MY"
+    ],
+    [
+      "KE",
+      "MZ"
+    ],
+    [
+      "KE",
+      "NA"
+    ],
+    [
+      "AU",
+      "NC"
+    ],
+    [
+      "KE",
+      "NE"
+    ],
+    [
+      "AU",
+      "NF"
+    ],
+    [
+      "KE",
+      "NG"
+    ],
+    [
+      "US",
+      "NI"
+    ],
+    [
+      "DE",
+      "NL"
+    ],
+    [
+      "DE",
+      "NO"
+    ],
+    [
+      "CN",
+      "NP"
+    ],
+    [
+      "AU",
+      "NR"
+    ],
+    [
+      "AU",
+      "NU"
+    ],
+    [
+      "AU",
+      "NZ"
+    ],
+    [
+      "CN",
+      "OM"
+    ],
+    [
+      "US",
+      "PA"
+    ],
+    [
+      "BR",
+      "PE"
+    ],
+    [
+      "AU",
+      "PF"
+    ],
+    [
+      "AU",
+      "PG"
+    ],
+    [
+      "CN",
+      "PH"
+    ],
+    [
+      "CN",
+      "PK"
+    ],
+    [
+      "DE",
+      "PL"
+    ],
+    [
+      "US",
+      "PM"
+    ],
+    [
+      "AU",
+      "PN"
+    ],
+    [
+      "US",
+      "PR"
+    ],
+    [
+      "CN",
+      "PS"
+    ],
+    [
+      "DE",
+      "PT"
+    ],
+    [
+      "AU",
+      "PW"
+    ],
+    [
+      "BR",
+      "PY"
+    ],
+    [
+      "CN",
+      "QA"
+    ],
+    [
+      "KE",
+      "RE"
+    ],
+    [
+      "DE",
+      "RO"
+    ],
+    [
+      "DE",
+      "RS"
+    ],
+    [
+      "DE",
+      "RU"
+    ],
+    [
+      "DE",
+      "UA"
+    ],
+    [
+      "KE",
+      "RW"
+    ],
+    [
+      "CN",
+      "SA"
+    ],
+    [
+      "AU",
+      "SB"
+    ],
+    [
+      "KE",
+      "SC"
+    ],
+    [
+      "KE",
+      "SD"
+    ],
+    [
+      "DE",
+      "SE"
+    ],
+    [
+      "CN",
+      "SG"
+    ],
+    [
+      "KE",
+      "SH"
+    ],
+    [
+      "DE",
+      "SI"
+    ],
+    [
+      "DE",
+      "SJ"
+    ],
+    [
+      "DE",
+      "SK"
+    ],
+    [
+      "KE",
+      "SL"
+    ],
+    [
+      "DE",
+      "SM"
+    ],
+    [
+      "KE",
+      "SN"
+    ],
+    [
+      "KE",
+      "SO"
+    ],
+    [
+      "BR",
+      "SR"
+    ],
+    [
+      "KE",
+      "SS"
+    ],
+    [
+      "KE",
+      "ST"
+    ],
+    [
+      "US",
+      "SV"
+    ],
+    [
+      "US",
+      "SX"
+    ],
+    [
+      "CN",
+      "SY"
+    ],
+    [
+      "KE",
+      "SZ"
+    ],
+    [
+      "US",
+      "TC"
+    ],
+    [
+      "KE",
+      "TD"
+    ],
+    [
+      "AQ",
+      "TF"
+    ],
+    [
+      "KE",
+      "TG"
+    ],
+    [
+      "CN",
+      "TH"
+    ],
+    [
+      "CN",
+      "TJ"
+    ],
+    [
+      "AU",
+      "TK"
+    ],
+    [
+      "CN",
+      "TL"
+    ],
+    [
+      "CN",
+      "TM"
+    ],
+    [
+      "KE",
+      "TN"
+    ],
+    [
+      "AU",
+      "TO"
+    ],
+    [
+      "CN",
+      "TR"
+    ],
+    [
+      "US",
+      "TT"
+    ],
+    [
+      "AU",
+      "TV"
+    ],
+    [
+      "CN",
+      "TW"
+    ],
+    [
+      "KE",
+      "TZ"
+    ],
+    [
+      "KE",
+      "UG"
+    ],
+    [
+      "AU",
+      "UM"
+    ],
+    [
+      "BR",
+      "UY"
+    ],
+    [
+      "CN",
+      "UZ"
+    ],
+    [
+      "DE",
+      "VA"
+    ],
+    [
+      "US",
+      "VC"
+    ],
+    [
+      "BR",
+      "VE"
+    ],
+    [
+      "US",
+      "VG"
+    ],
+    [
+      "US",
+      "VI"
+    ],
+    [
+      "CN",
+      "VN"
+    ],
+    [
+      "AU",
+      "VU"
+    ],
+    [
+      "AU",
+      "WF"
+    ],
+    [
+      "AU",
+      "WS"
+    ],
+    [
+      "CN",
+      "YE"
+    ],
+    [
+      "KE",
+      "YT"
+    ],
+    [
+      "KE",
+      "ZA"
+    ],
+    [
+      "KE",
+      "ZM"
+    ],
+    [
+      "KE",
+      "ZW"
+    ],
+    [
+      "AQ",
+      "BV"
+    ],
+    [
+      "AQ",
+      "HM"
+    ],
+    [
+      "CN",
+      "DE"
+    ],
+    [
+      "CN",
+      "KE"
+    ],
+    [
+      "DE",
+      "US"
+    ],
+    [
+      "US",
+      "BR"
+    ],
+    [
+      "BR",
+      "KE"
+    ],
+    [
+      "KE",
+      "DE"
+    ],
+    [
+      "CN",
+      "AU"
+    ],
+    [
+      "AU",
+      "AQ"
+    ],
+    [
+      "AU",
+      "US"
+    ],
+    [
+      "BR",
+      "AQ"
+    ]
+  ],
+  "reels": [
+    {
+      "iso": "JP",
+      "city": "Tokyo",
+      "start": 6,
+      "cn": "东京",
+      "title": "TOKYO",
+      "hook": "フラッシュ、オン。",
+      "meaning": "打开闪光灯。",
+      "category": "复古数码",
+      "asset": 2
+    },
+    {
+      "iso": "KR",
+      "city": "Seoul",
+      "start": 9,
+      "cn": "首尔",
+      "title": "SEOUL",
+      "hook": "한 번의 터치로.",
+      "meaning": "轻点一下。",
+      "category": "彩妆试色",
+      "asset": 0
+    },
+    {
+      "iso": "AE",
+      "city": "Dubai",
+      "start": 12,
+      "cn": "迪拜",
+      "title": "DUBAI",
+      "hook": "اسمع القرمشة",
+      "meaning": "听这声脆响。",
+      "category": "巧克力试吃",
+      "asset": 1
+    },
+    {
+      "iso": "GB",
+      "city": "London",
+      "start": 15,
+      "cn": "伦敦",
+      "title": "LONDON",
+      "hook": "Lunch in one bite.",
+      "meaning": "一口尝遍午市。",
+      "category": "街头美食",
+      "asset": 3
+    },
+    {
+      "iso": "KE",
+      "city": "Nairobi",
+      "start": 18,
+      "cn": "内罗毕",
+      "title": "NAIROBI",
+      "hook": "Rangi ya jua.",
+      "meaning": "阳光的颜色。",
+      "category": "时尚配饰",
+      "asset": 4
+    },
+    {
+      "iso": "BR",
+      "city": "Rio de Janeiro",
+      "start": 21,
+      "cn": "里约",
+      "title": "RIO",
+      "hook": "Domina a bola.",
+      "meaning": "把球停住。",
+      "category": "足球装备",
+      "asset": 5
+    }
+  ]
+}

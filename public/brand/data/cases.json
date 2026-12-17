@@ -1,0 +1,79 @@
+{
+  "source": "NOPAI品牌全球增长引擎- AI资产沉淀.pdf",
+  "featured": "hisense",
+  "projects": [
+    {
+      "id": "beauty",
+      "page": 69,
+      "title": "女性消费品  /  视频带货",
+      "metric": "30 天成交金额",
+      "amount": "363.14",
+      "unit": "万元",
+      "details": "观看 3,010 万+ 次   ·   售出 2.86 万单",
+      "notes": "短视频挂车，缩短下单路径"
+    },
+    {
+      "id": "washer",
+      "page": 65,
+      "title": "海信洗衣机  /  东南亚",
+      "metric": "月曝光量",
+      "amount": "1,200",
+      "unit": "万+",
+      "details": "60 个垂类账号   ·   累计发布 900+ 条",
+      "notes": "从家庭洗衣场景切入，先测试再铺开"
+    },
+    {
+      "id": "hisense",
+      "page": 43,
+      "title": "海信世界杯项目",
+      "intro": "从赛事热点到家电使用场景，六国账号协同发布。",
+      "finalSharePercent": 38.8,
+      "markets": [
+        "印度尼西亚",
+        "泰国",
+        "马来西亚",
+        "新加坡",
+        "越南",
+        "菲律宾"
+      ],
+      "scope": "数字来自 NOP AI 项目复盘，按整个项目周期累计，未作单月折算。",
+      "metrics": [
+        {
+          "label": "累计曝光",
+          "value": 3257,
+          "unit": "万"
+        },
+        {
+          "label": "发布内容（条）",
+          "value": 1565,
+          "unit": ""
+        },
+        {
+          "label": "累计互动",
+          "value": 15.8,
+          "unit": "万"
+        }
+      ]
+    },
+    {
+      "id": "mobile",
+      "page": 42,
+      "title": "手机品牌  /  海外矩阵",
+      "metric": "项目累计曝光",
+      "amount": "2",
+      "unit": "亿+",
+      "details": "覆盖 20 国   ·   累计产出 10 万+ 条内容",
+      "notes": "各市场协同安排新品内容和活动档期"
+    },
+    {
+      "id": "electronics",
+      "page": 49,
+      "title": "消费电子  /  拉美大促",
+      "metric": "活动整体 GMV",
+      "amount": "162",
+      "unit": "万元",
+      "details": "3,600 单   ×   平均每单 450 元",
+      "notes": "活动整体数据，未单独归因于短视频"
+    }
+  ]
+}

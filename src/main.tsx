@@ -2,7 +2,7 @@ import {StrictMode, Suspense, useEffect, useMemo, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client';
 import {AppErrorBoundary} from './features/app/components/AppErrorBoundary.tsx';
 import {BrandFilmDock, MoonDanceSplash} from './features/app/components/StartupSplash.tsx';
-import {V5Home} from './features/app/components/v5/V5Home.tsx';
+// V7 主页为独立静态站 public/brand/，全屏 iframe 嵌入；工作台链接 ?stage=app 直达。
 import {importWithRetry, lazyWithRetry} from './features/app/utils/lazyWithRetry.ts';
 import './index.css';
 
@@ -42,7 +42,13 @@ function setSplashDismissedFlag(dismissed: boolean) {
 function Root() {
   // V18.8 三段流程 (用户 2026-12-15): 月球跳舞开屏 -> NOP AI 主页 -> 工作台。
   // 每次打开先跳舞, 进入主页按钮一键进不卡死; 返回官网回主页不再跳舞。
-  const [stage, setStage] = useState<'dance' | 'home' | 'app'>('dance');
+  const [stage, setStage] = useState<'dance' | 'home' | 'app'>(() => {
+    try {
+      const s = new URLSearchParams(window.location.search).get('stage');
+      if (s === 'app' || s === 'home') return s;
+    } catch { /* ignore */ }
+    return 'dance';
+  });
   const showSplash = stage !== 'app';
   const [mountApp, setMountApp] = useState(false);
   // 工作台挂载尝试序号：崩溃后点「开始创作」递增，换一个新的 lazy
@@ -128,7 +134,12 @@ function Root() {
         </AppErrorBoundary>
       ) : null}
       {stage === 'dance' ? <MoonDanceSplash onEnterHome={() => setStage('home')} /> : null}
-      {stage === 'home' ? <V5Home onEnter={handleEnter} /> : null}
+      {stage === 'home' ? (
+        <div style={{position: 'fixed', inset: 0, zIndex: 60, background: '#130E2B'}}>
+          <iframe title="NOP AI 让世界看见" src="/brand/" style={{width: '100%', height: '100%', border: 0, display: 'block'}} />
+          <button type="button" onClick={handleEnter} style={{position: 'fixed', right: 16, bottom: 'calc(16px + env(safe-area-inset-bottom))', zIndex: 61, padding: '12px 20px', borderRadius: 999, border: 0, background: 'linear-gradient(135deg,#6040DF,#815AFF)', color: '#fff', fontSize: 15, fontWeight: 700, boxShadow: '0 8px 28px rgba(96,64,223,.45)', cursor: 'pointer'}}>进入工作台 →</button>
+        </div>
+      ) : null}
       {stage === 'app' && mountApp ? (
         <BrandFilmDock
           onReturn={() => {

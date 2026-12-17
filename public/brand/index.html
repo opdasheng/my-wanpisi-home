@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#050509">
+    <title>让世界看见 · NOP AI | 丸霹斯科技</title>
+    <meta name="description" content="体验 OneFlow 如何把同一件产品变成多市场短视频分镜，了解 NOP AI 的品牌出海内容制作与账号矩阵运营。">
+    <link rel="stylesheet" href="./styles/style.css">
+    <link rel="stylesheet" href="./styles/world.css">
+    <link rel="stylesheet" href="./styles/launch.css">
+    <link rel="stylesheet" href="./styles/orbit7.css">
+  <script src="./js/img-artists-0.js"></script><script src="./js/img-artists-1.js"></script><script src="./js/img-campaign.js"></script><script src="./js/img-globe-0.js"></script><script src="./js/img-globe-1.js"></script><script src="./js/img-nocturne-0.js"></script><script src="./js/img-nocturne-1.js"></script><script src="./js/img-nocturne-2.js"></script><script src="./js/img-nocturne-3.js"></script><script src="./js/img-nop.js"></script><script src="./js/img-orbit7-mobile.js"></script><script src="./js/img-orbit7.js"></script><script src="./js/img-planet-0.js"></script><script src="./js/img-planet-1.js"></script><script src="./js/img-planet-2.js"></script><script src="./js/img-planet-3.js"></script><script src="./js/img-relay0-0.js"></script><script src="./js/img-relay0-1.js"></script><script src="./js/img-relay0-2.js"></script><script src="./js/img-relay1-0.js"></script><script src="./js/img-relay1-1.js"></script><script src="./js/img-relay1-2.js"></script><script src="./js/img-relay1-3.js"></script><script src="./js/img-sky-0.js"></script><script src="./js/img-sky-1.js"></script><script src="./js/img-sky-2.js"></script><script src="./js/img-sky-3.js"></script><script src="./js/assets-vars.js"></script></head>
+  <body>
+    <p role="alert" id="load-error" hidden></p>
+    <svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1Z"/>
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24">
+          <path d="M8 5v14m8-14v14" stroke-width="4"/>
+        </symbol>
+        <symbol id="grid" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </symbol>
+        <symbol id="globeIcon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <ellipse cx="12" cy="12" rx="4.5" ry="10"/>
+          <path d="M2 12h20"/>
+        </symbol>
+        <symbol id="close" viewBox="0 0 24 24">
+          <path d="m5 5 14 14M19 5 5 19"/>
+        </symbol>
+        <symbol id="download" viewBox="0 0 24 24">
+          <path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/>
+        </symbol>
+        <symbol id="copyIcon" viewBox="0 0 24 24">
+          <rect x="7" y="7" width="14" height="14" rx="3"/>
+          <path d="M4 16V6a2 2 0 0 1 2-2h10"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- 导航和 OneFlow 外部入口 -->
+    <header>
+      <div class="wrap header">
+        <a class="brand" href="#voyage">
+          <span class="sign"></span>NOP AI
+        </a>
+        <nav id="nav">
+          <a href="#voyage">品牌首页</a>
+          <a href="#home">内容矩阵</a>
+          <a href="#global">全球触达</a>
+          <a href="#studio">创作实验室</a>
+          <a href="#case">品牌案例</a>
+          <a class="small" href="/?stage=app" target="_top">OneFlow 工作台</a>
+        </nav>
+        <div class="end">
+          <a class="link" target="_top" href="/?stage=app">OneFlow 工作台</a>
+          <button class="contact" data-contact>联系团队</button>
+          <button class="menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false">
+            <i></i>
+            <i></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section id="voyage" data-stop="0" aria-label="让世界看见交互旅程">
+        <div class="firmament"></div>
+        <div id="gas" aria-hidden="true"><img alt="" data-img="planet.webp" fetchpriority="high"></div>
+        <canvas id="universe" aria-label="天琴座与地球。拖动可转动地球，点选节点查看目的地。" tabindex="0"></canvas>
+        <div class="eclipse"></div>
+        <div class="mapline">
+          <span id="beacon">LYRA</span>
+          <span id="hint">天琴座 · 启航点</span>
+        </div>
+        <div class="wrap flightDeck">
+          <div id="narrative">
+            <div class="orbitKicker"><i></i><span id="chapter">AI GLOBAL MARKETING</span></div>
+            <h1 id="chapterName">让世界看见</h1>
+            <p id="chapterText">同一个品牌，在每座城市说当地话。<br>NOP AI 为你创作、分发 TikTok 短视频。</p>
+            <div id="stations" hidden></div>
+            <div id="buttons">
+              <button class="launch-trip" id="go"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="12" ry="3" transform="rotate(-36 12 12)"/></svg><span>探索六座城市</span></button>
+              <button id="watchOrbit" data-orbit7="0"><svg><use href="#play"/></svg>观看影片 <small>00:38</small></button>
+            </div>
+            <div id="scope" hidden>地理节点仅作位置示意</div>
+          </div>
+        </div>
+        <div id="readout" hidden><span id="placeLabel"></span><span id="localClock"></span></div>
+        <div class="wrap console">
+          <button id="runTrip" aria-label="自动巡航"><svg><use href="#play"/></svg></button>
+          <div id="track" aria-label="选择旅程章节">
+            <button data-page="0" aria-pressed="true">天琴座</button>
+            <button data-page="1">六城接力</button>
+            <button data-page="2">全球网络</button>
+          </div>
+          <button id="findCountry" aria-label="搜索国家和地区"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg><span>查找国家</span></button>
+        </div>
+      </section>
+      <section id="stories" aria-label="六城创意短片">
+        <div class="wrap">
+          <div class="cap"><i></i>TIKTOK TREND EDIT</div>
+          <div class="sectiontop">
+            <h2>六座城市，六种开场。</h2>
+            <p>看东京的复古闪光灯，听迪拜的巧克力脆响。选择一张封面，从那一秒开始看。</p>
+          </div>
+          <div id="filmstrip"></div>
+          <p class="cutnote">取材于 TikTok 公开趋势，人物与商品为 AI 创意演绎。</p>
+        </div>
+      </section>
+
+
+      <!-- 首屏卡组与创作实验室共享状态 -->
+      <section id="home">
+        <canvas id="field" aria-hidden="true"></canvas>
+        <div class="wrap hero">
+          <div class="story">
+            <div class="cap">
+              <i></i>AI CONTENT MATRIX
+            </div>
+            <h2 class="former">一个品牌，<br>
+              <span>全球表达。</span>
+            </h2>
+            <p>丸霹斯科技用 AI 制作本地化短视频，通过 TikTok 账号矩阵，帮品牌触达全球 150+ 个市场。</p>
+            <div class="actions">
+              <a href="#global" class="primary">
+                <svg><use href="#grid"/></svg>探索全球市场
+              </a>
+              <button class="filmBtn" data-orbit7="0">
+                <svg><use href="#play"/></svg>品牌片
+                <span>00:38</span>
+              </button>
+            </div>
+          </div>
+          <div class="art" role="group" aria-label="拖动切换创意，也可点击两侧画面" tabindex="0">
+            <div id="deck"></div>
+            <div class="orbitFoot">
+              <div class="market" aria-label="首屏市场切换"></div>
+              <span class="dragNote">
+                <i></i>拖动切换镜头
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="wrap base">
+          <div class="baseTitle">
+            <i></i>创意演示
+            <span> / </span>夜间精华
+          </div>
+          <div id="scenes"></div>
+          <button class="auto" aria-label="暂停轮播">
+            <svg><use href="#pause"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 市场动画、互动地球和跨时区排期 -->
+      <section id="global">
+        <div class="immersion">
+          <canvas id="vortex" aria-hidden="true"></canvas>
+          <div class="orbitText">
+            <div class="eyebrow">TikTok 全球市场</div>
+            <h2 aria-label="150 多个市场">150<span>+</span>
+            </h2>
+            <strong>一个品牌，全球表达。</strong>
+            <p>NOP AI 帮你触达 TikTok 开放的 150 多个市场。<br>从当地人熟悉的一句话开始。</p>
+            <a href="#relay" class="primary">
+              <svg><use href="#globeIcon"/></svg>试选出海路线
+            </a>
+          </div>
+          <div class="credit">
+            <a href="https://getstarted.tiktok.com/travel-solutions?lang=en" target="_blank" rel="noopener">平台数据来源 · TikTok for Business</a>
+            <button id="freeze">暂停动效</button>
+          </div>
+        </div>
+        <div class="wrap" id="relay">
+          <div class="cap">
+            <i></i>GLOBAL PREMIERE
+          </div>
+          <div class="sectiontop">
+            <h2>同一刻，世界几点？</h2>
+            <p>选一条路线，按每座城市的当地时间安排首映。生成排期表，一起核对北京时间。</p>
+          </div>
+          <div id="routes" role="group" aria-label="切换出海路线"></div>
+          <div class="atlas">
+            <div class="skybox">
+              <canvas id="globe" tabindex="0" aria-label="可拖动的地球，使用左右键切换示例市场"></canvas>
+              <div class="mapHint">拖动地球 · 点选城市</div>
+              <button id="tour">
+                <svg><use href="#play"/></svg>播放路线
+              </button>
+            </div>
+            <div class="destination">
+              <div class="quick"></div>
+              <label class="searchbox">
+                <svg><use href="#globeIcon"/></svg>
+                <input type="search" placeholder="搜索国家、地区或时区城市" id="seek" autocomplete="off" aria-label="搜索目的地">
+              </label>
+              <div id="matches" hidden></div>
+              <div class="arrival">
+                <div>
+                  <small id="where"></small>
+                  <h3 id="place"></h3>
+                </div>
+                <div>
+                  <small>当地时间</small>
+                  <b id="clock"></b>
+                </div>
+              </div>
+              <div class="idea">
+                <span id="product" class="shot"></span>
+                <div>
+                  <small id="category"></small>
+                  <strong id="native" dir="auto"></strong>
+                  <span id="meaning"></span>
+                </div>
+              </div>
+              <div class="planner">
+                <label>当地发布时间
+                  <input id="hour" type="time" value="19:30">
+                </label>
+                <button class="primary" id="add">加入排期</button>
+              </div>
+              <p id="when"></p>
+            </div>
+          </div>
+          <div class="routeBar">
+            <p id="draft"></p>
+            <button class="secondary" id="multi"></button>
+          </div>
+          <div class="manifest">
+            <div class="panelhead">
+              <h3>跨时区排期 
+                <span id="total"></span>
+              </h3>
+              <button id="savePlan">
+                <svg><use href="#download"/></svg>导出排期
+              </button>
+            </div>
+            <div id="queue"></div>
+            <p id="notice" role="status"></p>
+          </div>
+          <p class="footnote">文案为创意示例，排期仅在当前页面保存，不会发布内容。时区目录不代表平台开通清单。实际服务以当地政策和平台可用性为准，广告投放与 TikTok Shop 资格需分别确认。</p>
+        </div>
+      </section>
+
+      <!-- 三市场 × 三镜头，编辑结果仅保留在内存 -->
+      <section id="studio" class="wrap">
+        <div class="cap">
+          <i></i>ONEFLOW STUDIO
+        </div>
+        <div class="sectiontop">
+          <h2>同一卖点，九种开场</h2>
+          <p>体验预设的三种拍法与三个市场。切换开场，保留后两个分镜，比较哪种表达更适合你的受众。</p>
+        </div>
+        <div class="work">
+          <div class="stage">
+            <div class="halo"></div>
+            <div id="artboard">
+              <div class="shot"></div>
+              <small id="locale"></small>
+              <div id="subtitle"></div></div>
+            <div class="timeline">
+              <button aria-label="播放分镜" id="run">
+                <svg><use href="#play"/></svg>
+              </button>
+              <input id="scrub" type="range" aria-label="分镜时间" min="0" max="150" value="0">
+              <span id="time">00:00 / 00:15</span>
+            </div>
+          </div>
+          <div class="editor">
+            <div class="panelhead">
+              <h3>分镜预览</h3>
+              <button id="compare">
+                <svg><use href="#grid"/></svg>对比 9 版
+              </button>
+            </div>
+            <div class="row">
+              <b>目标市场</b>
+              <div class="market" aria-label="分镜市场"></div></div>
+            <div class="row">
+              <b>开场镜头</b>
+              <div id="shots"></div></div>
+            <div id="script"></div>
+            <div class="editline">
+              <label for="caption">当前字幕</label>
+              <input type="text" id="caption" maxlength="43" autocomplete="off">
+              <button id="undo">还原</button>
+            </div>
+            <div class="actions">
+              <button class="primary" id="csv">
+                <svg><use href="#download"/></svg>导出 9 版分镜
+              </button>
+              <button class="secondary" id="poster">保存当前画面</button>
+            </div>
+            <div id="note" role="status"></div></div></div>
+      </section>
+
+      <!-- 案例数据从 data/cases.json 读取 -->
+      <section id="case">
+        <img data-img="globe.webp" loading="lazy" alt="东南亚六个市场的传播网络" class="sphere">
+        <div class="wrap event">
+          <div class="cap">
+            <i></i>BRAND STORY
+          </div>
+          <h2 id="case-title"></h2>
+          <p id="case-intro"></p>
+          <div class="stats"></div>
+          <button id="caseFilm" class="filmBtn">
+            <svg><use href="#play"/></svg>五组项目复盘 · 01:06
+          </button>
+          <details>
+            <summary>查看六国市场与数据口径</summary>
+            <p id="case-scope"></p>
+          </details>
+        </div>
+      </section>
+      <section class="wrap closing">
+        <div>
+          <div class="cap">
+            <i></i>GET IN TOUCH
+          </div>
+          <h2>聊聊你的出海计划</h2>
+        </div>
+        <button data-contact class="primary">预约矩阵演示</button>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#voyage">
+        <span class="sign"></span>NOP AI
+      </a>
+      <span>丸霹斯（杭州）科技有限公司</span>
+      <button data-orbit7="0">观看品牌片</button>
+    </footer>
+
+    <dialog id="directory" aria-label="国家和地区索引">
+      <div class="dirHeader"><h3>选择目的地</h3><button class="x" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+      <input type="search" id="countryQuery" aria-label="查找国家和地区" placeholder="搜索国家、地区或城市" autocomplete="off">
+      <div id="continents"></div>
+      <div id="placeList"></div>
+      <p>地理索引包含国家和地区，实际平台可用性需另行核实。</p>
+    </dialog>
+    <!-- 品牌片与案例片共用播放器 -->
+    <dialog id="film" aria-label="NOP AI 让世界看见">
+      <button class="x" aria-label="关闭">
+        <svg><use href="#close"/></svg>
+      </button>
+      <video controls playsinline preload="none" data-inline-film aria-label="NOP AI 品牌片，多语言创意演示，内嵌中文字幕">
+      </video>
+    </dialog>
+
+    <!-- 业务联系方式 -->
+    <dialog id="talk" aria-label="联系丸霹斯团队">
+      <button class="x" aria-label="关闭">
+        <svg><use href="#close"/></svg>
+      </button>
+      <div class="cap">NOP AI</div>
+      <h3>预约矩阵演示</h3>
+      <p>添加全球业务负责人 Luffy 的微信，备注「品牌增长」和目标市场，预约产品演示。</p>
+      <div class="wx">
+        <strong>adasheng0312</strong>
+        <button id="copy">
+          <svg><use href="#copyIcon"/></svg>复制微信号
+        </button>
+      </div>
+      <div id="copynote" role="status"></div>
+    </dialog>
+
+    <!-- 九版开场对比 -->
+    <dialog id="all" aria-label="九版开场对比">
+      <button class="x" aria-label="关闭">
+        <svg><use href="#close"/></svg>
+      </button>
+      <div class="panelhead">
+        <h3>九版开场对比</h3>
+        <small>选择画面继续编辑</small>
+      </div>
+      <div id="matrix"></div>
+    </dialog>
+    <script type="module" src="./js/main.js"></script>
+  <script>document.querySelectorAll('[data-img]').forEach(el=>{el.src=window.__IMG[el.dataset.img];});</script></body>
+</html>

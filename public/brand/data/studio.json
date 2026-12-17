@@ -1,0 +1,58 @@
+{
+  "scenes": [
+    "产品特写",
+    "人物出镜",
+    "质地微距"
+  ],
+  "directions": [
+    "水花中定格瓶身，拉近银色瓶盖",
+    "人物手持产品，看向镜头",
+    "用微距拍摄悬空的精华液滴",
+    "定格液滴，字幕提示取用量",
+    "回到瓶身特写，提示查看商品"
+  ],
+  "markets": [
+    {
+      "label": "美国",
+      "code": "US",
+      "language": "en",
+      "hooks": [
+        "One drop before bed.",
+        "My night ritual.",
+        "Look at that texture."
+      ],
+      "followup": [
+        "Just a drop on my fingertips.",
+        "Explore the night serum."
+      ]
+    },
+    {
+      "label": "日本",
+      "code": "JP",
+      "language": "ja",
+      "hooks": [
+        "眠る前の一滴。",
+        "わたしの夜習慣。",
+        "このとろみ、見て。"
+      ],
+      "followup": [
+        "指先に、そっと一滴。",
+        "夜の美容液をチェック。"
+      ]
+    },
+    {
+      "label": "西班牙",
+      "code": "ES",
+      "language": "es",
+      "hooks": [
+        "Una gota antes de dormir.",
+        "Mi ritual de noche.",
+        "Mira esa textura."
+      ],
+      "followup": [
+        "Una gota en la punta de los dedos.",
+        "Descubre el sérum de noche."
+      ]
+    }
+  ]
+}

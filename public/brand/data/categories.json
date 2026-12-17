@@ -1,0 +1,44 @@
+[
+  {
+    "city": "Tokyo",
+    "category": "数码 · 日语",
+    "headline": "街の音をオフに。",
+    "translation": "戴上耳机，给城市按下静音。",
+    "imageIndex": 1
+  },
+  {
+    "city": "Jakarta",
+    "category": "护肤 · 印尼语",
+    "headline": "Cukup setetes.",
+    "translation": "一滴，就够了。",
+    "imageIndex": 4
+  },
+  {
+    "city": "Paris",
+    "category": "穿搭 · 法语",
+    "headline": "Tout en vert.",
+    "translation": "今天，戴一点绿。",
+    "imageIndex": 5
+  },
+  {
+    "city": "New York",
+    "category": "彩妆 · 英语",
+    "headline": "One swipe. That red.",
+    "translation": "一抹，红得刚好。",
+    "imageIndex": 0
+  },
+  {
+    "city": "Mexico City",
+    "category": "饮品 · 西班牙语",
+    "headline": "¿Calor? ¡Hielo!",
+    "translation": "热吗？加冰！",
+    "imageIndex": 2
+  },
+  {
+    "city": "Rio de Janeiro",
+    "category": "运动 · 葡萄牙语",
+    "headline": "Corre comigo.",
+    "translation": "穿好跑鞋，跟我跑。",
+    "imageIndex": 3
+  }
+]

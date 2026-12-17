@@ -14,7 +14,7 @@ const content = readFileSync(
 
 test('V5 三段流程: 跳舞开屏->V5官网主页->工作台, 返回官网回V5不重播', () => {
   assert.ok(main.includes("<MoonDanceSplash onEnterHome={() => setStage('home')} />"));
-  assert.ok(main.includes("{stage === 'home' ? <V5Home onEnter={handleEnter} /> : null}"));
+  assert.ok(main.includes('src="/brand/"')); // V7 主页替代 V5
   assert.match(main, /onReturn=\{\(\) => \{\s*\n\s*setSplashDismissedFlag\(false\);\s*\n\s*setStage\('home'\);/);
   assert.ok(main.includes('<BrandFilmDock'));
 });

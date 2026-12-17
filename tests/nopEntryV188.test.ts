@@ -6,10 +6,10 @@ const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
 
 test('V18.8 三段流程: 跳舞开屏->主页->工作台, 返回官网回主页', () => {
-  assert.match(main, /useState<'dance' \| 'home' \| 'app'>\('dance'\)/);
+  assert.match(main, /useState<'dance' \| 'home' \| 'app'>\(\(\) => \{/);
   assert.ok(main.includes("<MoonDanceSplash onEnterHome={() => setStage('home')} />"));
-  // V5 (2026-12-16): 第二段主页换成 GPT V5 全球营销官网, 三段流程不变
-  assert.ok(main.includes("{stage === 'home' ? <V5Home onEnter={handleEnter} /> : null}"));
+  // V7 (2026-12-17): 第二段主页换成 GPT V7 让世界看见静态站, 三段流程不变
+  assert.ok(main.includes('src="/brand/"'));
   assert.match(main, /setStage\('app'\)/);
   assert.match(main, /onReturn=\{\(\) => \{\s*\n\s*setSplashDismissedFlag\(false\);\s*\n\s*setStage\('home'\);/);
   assert.ok(main.includes('<BrandFilmDock'));
