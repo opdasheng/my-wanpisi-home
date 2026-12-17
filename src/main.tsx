@@ -143,11 +143,11 @@ function Root() {
       {stage !== 'app' ? (
         <div style={{position: 'fixed', inset: 0, zIndex: stage === 'home' ? 60 : -1, visibility: stage === 'home' ? 'visible' : 'hidden', background: 'linear-gradient(180deg,#130E2B,#402E8A)'}} aria-hidden={stage !== 'home'}>
           {!homeLoaded && stage === 'home' ? (
-            <div style={{position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff', textAlign: 'center', padding: 24}}>
+            <div style={{position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff', zIndex: 0, textAlign: 'center', padding: 24}}>
               <div><img src="/assets/hero-poster.jpg" alt="" style={{width: 'min(72vw,320px)', borderRadius: 20, marginBottom: 16}} /><div style={{fontSize: 18, fontWeight: 700}}>让世界看见</div><div style={{opacity: .85, marginTop: 6}}>主页加载中…</div></div>
             </div>
           ) : null}
-          <iframe title="NOP AI 让世界看见" src="/brand/" onLoad={() => setHomeLoaded(true)} style={{width: '100%', height: '100%', border: 0, display: 'block', opacity: homeLoaded ? 1 : 0}} />
+          <iframe title="NOP AI 让世界看见" src="/brand/" onLoad={() => setHomeLoaded(true)} style={{width: '100%', height: '100%', border: 0, display: 'block', opacity: 1, position: 'relative', zIndex: 1}} />
           <button type="button" onClick={handleEnter} style={{position: 'fixed', right: 16, bottom: 'calc(16px + env(safe-area-inset-bottom))', zIndex: 61, padding: '12px 20px', borderRadius: 999, border: 0, background: 'linear-gradient(135deg,#6040DF,#815AFF)', color: '#fff', fontSize: 15, fontWeight: 700, boxShadow: '0 8px 28px rgba(96,64,223,.45)', cursor: 'pointer'}}>进入工作台 →</button>
         </div>
       ) : null}

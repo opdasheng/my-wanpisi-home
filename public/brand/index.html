@@ -14,7 +14,6 @@
     <link rel="stylesheet" href="./styles/orbit8.css">
     <link rel="stylesheet" href="./styles/cinema.css">
     <link rel="stylesheet" href="./styles/playback.css">
-    <link rel="preload" href="./assets/images/planet.webp" as="image">
   </head>
   <body>
     <p role="alert" id="load-error" hidden></p>
@@ -77,7 +76,7 @@
     <main>
       <section id="voyage" data-stop="0" aria-label="让世界看见交互旅程">
         <div class="firmament"></div>
-        <div id="gas" aria-hidden="true"><img alt="" src="./assets/images/planet.webp" fetchpriority="high"></div>
+        <div id="gas" aria-hidden="true"><img alt="" src="./assets/images/planet.webp" fetchpriority="low" decoding="async"></div>
         <canvas id="universe" aria-label="天琴座与地球。拖动可转动地球，点选节点查看目的地。按回车探索六座城市。" tabindex="0"></canvas>
         <div class="eclipse"></div>
           <button id="findCountry" aria-label="搜索国家和地区"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg><span>查找国家</span></button>

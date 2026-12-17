@@ -32,10 +32,19 @@ const player=initMedia();
 load('orbit').then(data=>player.setReels(data.reels)).catch(report);
 load('studio').then(studio=>initStudio(studio,player.modal)).catch(report);
 load('cases').then(showCase).catch(report);
-const keys = ['cities', 'categories', 'routes', 'timezones', 'city-labels', 'land', 'orbit'];
-Promise.all(keys.map(async key => [key, await load(key)]))
-  .then(entries => initWorld(Object.fromEntries(entries)))
-  .catch(report);
-initVortex();
+// 地球数据(land 160K)+漩涡画布都在首屏下方:延后到空闲/首次滚动再初始化,
+// 首屏文字与品牌片入口先出,不等它们。播放器/复盘/六城旅程保持立即绑定。
+let heavyStarted=false;
+function startHeavy(){
+  if(heavyStarted)return; heavyStarted=true;
+  const keys = ['cities', 'categories', 'routes', 'timezones', 'city-labels', 'land', 'orbit'];
+  Promise.all(keys.map(async key => [key, await load(key)]))
+    .then(entries => initWorld(Object.fromEntries(entries)))
+    .catch(report);
+  initVortex();
+}
+addEventListener('scroll',startHeavy,{once:true,passive:true});
+if(window.requestIdleCallback)requestIdleCallback(startHeavy,{timeout:2500});
+else setTimeout(startHeavy,1200);
 Promise.all([load('orbit'), load('timezones'), load('city-labels')])
   .then(args => setupOrbit(...args)).catch(report);
