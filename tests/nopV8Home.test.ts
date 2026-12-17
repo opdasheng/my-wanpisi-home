@@ -27,7 +27,7 @@ test('六国复盘原位保留, V8海信入口并排新增', () => {
   assert.ok(brand.includes('id="caseFilm"'));
   assert.ok(brand.includes('回看海信片段'));
   assert.ok(brand.indexOf('caseReview') < brand.indexOf('caseFilm'));
-  assert.ok(media.includes("videoUrl('cases')"));
+  assert.ok(media.includes("loadVideo('cases'"));
 });
 
 test('V8 关键素材存在', () => {
