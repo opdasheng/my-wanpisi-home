@@ -19,7 +19,7 @@ test('V18.8 月球跳舞开屏: 海报先行点画面出声失败也能进', () 
   assert.ok(splash.includes('export function MoonDanceSplash'));
   assert.ok(splash.includes('一起跳舞'));
   assert.ok(splash.includes('进入主页 →'));
-  assert.match(splash, /poster="\.\/assets\/hero-poster\.jpg"[\s\S]*src="\.\/assets\/temp\.mp4"/);
+  assert.match(splash, /poster="\/assets\/hero-poster\.jpg"[\s\S]*src="\/assets\/temp\.mp4"/);
   assert.ok(splash.includes('onClick={toggleSound}'));
   assert.ok(splash.includes('onError={() => setVideoFailed(true)}'));
   assert.ok(splash.includes('点画面出声'));

@@ -4,7 +4,7 @@ import test from 'node:test';
 const splash = readFileSync('src/features/app/components/StartupSplash.tsx', 'utf8');
 const css = readFileSync('src/index.css', 'utf8');
 test('V18.10 宣传片静音首播后尝试出声, 被拦留点出声', () => {
-  assert.ok(splash.includes('node.muted = true'));
+  assert.ok(splash.includes('node.muted = !soundWantedRef.current'));
   assert.ok(splash.includes('node.defaultMuted = true'));
   assert.ok(splash.includes('onPlaying={tryUnmute}'));
   assert.ok(splash.includes('点出声'));

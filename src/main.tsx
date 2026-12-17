@@ -51,6 +51,7 @@ function Root() {
   });
   const showSplash = stage !== 'app';
   const [mountApp, setMountApp] = useState(false);
+  const [homeLoaded, setHomeLoaded] = useState(false);
   // 工作台挂载尝试序号：崩溃后点「开始创作」递增，换一个新的 lazy
   // 组件重新导入/挂载（React.lazy 会缓存失败结果，不换组件重试无效）。
   const [attempt, setAttempt] = useState(0);
@@ -72,7 +73,7 @@ function Root() {
     // 预加载失败不刷新、不弹窗、不禁用按钮：开屏照常可点，
     // 用户点进入时 lazy 导入会再试一次。旧逻辑预加载走自动刷新，
     // chunk 持续失败时会「刷新→弹窗→刷新」循环且进不了工作台。
-    void importWithRetry(() => import('./App.tsx'), {reloadOnFailure: false})
+    const startPreload = () => void importWithRetry(() => import('./App.tsx'), {reloadOnFailure: false})
       .then(() => {
         if (cancelled) {
           return;
@@ -91,8 +92,13 @@ function Root() {
       .catch(() => {
         // 预加载失败保持开屏可点，进入时重试；不在此打扰用户。
       });
+    // 延后到空闲再预加载工作台, 先让开屏视频+主页 iframe 抢到带宽, 防主页黑屏慢。
+    const idle = (window as any).requestIdleCallback as ((cb: () => void, opts?: object) => number) | undefined;
+    const timer = idle ? idle(startPreload, {timeout: 4000}) : window.setTimeout(startPreload, 2500);
     return () => {
       cancelled = true;
+      if (idle && (window as any).cancelIdleCallback) (window as any).cancelIdleCallback(timer);
+      else window.clearTimeout(timer);
     };
     // 只在首挂时预加载一次；showSplash 的后续变化由 onEnter 处理。
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -134,9 +140,14 @@ function Root() {
         </AppErrorBoundary>
       ) : null}
       {stage === 'dance' ? <MoonDanceSplash onEnterHome={() => setStage('home')} /> : null}
-      {stage === 'home' ? (
-        <div style={{position: 'fixed', inset: 0, zIndex: 60, background: '#130E2B'}}>
-          <iframe title="NOP AI 让世界看见" src="/brand/" style={{width: '100%', height: '100%', border: 0, display: 'block'}} />
+      {stage !== 'app' ? (
+        <div style={{position: 'fixed', inset: 0, zIndex: stage === 'home' ? 60 : -1, visibility: stage === 'home' ? 'visible' : 'hidden', background: 'linear-gradient(180deg,#130E2B,#402E8A)'}} aria-hidden={stage !== 'home'}>
+          {!homeLoaded && stage === 'home' ? (
+            <div style={{position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff', textAlign: 'center', padding: 24}}>
+              <div><img src="/assets/hero-poster.jpg" alt="" style={{width: 'min(72vw,320px)', borderRadius: 20, marginBottom: 16}} /><div style={{fontSize: 18, fontWeight: 700}}>让世界看见</div><div style={{opacity: .85, marginTop: 6}}>主页加载中…</div></div>
+            </div>
+          ) : null}
+          <iframe title="NOP AI 让世界看见" src="/brand/" onLoad={() => setHomeLoaded(true)} style={{width: '100%', height: '100%', border: 0, display: 'block', opacity: homeLoaded ? 1 : 0}} />
           <button type="button" onClick={handleEnter} style={{position: 'fixed', right: 16, bottom: 'calc(16px + env(safe-area-inset-bottom))', zIndex: 61, padding: '12px 20px', borderRadius: 999, border: 0, background: 'linear-gradient(135deg,#6040DF,#815AFF)', color: '#fff', fontSize: 15, fontWeight: 700, boxShadow: '0 8px 28px rgba(96,64,223,.45)', cursor: 'pointer'}}>进入工作台 →</button>
         </div>
       ) : null}
