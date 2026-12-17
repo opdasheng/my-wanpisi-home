@@ -13,7 +13,9 @@
     <link rel="stylesheet" href="./styles/launch.css">
     <link rel="stylesheet" href="./styles/orbit8.css">
     <link rel="stylesheet" href="./styles/cinema.css">
-  <script src="./js/img-artists-0.js"></script><script src="./js/img-artists-1.js"></script><script src="./js/img-artists-2.js"></script><script src="./js/img-artists-3.js"></script><script src="./js/img-artists-4.js"></script><script src="./js/img-artists-5.js"></script><script src="./js/img-artists-6.js"></script><script src="./js/img-artists-7.js"></script><script src="./js/img-artists-8.js"></script><script src="./js/img-artists-9.js"></script><script src="./js/img-artists-10.js"></script><script src="./js/img-artists-11.js"></script><script src="./js/img-artists-12.js"></script><script src="./js/img-artists-13.js"></script><script src="./js/img-artists-14.js"></script><script src="./js/img-artists-15.js"></script><script src="./js/img-artists-16.js"></script><script src="./js/img-campaign-0.js"></script><script src="./js/img-campaign-1.js"></script><script src="./js/img-campaign-2.js"></script><script src="./js/img-campaign-3.js"></script><script src="./js/img-campaign-4.js"></script><script src="./js/img-campaign-5.js"></script><script src="./js/img-campaign-6.js"></script><script src="./js/img-campaign-7.js"></script><script src="./js/img-campaign-8.js"></script><script src="./js/img-campaign-9.js"></script><script src="./js/img-campaign-10.js"></script><script src="./js/img-campaign-11.js"></script><script src="./js/img-campaign-12.js"></script><script src="./js/img-campaign-13.js"></script><script src="./js/img-globe-0.js"></script><script src="./js/img-globe-1.js"></script><script src="./js/img-nocturne-0.js"></script><script src="./js/img-nocturne-1.js"></script><script src="./js/img-nocturne-2.js"></script><script src="./js/img-nocturne-3.js"></script><script src="./js/img-nop.js"></script><script src="./js/img-orbit8-mobile.js"></script><script src="./js/img-orbit8.js"></script><script src="./js/img-planet-0.js"></script><script src="./js/img-planet-1.js"></script><script src="./js/img-planet-2.js"></script><script src="./js/img-planet-3.js"></script><script src="./js/img-relay0-0.js"></script><script src="./js/img-relay0-1.js"></script><script src="./js/img-relay0-2.js"></script><script src="./js/img-relay1-0.js"></script><script src="./js/img-relay1-1.js"></script><script src="./js/img-relay1-2.js"></script><script src="./js/img-relay1-3.js"></script><script src="./js/img-sky-0.js"></script><script src="./js/img-sky-1.js"></script><script src="./js/img-sky-2.js"></script><script src="./js/img-sky-3.js"></script><script src="./js/assets-vars.js"></script></head>
+    <link rel="stylesheet" href="./styles/playback.css">
+    <link rel="preload" href="./assets/images/planet.webp" as="image">
+  </head>
   <body>
     <p role="alert" id="load-error" hidden></p>
     <svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
@@ -75,7 +77,7 @@
     <main>
       <section id="voyage" data-stop="0" aria-label="让世界看见交互旅程">
         <div class="firmament"></div>
-        <div id="gas" aria-hidden="true"><img alt="" data-img="planet.webp" fetchpriority="high"></div>
+        <div id="gas" aria-hidden="true"><img alt="" src="./assets/images/planet.webp" fetchpriority="high"></div>
         <canvas id="universe" aria-label="天琴座与地球。拖动可转动地球，点选节点查看目的地。按回车探索六座城市。" tabindex="0"></canvas>
         <div class="eclipse"></div>
           <button id="findCountry" aria-label="搜索国家和地区"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg><span>查找国家</span></button>
@@ -262,15 +264,18 @@
         </div>
         <div class="sectiontop">
           <h2>同一卖点，九种开场</h2>
-          <p>体验预设的三种拍法与三个市场。切换开场，保留后两个分镜，比较哪种表达更适合你的受众。</p>
+          <p>点击画面，播放 15 秒无声分镜。切换开场，保留后两个分镜，比较哪种表达更适合你的受众。</p>
         </div>
         <div class="work">
           <div class="stage">
             <div class="halo"></div>
             <div id="artboard">
               <div class="shot"></div>
+              <video id="openingVideo" playsinline webkit-playsinline muted preload="none" aria-label="夜间精华 15 秒分镜" hidden></video>
+              <button id="scenePlay" aria-label="播放当前开场"></button>
               <small id="locale"></small>
               <div id="subtitle"></div></div>
+            <div id="studioNotice" role="status" hidden></div>
             <div class="timeline">
               <button aria-label="播放分镜" id="run">
                 <svg><use href="#play"/></svg>
@@ -309,7 +314,7 @@
 
       <!-- 案例数据从 data/cases.json 读取 -->
       <section id="case">
-        <img data-img="globe.webp" loading="lazy" alt="全球网络示意" class="sphere">
+        <img src="./assets/images/globe.webp" loading="lazy" alt="全球网络示意" class="sphere">
         <div class="wrap event">
           <div class="cap">
             <i></i>BRAND STORY
@@ -360,11 +365,14 @@
       <button class="x" aria-label="关闭">
         <svg><use href="#close"/></svg>
       </button>
-      <video controls playsinline preload="none" data-poster="orbit8.jpg" aria-label="NOP AI 品牌片，多语言创意演示，内嵌中文字幕">
+      <div class="videoBox">
+      <video controls playsinline webkit-playsinline preload="none" poster="./assets/images/orbit8.jpg" aria-label="NOP AI 品牌片，多语言创意演示，内嵌中文字幕">
       </video>
       <div id="filmLoading" hidden role="status" aria-live="polite">
         <span id="filmLoadingText">视频加载中…</span>
         <button id="filmRetry" hidden>重试</button>
+        <a id="filmDirect" target="_blank" rel="noopener" hidden>单独打开视频</a>
+      </div>
       </div>
       <aside class="reelPanel">
         <div class="filmHead">让世界看见 <span id="mark"></span></div>
@@ -413,6 +421,6 @@
       </div>
       <div id="matrix"></div>
     </dialog>
-    <script type="module" src="./js/main.js"></script>
-  <script>document.querySelectorAll('[data-img]').forEach(el=>{el.src=window.__IMG[el.dataset.img];});document.querySelectorAll('[data-poster]').forEach(el=>{el.poster=window.__IMG[el.dataset.poster];});</script></body>
+    <script type="module" src="./js/boot.js"></script>
+  </body>
 </html>

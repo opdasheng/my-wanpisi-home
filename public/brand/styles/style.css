@@ -106,7 +106,7 @@ header {
   display: block;
   width: 47px;
   height: 43px;
-  background: var(--img-nop) 50% 28.2%/213% auto no-repeat;
+  background: url(../assets/images/nop.webp) 50% 28.2%/213% auto no-repeat;
   mix-blend-mode: screen;
 }
 
@@ -353,7 +353,7 @@ button:active,.primary:active {
 }
 
 .shot,.mini {
-  background: var(--img-campaign) no-repeat;
+  background: url(../assets/images/campaign.png) no-repeat;
   background-size: auto 121%;
 }
 

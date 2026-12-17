@@ -1,0 +1,26 @@
+/* 不把品牌章节、竖屏比例、海报带入 66 秒复盘。 */
+#caseReview{margin:0 20px 20px 0}
+.videoBox{width:100%;min-width:0;position:relative}
+#film.review[open]{display:block;width:min(94vw,1190px)}
+#film.review video{aspect-ratio:16/9;max-height:82svh}
+#film.review .reelPanel{display:none}
+#filmLoading{position:absolute;top:12%;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:12px 16px;max-width:94%;width:max-content;background:#100f22f0;font-size:14px;line-height:1.6;color:white;border-radius:16px;text-align:center;pointer-events:none}
+#filmRetry,#filmDirect{border-radius:22px;padding:8px 14px;border:1px solid #ddd1ff;pointer-events:auto}
+#filmRetry{background:#ddd1ff;color:#141225}
+#film[open] .videoBox{align-self:center}
+#openingVideo,#scenePlay{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;background:none}
+#openingVideo{pointer-events:none}
+#scenePlay{background:linear-gradient(#06052316,transparent 25%,transparent 53%,#07051770 96%)}
+#scenePlay:focus-visible{outline-offset:-5px}
+#artboard #locale,#artboard #subtitle{pointer-events:none}
+#studioNotice{position:absolute;left:8%;right:8%;bottom:82px;pointer-events:none;text-align:center;border-radius:12px;font-size:14px;padding:8px;background:#110d21e8;color:#f3eaff;z-index:3}
+#run{min-width:44px;min-height:44px}
+@media(max-width:750px){
+ #film[open] .videoBox{flex:none}
+ #caseReview{margin-right:12px}
+ #film.review[open]{width:min(96vw,1100px)}
+ #film.review video{height:auto;max-height:76svh}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #film[open]:not(.review) .videoBox{position:sticky;align-self:start;top:0}
+}

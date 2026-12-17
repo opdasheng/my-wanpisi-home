@@ -88,7 +88,7 @@ export function setupOrbit(data,zones,labels) {
       scenes.forEach((scene,i)=>{
         const tile=button('',()=>{hold();cityIndex=i;show()},i===cityIndex);
         tile.setAttribute('aria-label',scene.cn+' · '+scene.category);
-        tile.style.setProperty('--frame','url("'+window.__IMG['relay'+Math.floor(scene.asset/3)+'.webp']+'")');
+        tile.style.setProperty('--frame','url("'+new URL('../assets/images/relay'+Math.floor(scene.asset/3)+'.webp',import.meta.url).href+'")');
         tile.style.setProperty('--pos',[1,50,99][scene.asset%3]+'%');
         tile.textContent=scene.cn;
         stations.append(tile);
@@ -196,7 +196,7 @@ export function setupOrbit(data,zones,labels) {
     const cell=document.createElement('div');
     const tile=button('',null);tile.className='cut';tile.dataset.orbit8=item.start;
     tile.setAttribute('aria-label',item.cn+'，从第 '+item.start+' 秒播放');
-    tile.style.setProperty('--grid', 'url("' + window.__IMG['relay'+Math.floor(item.asset/3)+'.webp'] + '")');
+    tile.style.setProperty('--grid', 'url("' + new URL('../assets/images/relay' + Math.floor(item.asset / 3) + '.webp', import.meta.url).href + '")');
     tile.style.setProperty('--pos',[1,50,99][item.asset%3]+'%');
     tile.innerHTML=icon('play')+'<strong></strong><small></small>';
     tile.querySelector('strong').textContent=item.cn;

@@ -153,7 +153,7 @@
 }
 
 #global #product.serum {
-  background-image: var(--img-campaign);
+  background-image: url(../assets/images/campaign.png);
   background-size: 306% auto;
 }
 

@@ -176,7 +176,7 @@
   flex: 0 0 87px;
   height: 119px;
   border-radius: 10px;
-  background-image: var(--img-artists);
+  background-image: url(../assets/images/artists.png);
   background-size: 306% 206%;
 }
 

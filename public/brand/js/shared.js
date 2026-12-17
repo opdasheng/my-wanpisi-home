@@ -5,7 +5,7 @@ export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const icon = id => '<svg><use href="#' + id + '"/></svg>';
 export const source = new Image();
 source.fetchPriority='low';
-source.src = window.__IMG['campaign.png'];
+source.src = new URL('../assets/images/campaign.png', import.meta.url).href;
 
 // 下载不用服务端。稍后释放对象 URL，给浏览器足够的读取时间。
 export function save(blob, file) {

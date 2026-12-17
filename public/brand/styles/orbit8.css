@@ -10,7 +10,7 @@
 #voyage [hidden]{display:none!important}
 #voyage canvas,.firmament,.eclipse{position:absolute;inset:0;width:100%;height:100%}
 .firmament{
-  background:linear-gradient(90deg,#04030ed9,transparent 81%),var(--img-sky) center center/cover;
+  background:linear-gradient(90deg,#04030ed9,transparent 81%),url(../assets/images/sky.webp) center center/cover;
   opacity:.81;transition:opacity .6s
 }
 #voyage:not([data-stop="0"]) .firmament{opacity:.39}

@@ -26,7 +26,7 @@ function texture(){
     pixels.drawImage(img,0,0);
     input=pixels.getImageData(0,0,map.width,map.height).data;
   };
-  img.src=window.__IMG['nocturne.webp'];
+  img.src=new URL('../assets/images/nocturne.webp',import.meta.url).href;
   // The camera rotates around a textured sphere. Reuse UV coordinates when only longitude changes.
   return function paint(g,cx,cy,r,lon,lat,time,dragging){
     if(!input)return;

@@ -122,7 +122,7 @@ export function initWorld(data) {
     $('#product').style.display = s ? 'block' : 'none';
     const card = $('#product').style;
     const film = s && routes[route].collection === 'reels';
-    card.backgroundImage = film ? 'url("' + window.__IMG['relay'+Math.floor(s.asset/3)+'.webp'] + '")' : '';
+    card.backgroundImage = film ? 'url("' + new URL('../assets/images/relay'+Math.floor(s.asset/3)+'.webp', import.meta.url).href + '")' : '';
     card.backgroundSize = film ? '305% auto' : '';
     if (film) card.backgroundPosition = [1,50,99][s.asset%3] + '% 3%';
     else if (s) $('#product').style.backgroundPosition = [1, 50, 99][s.imageIndex % 3] + '% ' + (isShowcase(route) ? s.imageIndex < 3 ? '1%' : '99%' : '50%');

@@ -64,7 +64,7 @@ export function initBrief(modal){
 async function poster({brand,market,goal,scene}){
   const c=document.createElement('canvas');c.width=1080;c.height=1440;
   const g=c.getContext('2d'),img=new Image(),portrait=scene?.asset!=null;
-  img.src=window.__IMG[portrait?'relay'+Math.floor(scene.asset/3)+'.webp':'orbit8.jpg'];
+  img.src=new URL('../assets/images/'+(portrait?'relay'+Math.floor(scene.asset/3)+'.webp':'orbit8.jpg'),import.meta.url);
   await img.decode();
   g.fillStyle='#090818';g.fillRect(0,0,1080,1440);
   if(portrait){

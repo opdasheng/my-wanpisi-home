@@ -53,7 +53,7 @@ export function initVortex() {
     paint();
   };
   pic.fetchPriority='low';
-  pic.src = window.__IMG['artists.png'];
+  pic.src = new URL('../assets/images/artists.png', import.meta.url).href;
   new ResizeObserver(() => {
     w = root.clientWidth;
     h = root.clientHeight;
