@@ -24,3 +24,10 @@
 @media(orientation:landscape) and (max-height:560px){
  #film[open]:not(.review) .videoBox{position:sticky;align-self:start;top:0}
 }
+
+/* 停一秒宣传片：独立 MP4 直连，无章节栏，竖屏版限宽。 */
+#film.promo[open]{display:block;width:min(94vw,1190px)}
+#film.promo video{aspect-ratio:16/9;max-height:82svh}
+#film.promo .reelPanel{display:none}
+#film.promo.portrait[open]{width:min(94vw,520px)}
+#film.promo.portrait video{aspect-ratio:9/16;height:auto;max-height:82svh}

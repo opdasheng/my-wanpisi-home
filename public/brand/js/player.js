@@ -5,7 +5,7 @@ import { initBrief, setMarket } from './brief.js';
 export function initMedia() {
   const film=$('#film'), video=$('#film video'), rail=$('#chapters');
   const notice=$('#filmLoading'), retry=$('#filmRetry'), direct=$('#filmDirect');
-  let active=null, solo=null, review=false, generation=0, tick=0, timeout=0;
+  let active=null, solo=null, review=false, promo=false, generation=0, tick=0, timeout=0;
   let pending=null, currentURL='', mode='idle', chapters=[];
   const stamp=n=>'00:'+String(n).padStart(2,'0');
   function modal(id) {
@@ -84,7 +84,7 @@ export function initMedia() {
     });
   }
   function follow(){
-    if(review||!film.open||video.seeking||pending!==null||video.readyState<2)return;
+    if(review||promo||!film.open||video.seeking||pending!==null||video.readyState<2)return;
     const t=video.currentTime;
     if(solo){
       const end=chapters[chapters.indexOf(solo)+1]?.start??46.5;
@@ -99,13 +99,13 @@ export function initMedia() {
   }
   function frame(){
     follow();
-    if(film.open&&!review&&!video.paused)tick=requestAnimationFrame(frame);
+    if(film.open&&!review&&!promo&&!video.paused)tick=requestAnimationFrame(frame);
   }
   video.onplaying=()=>{
     if(!film.open){video.pause();return}
     clear();
     cancelAnimationFrame(tick);
-    if(!review)frame();
+    if(!review&&!promo)frame();
   };
   video.onpause=()=>{cancelAnimationFrame(tick);if(mode==='wait'&&video.readyState>=2)clear()};
   video.onwaiting=()=>{if(!video.paused)watch()};
@@ -123,7 +123,7 @@ export function initMedia() {
   }
   video.onloadedmetadata=()=>{if(film.open&&pending!==null)position(pending)};
   function seek(c,isolated){
-    if(review||!c)return;
+    if(review||promo||!c)return;
     solo=isolated?c:null;
     display(c);
     position(c.start);
@@ -137,18 +137,19 @@ export function initMedia() {
     position(t);
     play();
   }
-  function openPlayer(start=0,isReview=false){
-    review=isReview;
+  function openPlayer(start=0,isReview=false,isPromo=false){
+    review=isReview; promo=isPromo;
     const portrait=!review&&matchMedia('(max-width:750px) and (orientation:portrait)').matches;
-    const name=review?'cases':portrait?'orbit8-mobile':'orbit8';
+    const name=review?'cases':promo?(portrait?'promo-mobile':'promo'):portrait?'orbit8-mobile':'orbit8';
     currentURL=new URL('../assets/video/'+name+'.mp4',import.meta.url).href;
     film.classList.toggle('portrait',portrait);
     film.classList.toggle('review',review);
-    film.setAttribute('aria-label',review?'五组项目复盘':'让世界看见');
-    video.setAttribute('aria-label',review?'五组项目复盘，66 秒':'让世界看见，内嵌中文字幕');
-    video.poster=new URL('../assets/images/'+(review?'orbit8':name)+'.jpg',import.meta.url).href;
+    film.classList.toggle('promo',promo);
+    film.setAttribute('aria-label',review?'五组项目复盘':promo?'让世界为你停一秒':'让世界看见');
+    video.setAttribute('aria-label',review?'五组项目复盘，66 秒':promo?'让世界为你停一秒，40 秒':'让世界看见，内嵌中文字幕');
+    video.poster=new URL('../assets/images/'+(review?'orbit8':promo?'promo':name)+'.jpg',import.meta.url).href;
     solo=null;
-    if(!review){
+    if(!review&&!promo){
       display(chapterAt(start));
       if(start>0)solo=active;
     }
@@ -163,7 +164,7 @@ export function initMedia() {
   $('#again').onclick=()=>seek(active,true);
   $('#continue').onclick=()=>{solo=null;play()};
   $('#pitch').onclick=()=>{
-    if(!active||review)return;
+    if(!active||review||promo)return;
     video.pause();
     film.close();
     setMarket(active.city?active.cn:'',active);
@@ -171,6 +172,7 @@ export function initMedia() {
   };
   $('#caseReview').onclick=()=>openPlayer(0,true);
   $('#caseFilm').onclick=()=>openPlayer(33);
+  $('#watchPromo').onclick=()=>openPlayer(0,false,true);
   document.addEventListener('click',e=>{
     const link=e.target.closest('[data-orbit8]');
     if(link)openPlayer(Number(link.dataset.orbit8)||0);

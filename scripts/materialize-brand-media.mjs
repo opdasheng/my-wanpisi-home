@@ -14,7 +14,7 @@ const imageDir = join(brand, 'assets/images');
 mkdirSync(videoDir, { recursive: true });
 mkdirSync(imageDir, { recursive: true });
 
-for (const name of ['orbit8', 'orbit8-mobile', 'cases']) {
+for (const name of ['orbit8', 'orbit8-mobile', 'cases', 'promo', 'promo-mobile']) {
   const out = join(videoDir, name + '.mp4');
   if (existsSync(out)) continue;
   const parts = readdirSync(join(src, 'video-b64'))
@@ -39,6 +39,15 @@ if (!existsSync(join(imageDir, 'campaign.png'))) {
     writeFileSync(join(imageDir, file), Buffer.from(uri.slice(uri.indexOf(',') + 1), 'base64'));
     console.log('image', file);
   }
+}
+
+if (!existsSync(join(imageDir, 'promo.jpg'))) {
+  const sandbox = { window: {} };
+  vm.createContext(sandbox);
+  vm.runInContext(readFileSync(join(src, 'js/img-promo.js'), 'utf8'), sandbox);
+  const uri = sandbox.window.__IMG['promo.jpg'];
+  writeFileSync(join(imageDir, 'promo.jpg'), Buffer.from(uri.slice(uri.indexOf(',') + 1), 'base64'));
+  console.log('image promo.jpg');
 }
 
 // Validate all three canonical MP4s, then emit cache-safe browser paths.
