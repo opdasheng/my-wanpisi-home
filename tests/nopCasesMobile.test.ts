@@ -17,3 +17,9 @@ test('cases-mobile shards reconstruct 720x1280 66s web mp4', () => {
   assert.equal(buf.length, 6583571);
   assert.equal(createHash('sha256').update(buf).digest('hex'), '9dbe5ee3caec7ec2d01c929fbc6af23c6da6540f60712a3e2b846767b362080f');
 });
+test('review portrait player fits 9/16 without black bars', () => {
+  const css = readFileSync('public/brand/styles/playback.css', 'utf8');
+  assert.match(css, /#film\.review\.portrait\[open\]\{width:min\(96vw,520px\)/);
+  assert.match(css, /#film\.review\.portrait video\{[^}]*aspect-ratio:9\/16/);
+  assert.match(css, /width:min\(100%,calc\(\(100svh - 110px\)\*9\/16\)\)/);
+});

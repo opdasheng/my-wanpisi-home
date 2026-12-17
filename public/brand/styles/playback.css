@@ -31,3 +31,7 @@
 #film.promo .reelPanel{display:none}
 #film.promo.portrait[open]{width:min(94vw,520px)}
 #film.promo.portrait video{aspect-ratio:9/16;height:auto;max-height:82svh}
+
+/* 复盘手机竖版：9/16 贴合，不塞进横版容器留黑边。 */
+#film.review.portrait[open]{width:min(96vw,520px);height:fit-content}
+#film.review.portrait video{display:block;margin:0 auto;width:min(100%,calc((100svh - 110px)*9/16));aspect-ratio:9/16;height:auto;max-height:82svh}
