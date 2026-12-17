@@ -14,7 +14,7 @@ const imageDir = join(brand, 'assets/images');
 mkdirSync(videoDir, { recursive: true });
 mkdirSync(imageDir, { recursive: true });
 
-for (const name of ['orbit8', 'orbit8-mobile', 'cases', 'promo', 'promo-mobile']) {
+for (const name of ['orbit8', 'orbit8-mobile', 'cases', 'cases-mobile', 'promo', 'promo-mobile']) {
   const out = join(videoDir, name + '.mp4');
   if (existsSync(out)) continue;
   const parts = readdirSync(join(src, 'video-b64'))

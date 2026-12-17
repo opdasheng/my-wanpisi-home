@@ -139,8 +139,8 @@ export function initMedia() {
   }
   function openPlayer(start=0,isReview=false,isPromo=false){
     review=isReview; promo=isPromo;
-    const portrait=!review&&matchMedia('(max-width:750px) and (orientation:portrait)').matches;
-    const name=review?'cases':promo?(portrait?'promo-mobile':'promo'):portrait?'orbit8-mobile':'orbit8';
+    const portrait=matchMedia('(max-width:750px) and (orientation:portrait)').matches;
+    const name=review?(portrait?'cases-mobile':'cases'):promo?(portrait?'promo-mobile':'promo'):portrait?'orbit8-mobile':'orbit8';
     currentURL=new URL('../assets/video/'+name+'.mp4',import.meta.url).href;
     film.classList.toggle('portrait',portrait);
     film.classList.toggle('review',review);

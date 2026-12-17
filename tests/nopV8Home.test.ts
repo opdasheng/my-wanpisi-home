@@ -17,7 +17,7 @@ test('六国复盘01:06原位, 海信入口并排', () => {
   assert.ok(brand.includes('id="caseReview"'));
   assert.ok(brand.includes('五组项目复盘 · 01:06'));
   assert.ok(brand.indexOf('caseReview') < brand.indexOf('caseFilm'));
-  assert.ok(player.includes("review?'cases'"));
+  assert.ok(player.includes("review?(portrait?'cases-mobile':'cases')"));
 });
 test('独立MP4直连, 禁止base64分片与Blob拼接', () => {
   assert.ok(player.includes("'../assets/video/'+name+'.mp4'"));
