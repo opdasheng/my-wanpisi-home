@@ -59,6 +59,65 @@ function buildSrcDoc(): string {
       window.addEventListener('message', onMessage);
       window.parent.postMessage({ type: 'v5-video', name }, '*');
     });
+    // iOS 品牌片修复（2026-12-17 用户 iPhone 问「手机版本的宣传片是不是没换」）：
+    // 选版本来正确（手机 orbit-mobile 竖版 720x1280），但 V5 的 showFilm
+    // 异步加载分片后才开弹窗并带声 play()，iOS 丢手势被拦，点了像没反应。
+    // 修：点击立刻开弹窗显海报+加载提示，静音首播，播起后试出声，
+    // 被拦留「点出声」按钮（同 V18.10 FilmDialog 已验证做法）。
+    const filmDialog = document.getElementById('film');
+    const filmVideo = filmDialog ? filmDialog.querySelector('video') : null;
+    if (filmDialog && filmVideo) {
+      const nativeShowModal = HTMLDialogElement.prototype.showModal;
+      HTMLDialogElement.prototype.showModal = function () {
+        if (!this.open) nativeShowModal.call(this);
+      };
+      const hint = document.createElement('button');
+      hint.type = 'button';
+      hint.id = 'v5-film-hint';
+      hint.style.cssText = 'position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#7B5AE9,#523F9D);color:#fff;font-size:16px;font-weight:600;display:none';
+      filmDialog.appendChild(hint);
+      let soundTried = false;
+      const showHint = (text, clickable) => {
+        hint.textContent = text;
+        hint.style.display = 'block';
+        hint.disabled = !clickable;
+      };
+      const hideHint = () => { hint.style.display = 'none'; };
+      hint.addEventListener('click', () => {
+        filmVideo.muted = false;
+        filmVideo.play().then(hideHint).catch(() => {
+          filmVideo.muted = true;
+          filmVideo.play().catch(() => {});
+        });
+      });
+      filmVideo.addEventListener('playing', () => {
+        if (soundTried) {
+          if (!filmVideo.muted) hideHint();
+          return;
+        }
+        soundTried = true;
+        filmVideo.muted = false;
+        filmVideo.play().then(hideHint).catch(() => {
+          filmVideo.muted = true;
+          filmVideo.play().catch(() => {});
+          showHint('🔇 点出声', true);
+        });
+      });
+      document.addEventListener('click', (event) => {
+        const filmBtn = event.target.closest('[data-film], #caseFilm');
+        if (!filmBtn) return;
+        soundTried = false;
+        const isCase = filmBtn.id === 'caseFilm';
+        const phone = matchMedia('(max-width:750px) and (orientation:portrait)').matches;
+        filmVideo.poster = window.__V5_ASSETS[isCase ? 'orbit' : phone ? 'orbitMobile' : 'orbit'];
+        filmVideo.muted = true;
+        filmVideo.playsInline = true;
+        filmDialog.classList.toggle('cases', isCase);
+        showHint('宣传片加载中…', false);
+        if (!filmDialog.open) filmDialog.showModal();
+      }, true);
+      filmDialog.addEventListener('close', hideHint);
+    }
     document.addEventListener('click', (event) => {
       const link = event.target.closest('[data-v5-enter]');
       if (link) {
@@ -87,6 +146,23 @@ function buildSrcDoc(): string {
 export function V5Home({ onEnter }: V5HomeProps) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const srcDoc = useMemo(buildSrcDoc, []);
+
+  // 主页空闲时预加载本机版本品牌片分片（手机竖版/桌面横版），
+  // 点「品牌片」时 blob 已就绪，不再等几秒下载（2026-12-17 iPhone 反馈）。
+  useEffect(() => {
+    const name: V5VideoName = window.matchMedia('(max-width: 750px) and (orientation: portrait)').matches
+      ? 'orbit-mobile'
+      : 'orbit';
+    const preload = () => {
+      void loadV5Video(name).catch(() => undefined);
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(preload, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(preload, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {

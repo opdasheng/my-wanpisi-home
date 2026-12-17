@@ -39,6 +39,20 @@ test('V5 隔离与进工作台: iframe srcDoc + postMessage, 无循环外链', (
   assert.ok(!content.includes("'.mp4'"));
 });
 
+test('V5 手机品牌片: 竖版选版 + iOS 静音首播 + 点击立刻开弹窗 + 空闲预加载', () => {
+  // 选版: 手机竖屏 orbit-mobile, 桌面 orbit, 案例 cases
+  assert.ok(content.includes("matchMedia('(max-width:750px) and (orientation:portrait)')"));
+  assert.ok(content.includes("phone?'orbit-mobile':'orbit'"));
+  // iOS 手势链: 点击立刻开弹窗显加载提示, 静音首播, 被拦留点出声
+  assert.ok(home.includes('宣传片加载中…'));
+  assert.ok(home.includes('filmVideo.muted = true'));
+  assert.ok(home.includes('🔇 点出声'));
+  assert.ok(home.includes("event.target.closest('[data-film], #caseFilm')"));
+  // 主页空闲预加载本机版本, 点击不再等分片下载
+  assert.ok(home.includes('requestIdleCallback'));
+  assert.ok(home.includes("? 'orbit-mobile'"));
+});
+
 test('V5 手机首屏工作台按钮: 父层悬浮常驻, 不依赖 V5 顶栏/汉堡菜单', () => {
   // 根因: V5 移动端隐藏顶栏工作台链接, 另一个只在汉堡菜单内
   assert.ok(content.includes('.link{display:none}'));
