@@ -63,6 +63,12 @@ durationSec: ClipDurationSec;
 beatActions: string;
 /** 成本记录里的文件/提示词备注，可空。 */
 recordNote: string;
+/** 真实感瑕疵勾选（点名写进提示词的瑕疵）。 */
+flawChecks: Record<FlawItemId, boolean>;
+/** 待检查的提示词文本（实时扫描抛光词）。 */
+realismPrompt: string;
+/** 表演参考槽：只借节奏，不借脸/声音/台词。 */
+performance: PerformanceRefState;
 };
 
 function emptySlots(): Record<AnchorSlotId, AnchorSlotState> {
@@ -79,6 +85,9 @@ winnerCount: 1,
 durationSec: 10,
 beatActions: '',
 recordNote: '',
+flawChecks: { pores: false, skinTone: false, flyaways: false, lint: false, livedIn: false},
+realismPrompt: '',
+performance: { fileName: '', muted: false, rhythmOnly: false, noIdentity: false},
 };
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -109,6 +118,10 @@ for (const item of QC_ITEMS) {
 const mark = rawQc[item.id];
 qc[item.id] = mark === 'pass' || mark === 'fail'? mark: 'pending';
 }
+const rawFlaws = asRecord(parsed.flawChecks);
+const flawChecks = {...EMPTY_ANCHOR_PACK.flawChecks};
+for (const item of FLAW_ITEMS) flawChecks[item.id] = rawFlaws[item.id] === true;
+const rawPerf = asRecord(parsed.performance);
 return {
 slots,
 qc,
@@ -117,6 +130,14 @@ winnerCount: clampCount(parsed.winnerCount, EMPTY_ANCHOR_PACK.winnerCount),
 durationSec: parsed.durationSec === 8? 8: 10,
 beatActions: typeof parsed.beatActions === 'string'? parsed.beatActions: '',
 recordNote: typeof parsed.recordNote === 'string'? parsed.recordNote: '',
+flawChecks,
+realismPrompt: typeof parsed.realismPrompt === 'string'? parsed.realismPrompt: '',
+performance: {
+fileName: typeof rawPerf.fileName === 'string'? rawPerf.fileName: '',
+muted: rawPerf.muted === true,
+rhythmOnly: rawPerf.rhythmOnly === true,
+noIdentity: rawPerf.noIdentity === true,
+},
 };
 }
 
@@ -282,4 +303,104 @@ return `${start}-${end} 秒：${action}。${camera}，人物动时相机不乱�
 '排除：不要换脸，不要多余手指，不要磨皮滤镜，不要影棚感，不要夸张运镜，不要生成文字和水印。',
 ];
 return lines.join('\n');
+}
+
+// ---- 2026-12-18 RUX Workkit 增量：真实感检查 + 表演参考 + 资产六格 ----
+// 只学机制（点名瑕疵/禁抛光词/表演只借节奏/六格留痕），文案为 OneFlow 自有。
+
+export type FlawItemId = 'pores' | 'skinTone' | 'flyaways' | 'lint' | 'livedIn';
+
+export const FLAW_ITEMS: Array<{ id: FlawItemId; label: string; promptHint: string}> = [
+{ id: 'pores', label: '毛孔', promptHint: 'visible pores, natural skin texture'},
+{ id: 'skinTone', label: '肤色不均', promptHint: 'uneven skin tone, no beauty filter'},
+{ id: 'flyaways', label: '碎发', promptHint: 'flyaway hairs'},
+{ id: 'lint', label: '衣物绒毛', promptHint: 'a little lint on the clothes'},
+{ id: 'livedIn', label: '生活背景', promptHint: 'lived-in room, everyday objects in background'},
+];
+
+/** 抛光词：出现就把画面推向广告感，真实感提示词里禁用。 */
+export const BANNED_POLISH_WORDS: Array<{ word: string; label: string}> = [
+{ word: 'beautiful', label: 'beautiful（美丽）'},
+{ word: 'flawless', label: 'flawless（无瑕）'},
+{ word: 'cinematic', label: 'cinematic（电影感）'},
+{ word: '8k', label: '8K'},
+{ word: 'studio lighting', label: 'studio lighting（影棚光）'},
+{ word: '美丽', label: '美丽'},
+{ word: '无瑕', label: '无瑕'},
+{ word: '电影感', label: '电影感'},
+{ word: '影棚光', label: '影棚光'},
+{ word: '完美无瑕', label: '完美无瑕'},
+];
+
+export type PolishWordHit = { word: string; label: string; count: number};
+
+/** 实时扫描提示词里的抛光词（英文不分大小写）；只提示，不自动改写。 */
+export function scanBannedPolishWords(text: string): PolishWordHit[] {
+const haystack = (text ?? '').toLowerCase();
+const hits: PolishWordHit[] = [];
+for (const item of BANNED_POLISH_WORDS) {
+const needle = item.word.toLowerCase();
+let count = 0;
+let index = haystack.indexOf(needle);
+while (index !== -1) {
+count += 1;
+index = haystack.indexOf(needle, index + needle.length);
+}
+if (count > 0) hits.push({ word: item.word, label: item.label, count});
+}
+return hits;
+}
+
+export type PerformanceRefState = {
+fileName: string;
+/** 已静音他人声音 */
+muted: boolean;
+/** 只借节奏/停顿/头脸动作 */
+rhythmOnly: boolean;
+/** 不借脸、声音、房间、台词 */
+noIdentity: boolean;
+};
+
+export const PERFORMANCE_CHECKS: Array<{
+id: 'muted' | 'rhythmOnly' | 'noIdentity';
+label: string;
+}> = [
+{ id: 'muted', label: '已静音：参考视频里他人的声音已去掉'},
+{ id: 'rhythmOnly', label: '只借节奏：只学说话节奏、停顿、头脸动作和手持感'},
+{ id: 'noIdentity', label: '不借身份：不学脸、声音、房间和台词'},
+];
+
+/** 表演参考就绪判定：有文件名 + 三项确认勾满才算就绪。 */
+export function performanceReady(perf: PerformanceRefState): { ready: boolean; summary: string} {
+const checked = PERFORMANCE_CHECKS.filter((item) => perf[item.id]).length;
+const hasFile = perf.fileName.trim().length > 0;
+if (hasFile && checked === PERFORMANCE_CHECKS.length) {
+return { ready: true, summary: '表演参考已就绪：只借节奏，不借脸和声音。'};
+}
+const missing: string[] = [];
+if (!hasFile) missing.push('填参考视频文件名');
+if (checked < PERFORMANCE_CHECKS.length) missing.push(`确认勾选还差 ${PERFORMANCE_CHECKS.length - checked} 项`);
+return { ready: false, summary: `未就绪：${missing.join('；')}。未就绪不进生成包。`};
+}
+
+export const ASSET_FOLDERS: Array<{ dir: string; label: string}> = [
+{ dir: '01-brief', label: '卖点简报'},
+{ dir: '02-references', label: '人物+产品+场景母版'},
+{ dir: '03-stills', label: '过检首帧'},
+{ dir: '04-audio', label: '声音'},
+{ dir: '05-clips', label: '片段'},
+{ dir: '06-exports', label: '成片'},
+];
+
+/** 资产六格留痕模板：每步记工具/模型/设置/原提示词/成本/质检结论。 */
+export function buildAssetLogTemplate(characterName: string): string {
+return [
+`资产六格留痕 · 角色「${characterName.trim() || '未填'}」`,
+...ASSET_FOLDERS.map((folder) => `- ${folder.dir}/（${folder.label}）`),
+'',
+'每个过检产物旁边记一行：',
+'文件 | 工具 | 模型/模式 | 关键设置 | 原提示词 | 成本 | 质检结论',
+'例：首帧01.png | 生图工具 | 模型名 | 参考图=正面母版 | （粘原提示词） | 2 积分 | 四项全过',
+'目的：批量时能复现赢家，失败样本保留不删。',
+].join('\n');
 }

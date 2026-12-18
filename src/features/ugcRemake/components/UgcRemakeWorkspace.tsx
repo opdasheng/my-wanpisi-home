@@ -22,6 +22,7 @@ type LucideIcon,
 
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import QaUgcPanel from './QaUgcPanel.tsx';
+import ProductionDisciplinePanel from './ProductionDisciplinePanel.tsx';
 import {
 UGC_CATEGORIES,
 UGC_SCENE_TEMPLATES,
@@ -584,6 +585,8 @@ copiedKind === variant.kind ? 'studio-button-primary' : 'studio-button-secondary
 ))}
 </div>
 </div>
+
+<ProductionDisciplinePanel />
 
 <div ref={qaRef} className="scroll-mt-4">
 <QaUgcPanel form={form} onNotice={setNotice} />

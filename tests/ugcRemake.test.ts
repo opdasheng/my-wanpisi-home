@@ -140,3 +140,76 @@ test('no fake metrics or third-party claims in templates and generated copy', ()
     }
   }
 });
+
+import {
+  outlierMultiple,
+  parseUgcDiscipline,
+  scriptBudget,
+  sortByOutlier,
+  toggleVariable,
+} from '../src/features/ugcRemake/utils/remakeLogic.ts';
+
+test('script budget: english 3 words/sec, over budget warns last word cut', () => {
+  const ok = scriptBudget('one two three four five', 8);
+  assert.equal(ok.englishWords, 5);
+  assert.equal(ok.budgetWords, 24);
+  assert.equal(ok.overBudget, false);
+  const over = scriptBudget(Array(31).fill('word').join(' '), 10);
+  assert.equal(over.overBudget, true);
+  assert.match(over.summary, /最后一词会被切/);
+});
+
+test('script budget: chinese counted with calibration placeholder, not english rate', () => {
+  const zh = scriptBudget('别再一帧一帧抄爆款了', 10);
+  assert.equal(zh.chineseChars, 10);
+  assert.equal(zh.englishWords, 0);
+  assert.equal(zh.overBudget, false);
+  assert.match(zh.summary, /语速待校准/);
+});
+
+test('outlier multiple and sorting: incomplete data last, never fabricated', () => {
+  assert.equal(outlierMultiple({ views: 100000, usualViews: 10000 }), 10);
+  assert.equal(outlierMultiple({ views: 0, usualViews: 10000 }), null);
+  assert.equal(outlierMultiple({ views: 100, usualViews: 0 }), null);
+  const sorted = sortByOutlier([
+    { id: 'a', title: 'big account', views: 500000, usualViews: 400000 },
+    { id: 'b', title: 'small breakout', views: 80000, usualViews: 4000 },
+    { id: 'c', title: 'unknown', views: 0, usualViews: 0 },
+  ]);
+  assert.deepEqual(sorted.map((e) => e.id), ['b', 'a', 'c']);
+});
+
+test('one variable only: second pick switches with notice', () => {
+  const first = toggleVariable([], 'hook');
+  assert.deepEqual(first.selected, ['hook']);
+  const second = toggleVariable(first.selected, 'format');
+  assert.deepEqual(second.selected, ['format']);
+  assert.match(second.notice, /一次只测一个变量/);
+  assert.deepEqual(toggleVariable(['format'], 'format').selected, []);
+});
+
+test('discipline parse clamps junk and keeps at most one variable', () => {
+  const parsed = parseUgcDiscipline({
+    scriptText: '台词',
+    scriptDurationSec: 15,
+    references: [{ id: 'x', title: 't', views: -5, usualViews: 100.9 }],
+    variables: ['hook', 'format'],
+    finalQc: { transcript: true },
+  });
+  assert.equal(parsed.scriptDurationSec, 15);
+  assert.equal(parsed.references[0].views, 0);
+  assert.equal(parsed.references[0].usualViews, 100);
+  assert.equal(parsed.variables.length, 1);
+  assert.equal(parsed.finalQc.transcript, true);
+  assert.equal(parsed.finalQc.phoneSpeaker, false);
+  assert.equal(parseUgcDiscipline('junk').references.length, 3);
+});
+
+test('production pack carries asset six-folder log section', () => {
+  const scene = UGC_SCENE_TEMPLATES[0];
+  const pack = buildProductionPackMarkdown(scene, PRODUCT, buildHookVariants(scene, PRODUCT));
+  assert.match(pack, /资产六格留痕/);
+  assert.match(pack, /01-brief/);
+  assert.match(pack, /06-exports/);
+  assert.match(pack, /原提示词 \| 成本 \| 质检结论/);
+});

@@ -150,3 +150,54 @@ test('parseAnchorPack falls back safely on dirty data and keeps valid fields', (
   assert.equal(parsed.durationSec, 8);
   assert.equal(parsed.beatActions, '动作一');
 });
+
+import {
+  buildAssetLogTemplate,
+  performanceReady,
+  scanBannedPolishWords,
+} from '../src/features/characterLock/utils/anchorPack.ts';
+
+test('polish word scan catches english and chinese banned words, case-insensitive', () => {
+  const hits = scanBannedPolishWords('Beautiful flawless cinematic 8K studio lighting, 电影感 影棚光 beautiful');
+  const byWord = Object.fromEntries(hits.map((h) => [h.word, h.count]));
+  assert.equal(byWord.beautiful, 2);
+  assert.equal(byWord.flawless, 1);
+  assert.equal(byWord.cinematic, 1);
+  assert.equal(byWord['8k'], 1);
+  assert.equal(byWord['studio lighting'], 1);
+  assert.equal(byWord['电影感'], 1);
+  assert.equal(byWord['影棚光'], 1);
+  assert.deepEqual(scanBannedPolishWords('visible pores, flyaway hairs, phone camera'), []);
+  assert.deepEqual(scanBannedPolishWords(''), []);
+});
+
+test('performance reference needs file name plus all three confirmations', () => {
+  assert.equal(performanceReady({ fileName: '', muted: true, rhythmOnly: true, noIdentity: true }).ready, false);
+  assert.equal(performanceReady({ fileName: 'ref.mp4', muted: true, rhythmOnly: true, noIdentity: false }).ready, false);
+  const ready = performanceReady({ fileName: 'ref.mp4', muted: true, rhythmOnly: true, noIdentity: true });
+  assert.equal(ready.ready, true);
+  assert.match(ready.summary, /只借节奏/);
+  assert.match(performanceReady({ fileName: '', muted: false, rhythmOnly: false, noIdentity: false }).summary, /未就绪/);
+});
+
+test('asset log template carries six folders and per-step record fields', () => {
+  const tpl = buildAssetLogTemplate('小满');
+  for (const dir of ['01-brief', '02-references', '03-stills', '04-audio', '05-clips', '06-exports']) {
+    assert.match(tpl, new RegExp(dir));
+  }
+  assert.match(tpl, /工具 \| 模型\/模式 \| 关键设置 \| 原提示词 \| 成本 \| 质检结论/);
+});
+
+test('parseAnchorPack keeps realism and performance fields, drops junk', () => {
+  const parsed = parseAnchorPack({
+    flawChecks: { pores: true, bogus: true },
+    realismPrompt: 'visible pores',
+    performance: { fileName: 'ref.mp4', muted: true, rhythmOnly: 'yes' },
+  });
+  assert.equal(parsed.flawChecks.pores, true);
+  assert.equal(parsed.flawChecks.flyaways, false);
+  assert.equal(parsed.realismPrompt, 'visible pores');
+  assert.equal(parsed.performance.fileName, 'ref.mp4');
+  assert.equal(parsed.performance.muted, true);
+  assert.equal(parsed.performance.rhythmOnly, false);
+});

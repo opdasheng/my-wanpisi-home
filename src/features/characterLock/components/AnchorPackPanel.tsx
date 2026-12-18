@@ -6,14 +6,19 @@ import {
   ANCHOR_PACK_STORAGE_KEY,
   ANCHOR_RULE,
   ANCHOR_SLOTS,
+  FLAW_ITEMS,
+  PERFORMANCE_CHECKS,
   QC_ITEMS,
   anchorCompleteness,
+  buildAssetLogTemplate,
   buildBeatSkeleton,
   buildCostRecordText,
   estimateCostGate,
   formatUsd,
   parseAnchorPack,
+  performanceReady,
   qcVerdict,
+  scanBannedPolishWords,
   type AnchorPackState,
   type AnchorSlotId,
   type ClipDurationSec,
@@ -116,6 +121,11 @@ export default function AnchorPackPanel({ characterName }: { characterName: stri
       }),
     [state.durationSec, state.beatActions, characterName],
   );
+
+  const polishHits = useMemo(() => scanBannedPolishWords(state.realismPrompt), [state.realismPrompt]);
+  const perfStatus = useMemo(() => performanceReady(state.performance), [state.performance]);
+  const assetTemplate = useMemo(() => buildAssetLogTemplate(characterName), [characterName]);
+  const flawCount = FLAW_ITEMS.filter((item) => state.flawChecks[item.id]).length;
 
   const handleCopy = async (key: string, text: string) => {
     if (await copyText(text)) setCopiedKey(key);
@@ -430,6 +440,153 @@ export default function AnchorPackPanel({ characterName }: { characterName: stri
         </label>
         <pre className="mt-3 whitespace-pre-wrap break-words rounded-[0.75rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-3 font-sans text-[13px] leading-6 text-[var(--studio-muted)]">
           {beatSkeleton}
+        </pre>
+      </section>
+
+      <section aria-label="真实感提示词检查" className="min-w-0">
+        <h3 className="text-base font-semibold text-[var(--studio-text)]">5 · 真实感提示词检查</h3>
+        <p className="mt-1 text-xs leading-5 text-[var(--studio-muted)]">
+          真实感靠点名瑕疵，不靠抛光词。勾选要写进提示词的瑕疵，再把提示词粘进来扫一遍：
+          beautiful / flawless / cinematic / 8K / studio lighting（美丽/无瑕/电影感/影棚光）
+          一出现，画面就变广告。只提示，不自动改写你的词。
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {FLAW_ITEMS.map((item) => {
+            const checked = state.flawChecks[item.id];
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={checked}
+                onClick={() =>
+                  setState((prev) => ({
+                    ...prev,
+                    flawChecks: { ...prev.flawChecks, [item.id]: !prev.flawChecks[item.id] },
+                  }))
+                }
+                className={cx(
+                  'min-h-[44px] rounded-full border px-4 text-sm font-semibold transition-colors',
+                  checked
+                    ? 'border-transparent bg-gradient-to-r from-[#7438FF] to-[#9D8EF3] text-white'
+                    : 'border-[var(--studio-border)] text-[var(--studio-muted)] hover:bg-[var(--studio-surface-soft)]',
+                )}
+              >
+                {checked ? '✓ ' : ''}{item.label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-xs leading-5 text-[var(--studio-muted)]" role="status">
+          {flawCount > 0
+            ? `已点名 ${flawCount} 项瑕疵：${FLAW_ITEMS.filter((i) => state.flawChecks[i.id]).map((i) => i.promptHint).join('；')}`
+            : '还没点名瑕疵：至少勾两三项写进提示词，别让模型自己磨皮。'}
+        </p>
+        <label className="mt-3 block min-w-0">
+          <span className="mb-1.5 block text-xs font-semibold text-[var(--studio-muted)]">
+            待检查的提示词（粘贴进来实时扫描）
+          </span>
+          <textarea
+            className="studio-input w-full px-3 py-2.5 text-sm leading-6"
+            rows={3}
+            value={state.realismPrompt}
+            onChange={(event) => setState((prev) => ({ ...prev, realismPrompt: event.target.value }))}
+            placeholder="如：ordinary woman, visible pores, flyaway hairs, phone front camera, flat everyday colours"
+            aria-label="待检查的提示词"
+          />
+        </label>
+        {state.realismPrompt.trim() ? (
+          polishHits.length > 0 ? (
+            <p
+              role="alert"
+              className="mt-2 rounded-[0.75rem] border border-[#E11D63] px-3.5 py-3 text-sm font-semibold leading-6 text-[#E11D63]"
+            >
+              命中抛光词：{polishHits.map((hit) => `${hit.label} ×${hit.count}`).join('、')}。
+              删掉这些词，换成上面点名的瑕疵，画面才像真人手机拍的。
+            </p>
+          ) : (
+            <p role="status" className="mt-2 text-sm font-semibold leading-6 text-[var(--studio-text)]">
+              没命中抛光词，可以用。提示词写短，细节交给母版参考图。
+            </p>
+          )
+        ) : null}
+      </section>
+
+      <section aria-label="表演参考槽" className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-base font-semibold text-[var(--studio-text)]">6 · 表演参考（只借节奏）</h3>
+          <span
+            role="status"
+            className={cx(
+              'rounded-full border border-[var(--studio-border)] px-2.5 py-1 text-xs font-semibold',
+              perfStatus.ready
+                ? 'bg-[var(--studio-surface-soft)] text-[var(--studio-text)]'
+                : 'text-[var(--studio-muted)]',
+            )}
+          >
+            {perfStatus.ready ? '已就绪' : '未就绪'}
+          </span>
+        </div>
+        <p className="mt-1 text-xs leading-5 text-[var(--studio-muted)]">
+          附一条 5–15 秒真人对镜头说话的视频，只让模型学节奏、停顿、头脸动作和手持感。
+          三项确认勾满才算就绪，未就绪不进生成包。
+        </p>
+        <label className="mt-3 block min-w-0">
+          <span className="mb-1.5 block text-xs font-semibold text-[var(--studio-muted)]">
+            表演参考视频文件名
+          </span>
+          <input
+            className="studio-input h-11 w-full text-sm"
+            value={state.performance.fileName}
+            onChange={(event) =>
+              setState((prev) => ({
+                ...prev,
+                performance: { ...prev.performance, fileName: event.target.value },
+              }))
+            }
+            placeholder="如：表演参考-口播节奏-01.mp4（已静音版）"
+            aria-label="表演参考视频文件名"
+          />
+        </label>
+        <div className="mt-3 space-y-2">
+          {PERFORMANCE_CHECKS.map((item) => (
+            <label
+              key={item.id}
+              className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[0.75rem] border border-[var(--studio-border)] px-3.5 py-3"
+            >
+              <input
+                type="checkbox"
+                checked={state.performance[item.id]}
+                onChange={(event) =>
+                  setState((prev) => ({
+                    ...prev,
+                    performance: { ...prev.performance, [item.id]: event.target.checked },
+                  }))
+                }
+                className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--studio-signal)]"
+              />
+              <span className="min-w-0 text-sm leading-6 text-[var(--studio-text)]">{item.label}</span>
+            </label>
+          ))}
+        </div>
+        <p className="mt-2 text-xs leading-5 text-[var(--studio-muted)]" role="status">
+          {perfStatus.summary}
+        </p>
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h4 className="text-sm font-semibold text-[var(--studio-text)]">资产六格留痕模板</h4>
+            <p className="mt-1 text-xs leading-5 text-[var(--studio-muted)]">
+              01 简报 / 02 母版 / 03 首帧 / 04 声音 / 05 片段 / 06 成片，每步记工具、模型、设置、原提示词、成本、质检结论。
+            </p>
+          </div>
+          <CopyButton
+            copyKey="asset-log"
+            copiedKey={copiedKey}
+            onCopy={(key) => handleCopy(key, assetTemplate)}
+            label="复制六格模板"
+          />
+        </div>
+        <pre className="mt-2 whitespace-pre-wrap break-words rounded-[0.75rem] border border-[var(--studio-border)] bg-[var(--studio-surface-soft)] p-3 font-sans text-[13px] leading-6 text-[var(--studio-muted)]">
+          {assetTemplate}
         </pre>
       </section>
     </StudioPanel>

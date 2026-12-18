@@ -282,6 +282,17 @@ lines.push(
 lines.push(`字幕稿：${variant.subtitleScript.join(' / ')}`, '');
 }
 lines.push(
+'## 资产六格留痕（每步留痕，批量时复现赢家）',
+'',
+'- 01-brief/（卖点简报）',
+'- 02-references/（人物+产品+场景母版）',
+'- 03-stills/（过检首帧）',
+'- 04-audio/（声音）',
+'- 05-clips/（片段）',
+'- 06-exports/（成片）',
+'',
+'每个过检产物旁边记一行：文件 | 工具 | 模型/模式 | 关键设置 | 原提示词 | 成本 | 质检结论。失败样本保留不删。',
+'',
 '## 合规清单（发布前逐项打勾）',
 '',
 ...COMPLIANCE_CHECKLIST.map((item) => `- [] ${item}`),
@@ -291,4 +302,156 @@ lines.push(
 '由 OneFlow 爆款复刻台生成。场景模板为 OneFlow 原创，墙面预览为模板示意，非真实成片。',
 );
 return lines.join('\n');
+}
+
+// ---- 2026-12-18 RUX Workkit 增量：字数预算 / 超常倍数 / 单变量 / 发布质检 ----
+// 只学机制，文案自有；全部本地手填数，不抓取、不冒充实时数据。
+
+export const UGC_DISCIPLINE_STORAGE_KEY = 'oneflow-ugc-discipline-v1';
+
+export type ScriptDurationSec = 8 | 10 | 15 | 20;
+export const SCRIPT_DURATIONS: ScriptDurationSec[] = [8, 10, 15, 20];
+/** 英文口播约 3 词/秒；中文语速待用实测片校准，不套英文数字。 */
+export const EN_WORDS_PER_SEC = 3;
+
+export type ScriptBudget = {
+durationSec: ScriptDurationSec;
+englishWords: number;
+chineseChars: number;
+budgetWords: number;
+overBudget: boolean;
+summary: string;
+};
+
+/** 台词字数预算：英文按约 3 词/秒判超，中文只报字数+语速待校准。 */
+export function scriptBudget(text: string, durationSec: ScriptDurationSec): ScriptBudget {
+const raw = text ?? '';
+const englishWords = (raw.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) ?? []).length;
+const chineseChars = (raw.match(/[\u4e00-\u9fff]/g) ?? []).length;
+const budgetWords = durationSec * EN_WORDS_PER_SEC;
+const overBudget = englishWords > budgetWords;
+const parts = [
+`${durationSec} 秒预算：英文约 ${budgetWords} 词（3 词/秒）`,
+`当前英文 ${englishWords} 词 · 中文 ${chineseChars} 字（中文语速待校准，先按短句写）`,
+];
+if (overBudget) parts.push(`超预算 ${englishWords - budgetWords} 词：最后一词会被切，先删词再生成。`);
+else if (englishWords > 0) parts.push('英文在预算内。');
+return { durationSec, englishWords, chineseChars, budgetWords, overBudget, summary: parts.join('；')};
+}
+
+export type OutlierEntry = { id: string; title: string; views: number; usualViews: number};
+
+/** 超常倍数 = 本条播放 ÷ 作者平时播放；数据不全返回 null，不编造。 */
+export function outlierMultiple(entry: Pick<OutlierEntry, 'views' | 'usualViews'>): number | null {
+if (!Number.isFinite(entry.views) || !Number.isFinite(entry.usualViews)) return null;
+if (entry.views <= 0 || entry.usualViews <= 0) return null;
+return Math.round((entry.views / entry.usualViews) * 10) / 10;
+}
+
+/** 按超常倍数从高到低排；算不出倍数的排最后，原顺序稳定。 */
+export function sortByOutlier(entries: OutlierEntry[]): OutlierEntry[] {
+return entries
+.map((entry, index) => ({ entry, index, multiple: outlierMultiple(entry)}))
+.sort((a, b) => {
+if (a.multiple === null && b.multiple === null) return a.index - b.index;
+if (a.multiple === null) return 1;
+if (b.multiple === null) return -1;
+return b.multiple - a.multiple || a.index - b.index;
+})
+.map((item) => item.entry);
+}
+
+export type VariableKind = 'hook' | 'opening-action' | 'format';
+export const VARIABLE_KINDS: Array<{ kind: VariableKind; label: string}> = [
+{ kind: 'hook', label: '开场钩子'},
+{ kind: 'opening-action', label: '开场动作'},
+{ kind: 'format', label: '格式'},
+];
+
+/** 只测一个变量：选第二项时切换到新项并提示，永远最多选中一个。 */
+export function toggleVariable(
+current: VariableKind[],
+next: VariableKind,
+): { selected: VariableKind[]; notice: string} {
+if (current.includes(next)) return { selected: [], notice: ''};
+if (current.length >= 1) {
+const prevLabel = VARIABLE_KINDS.find((item) => item.kind === current[0])?.label ?? current[0];
+const nextLabel = VARIABLE_KINDS.find((item) => item.kind === next)?.label ?? next;
+return {
+selected: [next],
+notice: `一次只测一个变量：已从「${prevLabel}」切换到「${nextLabel}」，不同时改两个，才知道谁起作用。`,
+};
+}
+return { selected: [next], notice: ''};
+}
+
+export type FinalQcId = 'transcript' | 'phoneSpeaker' | 'gradeDown';
+export const FINAL_QC_ITEMS: Array<{ id: FinalQcId; label: string; detail: string}> = [
+{ id: 'transcript', label: '转写逐词对台词', detail: '成片跑转写，逐词对脚本：模型会加词、丢词、换词，对不上就改。'},
+{ id: 'phoneSpeaker', label: '真手机外放听过', detail: '导出后在真手机外放听一遍，声音比画面先露馅。'},
+{ id: 'gradeDown', label: '降饱和降对比+掐头尾+帧率', detail: '后期降不升：饱和度对比度各降一点，掐头尾几帧；24fps 先插帧到 30/60。'},
+];
+
+export type UgcDisciplineState = {
+scriptText: string;
+scriptDurationSec: ScriptDurationSec;
+references: OutlierEntry[];
+sortByMultiple: boolean;
+variables: VariableKind[];
+finalQc: Record<FinalQcId, boolean>;
+};
+
+export const EMPTY_UGC_DISCIPLINE: UgcDisciplineState = {
+scriptText: '',
+scriptDurationSec: 10,
+references: [
+{ id: 'ref-1', title: '', views: 0, usualViews: 0},
+{ id: 'ref-2', title: '', views: 0, usualViews: 0},
+{ id: 'ref-3', title: '', views: 0, usualViews: 0},
+],
+sortByMultiple: false,
+variables: [],
+finalQc: { transcript: false, phoneSpeaker: false, gradeDown: false},
+};
+
+function asRecord2(value: unknown): Record<string, unknown> {
+return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+}
+
+function clampViews(value: unknown): number {
+const num = typeof value === 'number' ? value : Number(value);
+if (!Number.isFinite(num) || num < 0) return 0;
+return Math.min(999999999, Math.floor(num));
+}
+
+/** 解析本地生产纪律状态；脏数据逐字段回退，绝不抛错。 */
+export function parseUgcDiscipline(raw: unknown): UgcDisciplineState {
+const parsed = asRecord2(raw);
+const rawRefs = Array.isArray(parsed.references) ? parsed.references : [];
+const references = rawRefs.slice(0, 12).map((item, index) => {
+const entry = asRecord2(item);
+return {
+id: typeof entry.id === 'string' && entry.id ? entry.id : `ref-${index + 1}`,
+title: typeof entry.title === 'string' ? entry.title : '',
+views: clampViews(entry.views),
+usualViews: clampViews(entry.usualViews),
+};
+});
+const rawVars = Array.isArray(parsed.variables) ? parsed.variables : [];
+const variables = VARIABLE_KINDS.map((item) => item.kind).filter((kind) => rawVars.includes(kind)).slice(0, 1);
+const rawQc = asRecord2(parsed.finalQc);
+return {
+scriptText: typeof parsed.scriptText === 'string' ? parsed.scriptText : '',
+scriptDurationSec: SCRIPT_DURATIONS.includes(parsed.scriptDurationSec as ScriptDurationSec)
+? (parsed.scriptDurationSec as ScriptDurationSec)
+: 10,
+references: references.length > 0 ? references : EMPTY_UGC_DISCIPLINE.references.map((r) => ({ ...r})),
+sortByMultiple: parsed.sortByMultiple === true,
+variables,
+finalQc: {
+transcript: rawQc.transcript === true,
+phoneSpeaker: rawQc.phoneSpeaker === true,
+gradeDown: rawQc.gradeDown === true,
+},
+};
 }
