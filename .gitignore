@@ -9,6 +9,8 @@ coverage/
 tmp/
 docs/UIDemo
 skills/
+!.agents/skills/
+!.agents/skills/**
 local_asset_library/
 local_data/
 public/portraits/
