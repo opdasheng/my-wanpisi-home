@@ -26,7 +26,7 @@ const EN = {
   '分镜预览':'Storyboard Preview','对比 9 版':'Compare 9','目标市场':'Target Market','开场镜头':'Opening Shot','当前字幕':'Caption','还原':'Reset',
   '导出 9 版分镜':'Export 9 Storyboards','保存当前画面':'Save Frame','五组项目复盘 · 01:06':'Five-Project Review · 01:06','回看海信片段':'Watch the Hisense Cut',
   '查看数据口径':'How we measure','聊聊你的出海计划':'Talk to us about going global','预约矩阵演示':'Book a Matrix Demo',
-  '丸霹斯（杭州）科技有限公司':'Wanpisi (Hangzhou) Technology Co., Ltd.','观看品牌片':'Watch Brand Film','选择目的地':'Choose a Destination',
+  '丸霹斯（杭州）科技有限公司 · NOP AI LIMITED（香港）· AETHER INTELLIGENCE INC.（美国）':'Wanpisi (Hangzhou) Technology Co., Ltd. · NOP AI LIMITED (Hong Kong) · AETHER INTELLIGENCE INC. (USA)','观看品牌片':'Watch Brand Film','选择目的地':'Choose a Destination',
   '地理索引包含国家和地区，实际平台可用性需另行核实。':'The index includes countries and regions; platform availability must be verified separately.',
   '视频加载中…':'Loading video…','重试':'Retry','单独打开视频':'Open video separately','重播本段':'Replay Clip','继续全片':'Continue Film','用这段聊合作':'Use This Clip in My Brief',
   '品牌或产品':'Brand or product','想触达的市场':'Target market','测试创意':'Test Creative','品牌曝光':'Brand Awareness','达人合作':'Creator Partnerships','产品演示':'Product Demo',
