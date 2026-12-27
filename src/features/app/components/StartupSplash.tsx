@@ -822,6 +822,17 @@ export function BrandFilmDock({ onReturn }: { onReturn: () => void }) {
  */
 export function MoonDanceSplash({ onEnterHome }: { onEnterHome: () => void }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [lang, setLang] = useState<'zh' | 'en'>(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('lang');
+      return (q || window.localStorage.getItem('nop-lang')) === 'en' ? 'en' : 'zh';
+    } catch { return 'zh'; }
+  });
+  const toggleLang = () => {
+    const next = lang === 'en' ? 'zh' : 'en';
+    setLang(next);
+    try { window.localStorage.setItem('nop-lang', next); } catch { /* ignore */ }
+  };
   const [soundOn, setSoundOn] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
@@ -863,15 +874,19 @@ export function MoonDanceSplash({ onEnterHome }: { onEnterHome: () => void }) {
         />
       ) : null}
       <div className="nop-moon-splash-shade" aria-hidden="true" />
+      <button type="button" className="touch-manipulation" onClick={toggleLang} aria-label="Switch language / 切换语言"
+        style={{ position: 'absolute', top: 'calc(16px + env(safe-area-inset-top,0px))', right: 16, zIndex: 2, minHeight: 44, minWidth: 56, padding: '8px 16px', border: '1px solid rgba(180,162,255,.6)', borderRadius: 999, background: 'rgba(5,5,11,.55)', color: '#F8F8FF', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+        {lang === 'en' ? '中文' : 'EN'}
+      </button>
       <div className="nop-moon-splash-copy">
         <p className="nop-moon-splash-eyebrow">NOP AI · ONEFLOW</p>
-        <h1>一起跳舞</h1>
-        <p className="nop-moon-splash-sub">在月球上起舞，把灵感变成电影。</p>
+        <h1>{lang === 'en' ? 'Dance Together' : '一起跳舞'}</h1>
+        <p className="nop-moon-splash-sub">{lang === 'en' ? 'Dance on the moon. Turn ideas into film.' : '在月球上起舞，把灵感变成电影。'}</p>
         <button type="button" className="nop-moon-splash-enter touch-manipulation" onClick={onEnterHome}>
-          进入主页 →
+          {lang === 'en' ? 'Enter Home →' : '进入主页 →'}
         </button>
         <button type="button" className="nop-moon-splash-sound touch-manipulation" onClick={toggleSound}>
-          {soundOn ? '🔊 声音已开，点画面可静音' : '点画面出声'}
+          {soundOn ? (lang === 'en' ? '🔊 Sound on — tap to mute' : '🔊 声音已开，点画面可静音') : (lang === 'en' ? 'Tap for sound' : '点画面出声')}
         </button>
       </div>
     </div>
