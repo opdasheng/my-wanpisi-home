@@ -23,6 +23,7 @@ type LucideIcon,
 import { StudioPage, StudioPanel, cx } from '../../../components/studio/StudioPrimitives.tsx';
 import QaUgcPanel from './QaUgcPanel.tsx';
 import RealismUgcPanel from './RealismUgcPanel.tsx';
+import SelfieUgcPanel from './SelfieUgcPanel.tsx';
 import ProductionDisciplinePanel from './ProductionDisciplinePanel.tsx';
 import {
 UGC_CATEGORIES,
@@ -233,6 +234,7 @@ const workspaceRef = useRef<HTMLDivElement>(null);
 const variantsRef = useRef<HTMLDivElement>(null);
 const qaRef = useRef<HTMLDivElement>(null);
 const realismRef = useRef<HTMLDivElement>(null);
+const selfieRef = useRef<HTMLDivElement>(null);
 
 const scene = getSceneTemplate(selectedId);
 const { product, exampleFields } = useMemo(() => normalizeProductInput(form), [form]);
@@ -319,6 +321,13 @@ onClick={() => realismRef.current?.scrollIntoView({ behavior: reduceMotion ? 'au
 className="ml-2 mt-3 min-h-11 rounded-full bg-gradient-to-r from-[#402E8A] to-[#523F9D] px-5 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(82,63,157,0.4)] transition active:scale-95"
 >
 真实感 UGC 模板 ↓ 拍反应不拍演示
+</button>
+<button
+type="button"
+onClick={() => selfieRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })}
+className="ml-2 mt-3 min-h-11 rounded-full bg-gradient-to-r from-[#523F9D] to-[#7B5AE9] px-5 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(123,90,233,0.4)] transition active:scale-95"
+>
+自拍口播 UGC 模板 ↓ 本人自拍两段成片
 </button>
 </div>
 <button type="button" onClick={onBack} className="studio-button studio-button-secondary min-h-11">
@@ -603,6 +612,10 @@ copiedKind === variant.kind ? 'studio-button-primary' : 'studio-button-secondary
 
 <div ref={realismRef} className="scroll-mt-4">
 <RealismUgcPanel onNotice={setNotice} />
+</div>
+
+<div ref={selfieRef} className="scroll-mt-4">
+<SelfieUgcPanel onNotice={setNotice} />
 </div>
 
 <StudioPanel tone="soft" className="mt-4 flex items-start gap-3 p-4 sm:p-5">
